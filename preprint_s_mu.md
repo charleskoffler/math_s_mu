@@ -1,5 +1,5 @@
-<!--  v1.0 20261108
-
+<!--  v1.0/vI.0 publique Hal - 20261108
+PREMIER VERSION PUBLIQUE HAL
  -->
 
 # Système Formel Minimal du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Générative
