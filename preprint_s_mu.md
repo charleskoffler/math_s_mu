@@ -61,7 +61,10 @@ $$\forall x, y \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(x)  \implies \tex
 Cette règle signifie que dès qu'un élément est reconnu comme premier, il projette son action multiplicative sur l'ensemble de la droite des entiers, marquant chaque produit $x \cdot y$ de l'empreinte de son générateur $x$. Le multiplicateur étant toujours supérieur ou égal à 2, le générateur lui-même n'est jamais comptabilisé parmi ses multiples : c'est le sens du qualificatif « stricts ».
 
 > **Remarque ontologique :** La règle de génération ne recense pas l'intégralité des diviseurs d'un nombre, mais uniquement ses **diviseurs premiers (diviseurs racines)**. Par exemple, pour $N = 80$, la règle enregistre uniquement $\text{MultiplesStricts}(80, 2)$ et $\text{MultiplesStricts}(80, 5)$ via les décompositions $2 \times 40$ et $5 \times 16$. Les diviseurs composés comme $4, 8, 10, 16, 20$ ou $40$ ne sont pas générés comme émetteurs originaux.
+> 
+>De même, pour $N=12=2\times2\times3$, le réseau enregistre $\text{MultiplesStricts}(12,2)$ et $\text{MultiplesStricts}(12,3)$. Le premier générateur (2) marque le produit $2\times6=2\times(2\times3)$, tandis que le générateur (3) marque le produit $3\times(2\times2)$.
 
+Ainsi, chaque diviseur premier de (N) laisse son empreinte dans le réseau, y compris lorsque sa puissance intervient plusieurs fois dans la décomposition de (N).
 
 ### Loi d'Émergence Négative (Indéductibilité Générative)
 
