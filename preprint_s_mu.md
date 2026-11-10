@@ -1,7 +1,3 @@
-<!--  v1.0/vI.0 publique Hal - 20261108
-PREMIER VERSION PUBLIQUE HAL
- -->
-
 # Système Formel Minimal du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Générative
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
@@ -42,7 +38,8 @@ Le système opère sur le domaine des entiers naturels $\mathbb{N}_{\ge 2}$ four
 ### Alphabet et Prédicats
 
 * $\text{EstPremier}(x)$ : Prédicat unaire affirmant que l'entier $x$ n'a pas été produit par le réseau multiplicatif.
-* $\text{MultiplesStricts}(N, y)$ : Prédicat binaire enregistrant que l'entier $N$ est un composé fabriqué par la multiplication, tout en conservant la mémoire de l'itérateur générateur $y$.
+* $\text{MultiplesStricts}(N, x)$ : Prédicat binaire enregistrant que l'entier $N$ est un composé fabriqué par le réseau, tout en conservant la mémoire de son **diviseur premier (ou diviseur racine)** $x$. Il contient l'intégralité des multiples possibles, mais x est uniquement premier.
+
 
 ### Axiome d'Amorce
 
@@ -56,16 +53,19 @@ $$\text{EstPremier}(2)$$
 La dynamique de reconstruction de la matière entière par la multiplication est régie par la règle suivante :
 
 
-$$\forall x, y \in \mathbb{N}_{\ge 2}, \quad (\text{EstPremier}(x) \land y \ge 2) \implies \text{MultiplesStricts}(x \cdot y, y)$$
+$$\forall x, y \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(x)  \implies \text{MultiplesStricts}(x \cdot y, x)$$
 
-Cette règle signifie que dès qu'un élément est reconnu comme premier, il projette son action multiplicative sur l'ensemble de la droite des entiers, marquant chaque produit $x \cdot y$ de l'empreinte de son itérateur $y$.
+Cette règle signifie que dès qu'un élément est reconnu comme premier, il projette son action multiplicative sur l'ensemble de la droite des entiers, marquant chaque produit $x \cdot y$ de l'empreinte de son générateur $x$. Le multiplicateur étant toujours supérieur ou égal à 2, le générateur lui-même n'est jamais comptabilisé parmi ses multiples : c'est le sens du qualificatif « stricts ».
+
+> **Remarque ontologique :** La règle de génération ne recense pas l'intégralité des diviseurs d'un nombre, mais uniquement ses **diviseurs premiers (diviseurs racines)**. Par exemple, pour $N = 80$, la règle enregistre uniquement $\text{MultiplesStricts}(80, 2)$ et $\text{MultiplesStricts}(80, 5)$ via les décompositions $2 \times 40$ et $5 \times 16$. Les diviseurs composés comme $4, 8, 10, 16, 20$ ou $40$ ne sont pas générés comme émetteurs originaux.
+
 
 ### Loi d'Émergence Négative (Indéductibilité Générative)
 
 La primauté d'un entier quelconque $N > 2$ ne résulte pas d'un calcul, mais du constat négatif de son absence dans le registre des composés :
 
 
-$$\text{EstPremier}(N) \iff \neg \exists y < N, \quad \text{MultiplesStricts}(N, y)$$
+$$\forall N \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(N) \iff \neg \exists x \in \mathbb{N}_{\ge 2}, ( x < N \land \text{MultiplesStricts}(N, x))$$
 
 ---
 
@@ -74,27 +74,20 @@ $$\text{EstPremier}(N) \iff \neg \exists y < N, \quad \text{MultiplesStricts}(N,
 
 Le système $\mathcal{S}_{\mu}$ possède plusieurs propriétés formelles remarquables qui garantissent sa minimalité et sa consistance.
 
-### Dérivation de la Multiplicité Usuelle (Large)
-
-Le prédicat usuel de multiplicité (incluant la réflexivité $N = N \times 1$) dérive passivement du noyau génératif strict :
-
-$$\text{Multiples}(N, y) \iff \text{MultiplesStricts}(N, y) \lor y = N$$
-
 ### Extraction de la Divisibilité
 
-Il est traditionnellement nécessaire d'introduire la notion de quotient ou de reste pour définir la divisibilité. Dans $\mathcal{S}_{\mu}$, le prédicat secondaire de divisibilité s'extrait directement de l'extension usuelle :
+Il est traditionnellement nécessaire d'introduire la notion de quotient ou de reste pour définir la divisibilité. Dans $\mathcal{S}_{\mu}$, le prédicat secondaire de divisibilité s'extrait directement du prédicat strict :
 
-$$\text{Divise}(y, N) \iff \text{Multiples}(N, y)$$
+$$\text{DiviseStrict}(x, N) \iff \text{MultiplesStricts}(N, x)$$
 
 La divisibilité n'est plus une opération arithmétique active, mais la simple relecture d'une empreinte génératrice.
 
-### Simultanéité et Intemporalité
+> **Divisibilité Première et Divisibilité Usuelle :** Dans $\mathcal{S}_{\mu}$, le prédicat relationnel direct $\text{MultiplesStricts}(N, x)$ n'a pas vocation à dresser le catalogue exhaustif de tous les diviseurs de $N$, mais à capturer l'empreinte de ses **diviseurs premiers**. Par conséquent, $\text{DiviseStrict}(x, N)$ ne concerne que ces diviseurs.
 
-Contrairement au crible d'Ératosthène qui procède par élimination séquentielle au cours d'un balayage, $\mathcal{S}_{\mu}$ est un système déclaratif d'invariants. La qualification d'un entier $N$ par $\text{EstPremier}(N)$ est simultanée à l'existence de la relation $\text{MultiplesStricts}$. Il n'y a ni pointeur d'instruction, ni mémoire vive, ni condition d'arrêt.
 
-### Consistance et Exhaustivité Déductive
+### Intemporalité
 
-La consistance de $\mathcal{S}_{\mu}$ est garantie par sa nature constructive sur le domaine bien fondé $\mathbb{N}_{\ge 2}$. Pour tout $N$, la proposition $\exists y < N, \text{MultiplesStricts}(N, y)$ est une assertion finie portant sur un nombre fini d'éléments. Il s'ensuit que l'attribution du prédicat $\text{EstPremier}(N)$ est strictement binaire et sans contradiction (principe du tiers exclu), et qu'aucun nombre premier ne peut échapper au système.
+Contrairement au crible d'Ératosthène qui procède par élimination séquentielle au cours d'un balayage, $\mathcal{S}_{\mu}$ est un système déclaratif d'invariants. La qualification d'un entier $N$ par $\text{EstPremier}(N)$ et l'existence de la relation $\text{MultiplesStricts}$ sont constatés dans le système. Il n'y a ni pointeur d'instruction, ni mémoire vive, ni condition d'arrêt.
 
 ---
 
