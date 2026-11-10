@@ -68,7 +68,7 @@ Ainsi, chaque diviseur premier de N laisse son empreinte dans le réseau, y comp
 
 ### Loi d'Émergence Négative (Indéductibilité Générative)
 
-La primauté d'un entier quelconque $N > 2$ ne résulte pas d'un calcul, mais du constat négatif de son absence dans le registre des composés :
+La primauté d'un entier quelconque $N \geq 2$ ne résulte pas d'un calcul, mais du constat négatif de son absence dans le registre des composés :
 
 
 $$\forall N \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(N) \iff \neg \exists x \in \mathbb{N}_{\ge 2}, ( x < N \land \text{MultiplesStricts}(N, x))$$
