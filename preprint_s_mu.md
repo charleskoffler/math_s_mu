@@ -64,7 +64,7 @@ Cette règle signifie que dès qu'un élément est reconnu comme premier, il pro
 > 
 >De même, pour $N=12=2\times2\times3$, le réseau enregistre $\text{MultiplesStricts}(12,2)$ et $\text{MultiplesStricts}(12,3)$. Le premier générateur (2) marque le produit $2\times6=2\times(2\times3)$, tandis que le générateur (3) marque le produit $3\times(2\times2)$.
 
-Ainsi, chaque diviseur premier de (N) laisse son empreinte dans le réseau, y compris lorsque sa puissance intervient plusieurs fois dans la décomposition de (N).
+Ainsi, chaque diviseur premier de N laisse son empreinte dans le réseau, y compris lorsque sa puissance intervient plusieurs fois dans la décomposition de (N).
 
 ### Loi d'Émergence Négative (Indéductibilité Générative)
 
