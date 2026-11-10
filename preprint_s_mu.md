@@ -2,7 +2,10 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
+**Version du document :** v1.1 (10 novembre 2026)
+
 **Discipline principale :** Mathématiques / Logique [math.LO]  
+
 **Discipline secondaire :** SHS / Philosophie / Philosophie des mathématiques [shs.phil]
 
 ---
