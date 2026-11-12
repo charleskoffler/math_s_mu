@@ -14,7 +14,7 @@
 
 ## Résumé (Abstract)
 
-Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. En découplant la **trame relationnelle de base** — posée par la relation de succession de l'arithmétique de Peano sur le domaine $\mathbb{N}$ — de la **structure relationnelle induite par la multiplication**, nous redéfinissons les nombres premiers non pas comme des briques génératrices fondamentales, mais comme des constats d'indéductibilité au sein d'un réseau statique et plat. Sans axiome d'amorce ni recours à une relation d'ordre explicite, en éliminant l'opération de division, le prédicat manuel de divisibilité et tout biais algorithmique, séquentiel ou analytique, le système $\mathcal{S}_{\mu}$ pose la primauté par un jeu épuré d'axiomes comme l'empreinte négative et absolue des lacunes du réseau multiplicatif. L'architecture du prédicat relationnel $\text{MultiplesStricts}$ établit directement une décomposition canonique racinaire plate en un seul niveau, constituant la signature structurelle autonome de chaque entier dans le réseau.
+Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. En découplant la **trame relationnelle de base** — posée par la relation de succession de l'arithmétique de Peano sur le domaine $\mathbb{N}$ — de la **structure relationnelle induite par la multiplication**, nous redéfinissons les nombres premiers non pas comme des briques génératrices fondamentales, mais comme des constats d'indéductibilité au sein d'un réseau statique et plat. Le système $\mathcal{S}_{\mu}$ pose la primauté par un jeu épuré d'axiomes comme l'empreinte négative et absolue des lacunes du réseau multiplicatif. L'architecture du prédicat relationnel $\text{MultiplesStricts}$ établit directement une décomposition canonique racinaire plate en un seul niveau, constituant la signature structurelle autonome de chaque entier dans le réseau.
 
 ## 1. Introduction et Délimitation Ontologique
 
@@ -54,7 +54,6 @@ Cette loi ne décrit pas une génération procédurale dans le temps : elle éta
 > **Remarque ontologique :** La loi de structure ne recense pas l'intégralité des diviseurs d'un nombre, mais uniquement ses **diviseurs premiers (diviseurs racines)**. Par exemple, pour $N = 80$, le réseau enregistre uniquement $\text{MultiplesStricts}(80, 2)$ et $\text{MultiplesStricts}(80, 5)$ via les décompositions $2 \times 40$ et $5 \times 16$. Les diviseurs composés comme $4, 8, 10, 16, 20$ ou $40$ ne vérifient pas $\text{EstPremier}(x)$ et ne peuvent donc pas figurer en second argument de $\text{MultiplesStricts}$.
 > De même, pour $N = 12 = 2 \times 2 \times 3$, le réseau enregistre $\text{MultiplesStricts}(12, 2)$ et $\text{MultiplesStricts}(12, 3)$. Le premier diviseur racine ($2$) marque le produit $2 \times 6 = 2 \times (2 \times 3)$, tandis que le diviseur racine ($3$) marque le produit $3 \times (2 \times 2)$.
 
-Ainsi, chaque diviseur premier de $N$ laisse son empreinte dans le réseau, y compris lorsque sa puissance intervient plusieurs fois dans la décomposition de $N$.
 
 ### Loi d'Émergence Négative (Indéductibilité)
 
@@ -62,7 +61,7 @@ La primauté d'un entier quelconque $N \ge 2$ résulte du constat négatif de l'
 
 $$\forall N \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(N) \iff \neg \exists x \in \mathbb{N}_{\ge 2}, \, \text{MultiplesStricts}(N, x)$$
 
-Par cette seule loi couplée à l'axiome de clôture, aucun point d'ancrage initial n'a besoin d'être postulé : l'entier $2$ ne pouvant s'écrire comme produit $x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, il n'admet aucun $x$ tel que $\text{MultiplesStricts}(2, x)$, ce qui entraîne immédiatement $\text{EstPremier}(2)$ comme premier théorème du système.
+Par cette seule loi couplée à l'axiome de clôture, aucun point d'ancrage initial n'a besoin d'être postulé : l'entier $2$ ne pouvant s'écrire comme produit $x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, il n'admet aucun $x$ tel que $\text{MultiplesStricts}(2, x)$, ce qui entraîne immédiatement $\text{EstPremier}(2)$ comme amorce du système.
 
 ### Extraction de la Divisibilité
 
