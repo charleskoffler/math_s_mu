@@ -2,7 +2,7 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v1.3 (13 novembre 2026)
+**Version du document :** v1.4
 
 **Discipline principale :** Mathématiques / Logique [math.LO]
 
@@ -14,7 +14,7 @@
 
 ## Résumé (Abstract)
 
-Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. En découplant la **trame relationnelle de base** — posée par la relation de succession de l'arithmétique de Peano sur le domaine $\mathbb{N}$ — de la **structure relationnelle induite par la multiplication**, nous redéfinissons les nombres premiers non pas comme les briques génératrices primitives à partir desquelles les entiers seraient construits, mais comme des constats d'indéductibilité au sein d'un réseau statique et plat. Le système $\mathcal{S}_{\mu}$ pose la primauté par un jeu épuré d'axiomes comme l'empreinte négative et absolue des lacunes du réseau multiplicatif. L'architecture du prédicat relationnel $\text{MultiplesStricts}$ établit directement une décomposition canonique racinaire plate en un seul niveau, constituant la signature structurelle autonome de chaque entier dans le réseau.
+Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. En découplant la trame relationnelle de base posée par la relation de succession de l'arithmétique de Peano sur le domaine $\mathbb{N}_{\ge 2}$ de la structure relationnelle induite par la multiplication, nous redéfinissons les nombres premiers non pas comme les briques génératrices primitives à partir desquelles les entiers seraient construits, mais comme des constats d'indéductibilité au sein d'un réseau statique et plat. Le système $\mathcal{S}_{\mu}$ pose la primauté par un jeu épuré d'axiomes comme l'empreinte négative et absolue des lacunes du réseau multiplicatif. L'architecture du prédicat relationnel `MultiplesStricts` établit directement une décomposition canonique racinaire plate en un seul niveau, constituant la signature structurelle autonome de chaque entier dans le réseau.
 
 ## 1. Introduction et Délimitation Ontologique
 
@@ -51,7 +51,7 @@ $$\forall N, x \in \mathbb{N}_{\ge 2}, \quad \text{MultiplesStricts}(N, x) \impl
 
 Cette loi ne décrit pas une génération procédurale dans le temps : elle établit une **identité structurelle**. Les multiples stricts sont déjà inscrits dans le réseau. L'axiome de clôture restreint le domaine de $\text{MultiplesStricts}(N, x)$ aux seuls produits effectifs $x \cdot y$, ce qui, couplé à l'équivalence, garantit de manière nécessaire et suffisante que le second argument $x$ est strictement premier.
 
-**Bien que les prédicats $\text{EstPremier}$ et $\text{MultiplesStricts}$ soient définis conjointement, le graphe multiplicatif ne comporte aucune boucle : pour tout $x, y \in \mathbb{N}_{\geq 2}$, on a $x < x \cdot y$.** Le multiplicateur $y$ étant toujours supérieur ou égal à $2$, l'entier $x$ lui-même n'est jamais comptabilisé parmi ses propres multiples. C'est précisément le sens du qualificatif « stricts ».
+**Bien que les prédicats $\text{EstPremier}$ et $\text{MultiplesStricts}$ soient définis conjointement, le graphe multiplicatif ne comporte aucune boucle : pour tout $x, y \in \mathbb{N}_{\geq 2}$, on a $x < x \cdot y$** *(remarque méta-théorique, extérieure au langage du système, dont les axiomes n'utilisent aucune relation d'ordre)*. Le multiplicateur $y$ étant toujours supérieur ou égal à $2$, l'entier $x$ lui-même n'est jamais comptabilisé parmi ses propres multiples. C'est précisément le sens du qualificatif « stricts ».
 
 > **Remarque ontologique :** La loi de structure ne recense pas l'intégralité des diviseurs d'un nombre, mais uniquement ses **diviseurs premiers (diviseurs racines)**. Par exemple, pour $N = 80$, le réseau enregistre uniquement $\text{MultiplesStricts}(80, 2)$ et $\text{MultiplesStricts}(80, 5)$ via les décompositions $2 \times 40$ et $5 \times 16$. Les diviseurs composés comme $4, 8, 10, 16, 20$ ou $40$ ne vérifient pas $\text{EstPremier}(x)$ et ne peuvent donc pas figurer en second argument de $\text{MultiplesStricts}$.
 > De même, pour $N = 12 = 2 \times 2 \times 3$, le réseau enregistre $\text{MultiplesStricts}(12, 2)$ et $\text{MultiplesStricts}(12, 3)$. Le premier diviseur racine ($2$) marque le produit $2 \times 6 = 2 \times (2 \times 3)$, tandis que le diviseur racine ($3$) marque le produit $3 \times (2 \times 2)$.
@@ -64,53 +64,39 @@ $$\forall N \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(N) \iff \neg \exists
 
 Par cette seule loi couplée à l'axiome de clôture, aucun point d'ancrage initial n'a besoin d'être postulé : l'entier $2$ ne pouvant s'écrire comme produit $x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, il n'admet aucun $x$ tel que $\text{MultiplesStricts}(2, x)$, ce qui entraîne immédiatement $\text{EstPremier}(2)$ comme amorce du système.
 
-### Extraction de la Divisibilité
-
-Il est traditionnellement nécessaire d'introduire la notion de quotient ou de reste pour définir la divisibilité. Dans $\mathcal{S}_{\mu}$, le prédicat secondaire de divisibilité s'extrait directement du prédicat strict :
-
-$$\forall N, x \in \mathbb{N}_{\ge 2}, \quad \text{DiviseStrict}(x, N) \iff \text{MultiplesStricts}(N, x)$$
-
-La divisibilité n'est plus une opération arithmétique active, mais la simple relecture d'une empreinte multiplicative.
-
-> **Divisibilité Première et Divisibilité Usuelle :** Dans $\mathcal{S}_{\mu}$, le prédicat relationnel direct $\text{MultiplesStricts}(N, x)$ n'a pas vocation à dresser le catalogue exhaustif de tous les diviseurs de $N$, mais à capturer l'empreinte de ses **diviseurs premiers**. Par conséquent, $\text{DiviseStrict}(x, N)$ ne concerne que ces diviseurs.
-
 ## 3. Conséquences Structurelles : Décomposition Racinaire et Écriture Condensée
-
-L'architecture de $\mathcal{S}_{\mu}$ ne se limite pas à qualifier les nombres premiers : l'ensemble des liens $\text{MultiplesStricts}(N, x)$ associés à un entier composé $N$ constitue en lui-même sa **décomposition canonique racinaire**, locale et plate en un seul niveau, sans jamais quitter le domaine $\mathbb{N}_{\ge 2}$.
-
-### Décomposition Racinaire et Renvoi Résiduel
-
-Puisque le prédicat $\text{MultiplesStricts}(N, x)$ capture l'intégralité des diviseurs premiers distincts de tout entier composé $N$, le réseau $\mathcal{S}_{\mu}$ établit directement, sur le domaine arithmétique de Peano, une écriture condensée qui rassemble les racines du nombre sans jamais recourir à l'élément unité hors domaine.
-
+ 
+L'architecture de $\mathcal{S}_{\mu}$ ne se limite pas à qualifier les nombres premiers : l'ensemble des liens `MultiplesStricts(N, x)` associés à un entier composé $N$ constitue en lui-même sa décomposition canonique racinaire, locale et plate en un seul niveau, sans jamais quitter le domaine $\mathbb{N}_{\ge 2}$.
+ 
+### Théorème (Clôture des racines)
+Soit $N$ un entier composé. Les racines de $N$ (les $x$ tels que `MultiplesStricts(N, x)`) sont exactement les diviseurs premiers de $N$. Autrement dit, tout nombre premier qui divise $N$ est une racine de $N$, et il n'y en a pas d'autres.
+ 
+*Preuve :*
+* Soit $p$ un nombre premier qui divise $N$. On écrit $N = p \cdot y$.
+* $y \neq 1$, car $N$ est composé (donc $N \neq p$). De plus $y \neq 0$. Par conséquent, $y \ge 2$.
+* Par la loi de structure, $\text{EstPremier}(p)$ donne $\text{MultiplesStricts}(p \cdot y, p)$, c'est-à-dire $\text{MultiplesStricts}(N, p)$. Donc $p$ est une racine.
+* Réciproquement, par l'axiome de clôture, toute racine est nécessairement première et divise $N$. $\blacksquare$
+ 
+### Décomposition Racinaire et Écriture Condensée
 Pour tout entier composé $N \in \mathbb{N}_{\ge 2}$, en notant $\{d_1, d_2, \dots, d_n\} = \{x \in \mathbb{N}_{\ge 2} \mid \text{MultiplesStricts}(N, x)\}$ l'ensemble fini des empreintes premières associées à $N$ dans le réseau :
-
-* soit $N$ s'identifie directement au produit de ses racines distinctes :
-
-$$N = d_1 \cdot d_2 \cdot \dots \cdot d_n$$
-
-* soit il existe un unique entier $r \in \mathbb{N}_{\ge 2}$, appelé **résidu multiplicatif**, tel que :
-
-$$N = d_1 \cdot d_2 \cdot \dots \cdot d_n \cdot r$$
-
-Dans ce second cas, le résidu $r$ n'est pas un objet nouveau du réseau : c'est un simple artefact de cette **écriture condensée**, dû au fait que l'on rassemble en un seul produit l'ensemble des diviseurs premiers distincts $\{d_1, \dots, d_n\}$ sans répétition. L'excédent multiplicatif se trouve alors regroupé dans cet unique terme $r \in \mathbb{N}_{\ge 2}$, qui peut lui-même être premier (constituant directement une lacune $\text{EstPremier}(r)$) ou composé (auquel cas sa propre fiche relationnelle $\text{MultiplesStricts}(r, \cdot)$ est déjà inscrite ailleurs dans le réseau). À l'échelle de $N$, $r$ agit simplement comme un renvoi vers un autre élément de la trame, garantissant une représentation locale en un seul niveau et sans redondance.
-
-> **Exemples structurels :**
-> * Pour $N = 80$, le réseau enregistre uniquement les racines $2$ et $5$, avec un renvoi vers le résidu composé $8$ : $80 = 2 \cdot 5 \cdot 8$.
-> * Pour $N = 12$, le réseau enregistre les racines $2$ et $3$, avec un renvoi vers le résidu premier $2$ : $12 = 2 \cdot 3 \cdot 2$.
-> * Pour $N = 30$, le réseau enregistre $2, 3$ et $5$, fixant l'écriture racinaire pure $30 = 2 \cdot 3 \cdot 5$ (aucun renvoi résiduel).
-> 
-> 
-
-Dans $\mathcal{S}_{\mu}$, cette décomposition racinaire plate fournie par $\text{MultiplesStricts}$ se suffit pleinement à elle-même : tous les termes $d_1, \dots, d_n$ extraits du réseau sont **strictement premiers et distincts**, l'éventuel excédent étant isolé dans l'unique renvoi résiduel $r \in \mathbb{N}_{\ge 2}$.
-
+* soit $N$ s'identifie directement au produit de ses racines distinctes : 
+  $$N = d_1 \cdot d_2 \cdot \dots \cdot d_n$$
+* soit il existe un unique entier $r \in \mathbb{N}_{\ge 2}$ tel que : 
+  $$N = d_1 \cdot d_2 \cdot \dots \cdot d_n \cdot r$$
+ 
+Dans ce second cas, le résidu $r$ ne fait intervenir aucun nouveau diviseur premier exogène : $N$ n'a strictement **que** les $d_i$ comme diviseurs premiers. Le réseau épuise la totalité des familles premières qui constituent $N$ dans ses racines, le résidu se composant exclusivement des mêmes diviseurs premiers sous forme d'excédent quantitatif.
+ 
+### Exemples structurels :
+* Pour $N = 80$, le réseau enregistre uniquement les racines $2$ et $5$, avec le résidu $8$ ($80 = 2 \cdot 5 \cdot 8$). D'après le théorème de clôture, si un nombre premier divisait le résidu $8$, il diviserait $80$ et serait déjà une racine. Comme $8$ ne contient que des $2$, il n'apporte aucun diviseur premier inédit.
+* Pour $N = 12$, le réseau enregistre les racines $2$ et $3$ ($12 = 2 \cdot 3 \cdot 2$).
+* Pour $N = 30$, le réseau enregistre $2$, $3$ et $5$, fixant l'écriture racinaire pure $30 = 2 \cdot 3 \cdot 5$ (aucun résidu).
+ 
 ---
 
 ## 4. Intemporalité et Conclusion
-
-Contrairement au crible d'Ératosthène qui procède par élimination séquentielle au cours d'un balayage, $\mathcal{S}_{\mu}$ est un système déclaratif d'invariants. La qualification d'un entier $N$ par $\text{EstPremier}(N)$ et l'existence de la relation $\text{MultiplesStricts}$ sont constatées dans le système sans axiome d'amorce ni relation d'ordre auxiliaire. Il n'y a ni pointeur d'instruction, ni mémoire vive, ni condition d'arrêt.
-
-Cette architecture éclaire également d'un jour simple la complexité apparente de la suite des nombres premiers. Dans $\mathcal{S}_{\mu}$, le réseau multiplicatif est strictement plat : chaque lacune $x$ projette directement l'ensemble de ses multiples $x \cdot y$ (pour tout $y \in \mathbb{N}_{\ge 2}$) sur la trame additive. Ce qui rend la distribution des nombres premiers irrégulière en apparence n'est ni un empilement de couches, ni un mécanisme caché, mais la simple superposition de ces marquages multiplicatifs réguliers sur la progression additive ($+1$). C'est précisément parce que l'addition révèle l'intégralité des entiers que les nombres premiers deviennent visibles : ils forment la silhouette négative des cases laissées vierges par l'ensemble des produits $x \cdot y$ sur la ligne plate que l'addition met au jour.
-
+ 
+Contrairement au crible d'Ératosthène qui procède par élimination séquentielle au cours d'un balayage, $\mathcal{S}_{\mu}$ est un système déclaratif d'invariants. La qualification d'un entier $N$ par `EstPremier(N)` et l'existence de la relation `MultiplesStricts` sont constatées dans le système sans axiome d'amorce ni relation d'ordre auxiliaire. 
+ 
+Cette architecture tente d'éclairer d'un jour simple la complexité apparente de la suite des nombres premiers. Dans $\mathcal{S}_{\mu}$, le réseau multiplicatif est strictement plat : chaque lacune $x$ projette directement l'ensemble de ses multiples $x \cdot y$ sur la trame additive. Ce qui rend la distribution des nombres premiers irrégulière en apparence n'est pas un empilement de couches, mais la simple superposition de ces marquages multiplicatifs réguliers sur la progression additive ($+1$).
+ 
 Tout comme Peano a posé la grammaire relationnelle de l'ordre additif via le successeur en 1889, $\mathcal{S}_{\mu}$ pose la grammaire relationnelle du réseau multiplicatif. Les nombres premiers ne sont ni des entités mystérieuses ni de pures briques constitutives : ils sont simplement les éléments révélés par l'addition que le réseau multiplicatif ne relie à aucun antécédent, et les points d'ancrage à partir desquels tout entier composé déploie sa généalogie multiplicative.
-
----
