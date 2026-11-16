@@ -148,8 +148,8 @@ $$N = d_1 \cdot d_2 \cdot \dots \cdot d_n \cdot r$$
 
 Distinct des **co-facteurs** individuels $y_i$ propres à chaque lien binaire $N = d_i \cdot y_i$, le résidu global $r$ mesure l'excédent quantitatif qui sépare le produit pur des racines distinctes de l'entier $N$ lui-même. Ce résidu $r$ ne fait intervenir aucun nouveau diviseur premier exogène : $N$ n'a strictement **que** les éléments de $\text{Racines}(N)$ comme diviseurs premiers. En effet, $\text{Racines}(N)$ étant par définition l'ensemble exhaustif de toutes les racines de $N$ :
 
-1. Si $r$ était lui-même premier, la relation $N = (d_1 \cdot \dots \cdot d_n) \cdot r$ (avec le co-facteur $d_1 \cdot \dots \cdot d_n \ge 2$) impliquerait $\text{MultiplesStricts}(N, r)$, faisant de $r$ un élément supplémentaire de $\text{Racines}(N)$, ce qui contredit l'exhaustivité de $\{d_1, \dots, d_n\}$.
-2. Si $r$ est composé, par associativité de la multiplication, toute racine $q \in \text{Racines}(r)$ vérifie également $\text{MultiplesStricts}(N, q)$ et appartient donc déjà à $\text{Racines}(N)$ en vertu du théorème de clôture des racines.
+> 1. Si $r$ est lui-même premier, comme le produit des racines $d_1 \cdot \dots \cdot d_n \ge 2$ (puisque $n \ge 1$), l'égalité $N = (d_1 \cdot \dots \cdot d_n) \cdot r$ garantit que $N$ est un multiple strict de $r$ ($\text{MultiplesStricts}(N, r)$). Par définition de l'ensemble $\text{Racines}(N)$, $r$ **appartient donc déjà à $\text{Racines}(N)$** (c'est le cas lorsqu'une racine intervient au carré dans $N$, comme $r = 5 \in \{2, 5\}$ pour $N = 50$, ou $r = 2 \in \{2, 3\}$ pour $N = 12$). Il ne peut en aucun cas s'agir d'un premier extérieur à $\text{Racines}(N)$.
+> 2. Si $r$ est composé, par associativité de la multiplication, toute racine $q \in \text{Racines}(r)$ vérifie également $\text{MultiplesStricts}(N, q)$ et appartient donc déjà à $\text{Racines}(N)$ en vertu du théorème de clôture des racines.
 
 Le réseau épuise ainsi la totalité des familles premières qui constituent $N$ dans l'ensemble fini $\text{Racines}(N)$, le résidu se composant exclusivement des mêmes diviseurs premiers sous forme d'excédent quantitatif.
 
