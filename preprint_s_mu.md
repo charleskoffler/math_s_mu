@@ -2,7 +2,7 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v1.5
+**Version du document :** v1.6
 
 * **Discipline principale :** Métamathématiques
 * **Discipline secondaire :** Logique en informatique
@@ -33,7 +33,7 @@ L'objectif du système $\mathcal{S}_{\mu}$ est de poser la grammaire relationnel
 
 ## 2. Définition du Système Formel $\mathcal{S}_{\mu}$
 
-Le système opère sur le domaine des entiers naturels $\mathbb{N}_{\ge 2}$ et considère la multiplication usuelle comme une relation primitive déjà donnée sur ce domaine. Il repose sur deux prédicats fondamentaux et un jeu épuré d'axiomes, sans recourir au symbole de division ($\div$), à l'opérateur modulo, à une relation d'ordre explicite pour les axiomes, ni à un axiome d'amorce. Les axiomes reposent tout-de-même, bien sûr, sur l'ensemble ordonné des entiers naturels, et en particulier le sous-ensemble à partir de 2.
+Le système opère sur le domaine des entiers naturels $\mathbb{N}_{\ge 2}$ et considère la multiplication usuelle comme une relation primitive déjà donnée sur ce domaine. Il repose sur deux prédicats fondamentaux et un jeu épuré d'axiomes, sans recourir au symbole de division ($\div$), à l'opérateur modulo, à une relation d'ordre explicite pour les axiomes, ni à un axiome d'amorce. Les axiomes reposent tout de même, bien sûr, sur l'ensemble ordonné des entiers naturels, et en particulier le sous-ensemble à partir de 2.
 
 ### Alphabet et Prédicats
 
@@ -50,7 +50,7 @@ $$\forall x \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(x) \iff \forall y \i
 
 $$\forall N, x \in \mathbb{N}_{\ge 2}, \quad \text{MultiplesStricts}(N, x) \implies \left(\text{EstPremier}(x) \land \exists y \in \mathbb{N}_{\ge 2}, \, N = x \cdot y\right)$$
 
-L'axiome de structure multiplicative ne décrit pas une génération procédurale dans le temps : elle établit une **identité structurelle** sur le réseau achevé. Les multiples stricts sont inscrits simultanément dans le réseau à partir de la relation de multiplication $N = x \cdot y$. L'axiome de clôture restreint le domaine de $\text{MultiplesStricts}(N, x)$ aux seuls produits effectifs $x \cdot y$, garantissant que le second argument $x$ est strictement premier et qu'il existe un **co-facteur** $y \in \mathbb{N}_{\ge 2}$ réalisant le produit.
+L'axiome de structure multiplicative ne décrit pas une génération procédurale dans le temps : il établit une **identité structurelle** sur le réseau achevé. Les multiples stricts sont inscrits simultanément dans le réseau à partir de la relation de multiplication $N = x \cdot y$. L'axiome de clôture restreint le domaine de $\text{MultiplesStricts}(N, x)$ aux seuls produits effectifs $x \cdot y$, garantissant que le second argument $x$ est strictement premier et qu'il existe un **co-facteur** $y \in \mathbb{N}_{\ge 2}$ réalisant le produit.
 
 **Bien que les prédicats $\text{EstPremier}$ et $\text{MultiplesStricts}$ soient définis conjointement, le graphe multiplicatif ne comporte aucune boucle : pour tout $x, y \in \mathbb{N}_{\geq 2}$, on a $x < x \cdot y$** *(remarque méta-théorique, extérieure au langage du système, dont les axiomes n'utilisent aucune relation d'ordre)*. Le co-facteur $y$ étant toujours supérieur ou égal à $2$, l'entier $x$ lui-même n'est jamais comptabilisé parmi ses propres multiples. C'est précisément le sens du qualificatif « stricts ».
 
@@ -161,6 +161,21 @@ Le réseau épuise ainsi la totalité des familles premières qui constituent $N
 * Pour $N = 80$, $\text{Racines}(80) = \{2, 5\}$ (co-facteurs respectifs $40$ et $16$), avec le résidu $r = 8$ ($80 = 2 \cdot 5 \cdot 8$). D'après le théorème de clôture, si un nombre premier divisait le résidu $8$, il diviserait $80$ et appartiendrait déjà à $\text{Racines}(80)$. Comme $8$ ne contient que des $2$, il n'apporte aucun diviseur premier inédit.
 * Pour $N = 12$, $\text{Racines}(12) = \{2, 3\}$ ($12 = 2 \cdot 3 \cdot 2$).
 * Pour $N = 30$, $\text{Racines}(30) = \{2, 3, 5\}$, fixant l'écriture racinaire pure $30 = 2 \cdot 3 \cdot 5$ (aucun résidu).
+  
+### Partition en classes d'équivalence racinaires
+
+En tant qu'application bien définie de $\mathbb{N}_{\ge 2}$ vers $\mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$, la fonction $\text{Racines}$ induit naturellement sur le domaine une relation d'équivalence $\sim$ reliant les entiers qui partagent exactement la même signature irréductible :
+
+$$\forall A, B \in \mathbb{N}_{\ge 2}, \quad A \sim B \iff \text{Racines}(A) = \text{Racines}(B)$$
+
+Cette relation opère une partition complète de $\mathbb{N}_{\ge 2}$ en familles multiplicatives homogènes, présentant deux propriétés remarquables :
+
+* **Unification des nombres premiers dans la classe vide :** Si la partition des entiers selon leurs facteurs premiers distincts est connue en arithmétique classique (via l'égalité des supports premiers ou des radicaux), la relation induite par $\text{Racines}$ s'en distingue sur un point fondamental. En éliminant la réflexivité sur les nombres premiers ($\text{Racines}(p) = \emptyset$), elle rassemble l'intégralité des nombres premiers au sein d'une **unique classe d'équivalence** (la classe de l'ensemble vide $\{2, 3, 5, 7, 11, \dots\}$), isolant ainsi les sources irréductibles du réseau des différentes familles de multiples composés qu'elles engendrent (telles que la classe $\{2\} = \{4, 8, 16, \dots\}$ ou la classe $\{2, 5\} = \{10, 20, 40, 50, 80, \dots\}$).
+* **Stabilité multiplicative interne :** Chaque classe d'équivalence de composés est close par multiplication : si $A \sim B$, alors $\text{Racines}(A \cdot B) = \text{Racines}(A)$, de sorte que le produit $A \cdot B$ demeure dans la même classe d'équivalence sans jamais introduire de racine étrangère.
+
+
+> **Application structurelle et logique (typage multiplicatif et raisonnement par invariants) :** Sur le plan logique et informatique, cette partition constitue une application directe du formalisme : elle permet d'associer à chaque entier un **type multiplicatif** abstrait ($\text{Racines}(N)$) et de raisonner par invariants de classe. L'appartenance d'un entier à une classe d'équivalence déterminée renseigne immédiatement sur son comportement opératoire — stabilité sous le produit, conservation de la signature sans calcul effectif ($\text{Racines}(A \cdot B) = \text{Racines}(A)$ dès lors que $A \sim B$), ou compatibilité structurelle avec d'autres entiers — sans qu'il soit nécessaire d'accéder à sa valeur complète, à ses exposants ou à une quelconque opération de division. La connaissance des classes usuelles permet ainsi d'inférer directement les propriétés multiplicatives d'un nombre à partir de sa seule signature racinaire.
+> 
 
 ---
 
