@@ -4,13 +4,13 @@
 
 **Version du document :** v1.5
 
-**Discipline principale :** Logique en informatique [cs.LO]
+* **Discipline principale :** Métamathématiques
+* **Discipline secondaire :** Logique en informatique
 
-**Disciplines secondaires :** Mathématiques / Logique [math.LO]
+**Mots-clés (FR) :** Métamathématiques, Système formel relationnel, Logique du premier ordre, Logique déclarative, Antériorité de la multiplication, Indéductibilité multiplicative, Réseau multiplicatif, Émergence négative des nombres premiers, Décomposition racinaire, Invariants structurels
 
-**Mots-clés (FR) :** Système formel relationnel, Logique axiomatique, Logique déclarative, Ontologie des entiers, Indéductibilité multiplicative, Réseau multiplicatif, Décomposition racinaire.
+**Keywords (EN) :** Metamathematics, Relational formal system, First-order logic, Declarative logic, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Structural invariants
 
-**Keywords (EN) :** Relational formal system, Axiomatic logic, Declarative logic, Multiplicative irreducibility, Multiplicative network, Prime numbers emergence, Root decomposition.
 
 ## Résumé (Abstract)
 
@@ -33,14 +33,14 @@ L'objectif du système $\mathcal{S}_{\mu}$ est de poser la grammaire relationnel
 
 ## 2. Définition du Système Formel $\mathcal{S}_{\mu}$
 
-Le système opère sur le domaine des entiers naturels $\mathbb{N}_{\ge 2}$ et considère la multiplication usuelle comme une relation primitive déjà donnée sur ce domaine. Il repose sur deux prédicats fondamentaux et un jeu épuré d'axiomes, sans recourir au symbole de division ($\div$), à l'opérateur modulo, à une relation d'ordre explicite ni à un axiome d'amorce.
+Le système opère sur le domaine des entiers naturels $\mathbb{N}_{\ge 2}$ et considère la multiplication usuelle comme une relation primitive déjà donnée sur ce domaine. Il repose sur deux prédicats fondamentaux et un jeu épuré d'axiomes, sans recourir au symbole de division ($\div$), à l'opérateur modulo, à une relation d'ordre explicite pour les axiomes, ni à un axiome d'amorce. Les axiomes reposent tout-de-même, bien sûr, sur l'ensemble ordonné des entiers naturels, et en particulier le sous-ensemble à partir de 2.
 
 ### Alphabet et Prédicats
 
 * $\text{EstPremier}(x)$ : Prédicat unaire affirmant que l'entier $x$ n'est pas un multiple strict (il n'est produit par aucune multiplication $a \cdot b$ avec $a, b \in \mathbb{N}_{\ge 2}$), tout en projetant sa marque sur l'ensemble de ses propres multiples stricts.
 * $\text{MultiplesStricts}(N, x)$ : Prédicat binaire enregistrant la relation structurelle directe entre un entier composé $N$ — produit par la multiplication sous la forme $N = x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$ — et sa **racine** $x$, via son **co-facteur** $y$. Par construction du système, $N$ est un multiple strict de $x$ et $x$ est nécessairement premier.
 
-### Loi de Structure Multiplicative
+### Axiomes de Structure Multiplicative
 
 La structure relationnelle du domaine des entiers par la multiplication est régie par l'équivalence statique suivante :
 
@@ -50,7 +50,7 @@ $$\forall x \in \mathbb{N}_{\ge 2}, \quad \text{EstPremier}(x) \iff \forall y \i
 
 $$\forall N, x \in \mathbb{N}_{\ge 2}, \quad \text{MultiplesStricts}(N, x) \implies \left(\text{EstPremier}(x) \land \exists y \in \mathbb{N}_{\ge 2}, \, N = x \cdot y\right)$$
 
-Cette loi ne décrit pas une génération procédurale dans le temps : elle établit une **identité structurelle** sur le réseau achevé. Les multiples stricts sont inscrits simultanément dans le réseau à partir de la relation de multiplication $N = x \cdot y$. L'axiome de clôture restreint le domaine de $\text{MultiplesStricts}(N, x)$ aux seuls produits effectifs $x \cdot y$, garantissant que le second argument $x$ est strictement premier et qu'il existe un **co-facteur** $y \in \mathbb{N}_{\ge 2}$ réalisant le produit.
+L'axiome de structure multiplicative ne décrit pas une génération procédurale dans le temps : elle établit une **identité structurelle** sur le réseau achevé. Les multiples stricts sont inscrits simultanément dans le réseau à partir de la relation de multiplication $N = x \cdot y$. L'axiome de clôture restreint le domaine de $\text{MultiplesStricts}(N, x)$ aux seuls produits effectifs $x \cdot y$, garantissant que le second argument $x$ est strictement premier et qu'il existe un **co-facteur** $y \in \mathbb{N}_{\ge 2}$ réalisant le produit.
 
 **Bien que les prédicats $\text{EstPremier}$ et $\text{MultiplesStricts}$ soient définis conjointement, le graphe multiplicatif ne comporte aucune boucle : pour tout $x, y \in \mathbb{N}_{\geq 2}$, on a $x < x \cdot y$** *(remarque méta-théorique, extérieure au langage du système, dont les axiomes n'utilisent aucune relation d'ordre)*. Le co-facteur $y$ étant toujours supérieur ou égal à $2$, l'entier $x$ lui-même n'est jamais comptabilisé parmi ses propres multiples. C'est précisément le sens du qualificatif « stricts ».
 
@@ -97,7 +97,7 @@ Cette loi ne décrit pas une génération procédurale dans le temps : elle éta
 
 ---
 
-### Loi d'Émergence Négative et Absence de Circularité
+### Axiome d'Émergence Négative et Absence de Circularité
 
 La primauté d'un entier quelconque $N \ge 2$ se résume au fait de ne pas être un multiple strict, c'est-à-dire d'avoir pour image par la fonction $\text{Racines}$ l'ensemble vide :
 
@@ -109,9 +109,9 @@ Cette formulation repose sur une hiérarchie logique stricte qui écarte toute c
 2. **Un multiple strict est un produit de la multiplication :** Par l'axiome de clôture, appartenir au premier argument de $\text{MultiplesStricts}$ exige d'être le résultat d'un produit $x \cdot y$ ($x, y \in \mathbb{N}_{\ge 2}$).
 3. **Un premier n'est pas un multiple strict :** Dire que $N$ est premier revient directement à dire qu'il n'est produit par aucune multiplication sur $\mathbb{N}_{\ge 2}$, d'où $\text{Racines}(N) = \emptyset$.
 
-Couplée à l'antériorité de la multiplication, cette loi verrouille automatiquement l'appartenance au prédicat $\text{EstPremier}$ sans aucun choix arbitraire ni axiome d'amorce :
+Couplée à l'antériorité de la multiplication, cet axiome verrouille automatiquement l'appartenance au prédicat $\text{EstPremier}$ sans aucun choix arbitraire ni axiome d'amorce :
 
-* D'une part, aucun entier composé ne peut être imposé comme premier : dès lors que $N = x \cdot y$ avec $x$ premier et un co-facteur $y \ge 2$, la loi de structure impose $\text{MultiplesStricts}(N, x)$ (donc $x \in \text{Racines}(N)$ et $\text{Racines}(N) \neq \emptyset$), ce qui exclut immédiatement $\text{EstPremier}(N)$.
+* D'une part, aucun entier composé ne peut être imposé comme premier : dès lors que $N = x \cdot y$ avec $x$ premier et un co-facteur $y \ge 2$, l'axiome de structure impose $\text{MultiplesStricts}(N, x)$ (donc $x \in \text{Racines}(N)$ et $\text{Racines}(N) \neq \emptyset$), ce qui exclut immédiatement $\text{EstPremier}(N)$.
 * D'autre part, l'entier $2$ ne pouvant être produit par aucune multiplication $x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, il vérifie $\text{Racines}(2) = \emptyset$, ce qui entraîne directement $\text{EstPremier}(2)$.
 
 ---
@@ -128,7 +128,7 @@ Soit $N$ un entier composé. L'image $\text{Racines}(N)$ est un ensemble fini no
 
 * Soit $p$ un nombre premier qui divise $N$. On écrit $N = p \cdot y$.
 * $y \neq 1$, car $N$ est composé (donc $N \neq p$). De plus $y \neq 0$. Par conséquent, le co-facteur vérifie $y \ge 2$.
-* Par la loi de structure, $\text{EstPremier}(p)$ donne $\text{MultiplesStricts}(p \cdot y, p)$, c'est-à-dire $\text{MultiplesStricts}(N, p)$. Donc $p \in \text{Racines}(N)$.
+* Par l'axiome de structure, $\text{EstPremier}(p)$ donne $\text{MultiplesStricts}(p \cdot y, p)$, c'est-à-dire $\text{MultiplesStricts}(N, p)$. Donc $p \in \text{Racines}(N)$.
 * Réciproquement, par l'axiome de clôture, tout élément $x \in \text{Racines}(N)$ est nécessairement premier et divise $N$ (ce qui garantit également la finitude de $\text{Racines}(N)$ pour tout $N$ donné). $\blacksquare$
 
 ### Décomposition Racinaire et Écriture Condensée
