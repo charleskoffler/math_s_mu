@@ -1,4 +1,4 @@
-<!-- v1.7. 17/11/26. 0,1 indéfinis pour "racines". Congruence modulaire de Gauss. Et résidu utile pour classes d'équivalence -->
+<!-- v1.7. 17/11/26. 0,1 indéfinis pour "racines". Congruence modulaire de Gauss. Et résidu utile pour classes d'équivalence? Ajout d'une note "Statut sémantique et caractérisation sur la structure" dans 2). Ajout de comparaison avec le radical classique. Ajout d'une note sur le statut logique de la fonction racines. -->
 # Système Formel du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Multiplicative
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
@@ -71,6 +71,8 @@ L'axiome de structure multiplicative ne décrit pas une génération procédural
 >   * **Un entier composé a pour image un ensemble fini non vide ($n \ge 1$) :** Ainsi, $\text{Racines}(6) = \{2, 3\}$ (deux racines), $\text{Racines}(30) = \{2, 3, 5\}$ (trois racines, de sorte que $5$ est l'une des racines de $30$), et une puissance de premier comme $8$ ou $9$ possède un singleton pour image (respectivement $\text{Racines}(8) = \{2\}$ et $\text{Racines}(9) = \{3\}$).
 > 
 > 
+> *Note sur le statut logique de $\text{Racines}$ :* Dans le langage strict du premier ordre de $\mathcal{S}_\mu$, les objets manipulés sont uniquement des entiers reliés par le prédicat binaire $\text{MultiplesStricts}(N, x)$. La fonction $\text{Racines}(N)$ n'est qu'une écriture ensembliste dérivée qui rassemble en un seul objet fini tous les entiers $x$ vérifiant cette relation pour un $N$ donné, afin d'en faciliter l'usage algébrique et informatique.
+> 
 > 
 > 
 > **Nuance fondamentale avec la notion de diviseur premier :** Bien que les notions de *racine* et de *diviseur premier* soient proches en apparence, elles diffèrent profondément par leur statut logique, leur sens opératoire et leur extension sur $\mathbb{N}_{\ge 2}$ :
@@ -121,6 +123,12 @@ Couplée à l'antériorité de la multiplication, cet axiome verrouille automati
 
 * D'une part, aucun entier composé ne peut être imposé comme premier : dès lors que $N = x \cdot y$ avec $x$ premier et un co-facteur $y \ge 2$, l'axiome de structure impose $\text{MultiplesStricts}(N, x)$ (donc $x \in \text{Racines}(N)$ et $\text{Racines}(N) \neq \emptyset$), ce qui exclut immédiatement $\text{EstPremier}(N)$.
 * D'autre part, l'entier $2$ ne pouvant être produit par aucune multiplication $x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, il vérifie $\text{Racines}(2) = \emptyset$, ce qui entraîne directement $\text{EstPremier}(2)$.
+
+
+> **Statut sémantique et caractérisation sur la structure $(\mathbb{N}_{\ge 2}, \cdot)$ :**
+> Sur le plan purement syntaxique, le couplage entre $\text{EstPremier}$ et $\text{MultiplesStricts}$ opère comme une spécification déclarative mutuelle. Toutefois, $\mathcal{S}_\mu$ n'opère pas dans le vide syntaxique : il s'interprète directement sur la structure arithmétique standard du demi-groupe multiplicatif $(\mathbb{N}_{\ge 2}, \cdot)$, où la multiplication est déjà donnée comme un socle sémantique achevé. Dans cette structure interprétée, la stricte croissance des produits ($x < x \cdot y$ pour tous $x, y \in \mathbb{N}_{\ge 2}$) est une propriété intrinsèque de la relation de multiplication elle-même. Elle fonde la bonne fondation du réseau sans qu'il soit nécessaire d'introduire de symbole d'ordre dans le langage formel, garantissant l'unicité de l'extension des prédicats $\text{EstPremier}$ et $\text{MultiplesStricts}$.
+> 
+> 
 
 ---
 
@@ -181,13 +189,22 @@ Cette relation opère une partition complète et canonique de $\mathbb{N}_{\ge 2
 * **Unification des nombres premiers dans la classe vide :** Si la partition des entiers selon leurs facteurs premiers distincts est connue en arithmétique classique (via l'égalité des supports premiers ou des radicaux), la relation induite par $\text{Racines}$ s'en distingue sur un point fondamental. En éliminant la réflexivité sur les nombres premiers ($\text{Racines}(p) = \emptyset$), elle rassemble l'intégralité des nombres premiers au sein d'une **unique classe d'équivalence** (la classe de l'ensemble vide $\{2, 3, 5, 7, 11, \dots\}$), isolant ainsi les sources irréductibles du réseau des différentes familles de multiples composés qu'elles engendrent (telles que la classe $\{2\} = \{4, 8, 16, \dots\}$ ou la classe $\{2, 5\} = \{10, 20, 40, 50, 80, \dots\}$).
 * **Stabilité multiplicative interne :** Chaque classe d'équivalence de composés est close par multiplication : si $A \sim B$, alors $\text{Racines}(A \cdot B) = \text{Racines}(A)$, de sorte que le produit $A \cdot B$ demeure dans la même classe d'équivalence sans jamais introduire de racine étrangère.
 * **Génération interne d'une classe par variation du résidu :** L'écriture condensée $N = (d_1 \cdot d_2 \cdot \dots \cdot d_n) \cdot r$ éclaire directement l'organisation interne de chaque classe de composés. Le produit pur des racines $R = d_1 \cdot d_2 \cdot \dots \cdot d_n$ constitue le **représentant minimal** de la classe (sans résidu), tandis que le résidu $r$ agit comme la variable de parcours au sein de cette même classe : puisque $r$ est contraint à ne se composer que d'éléments de $\text{Racines}(N)$, multiplier $r$ par n'importe quelle racine $d_i$ engendre un nouvel élément de la même classe d'équivalence (par exemple, à partir du représentant minimal $10 = 2 \cdot 5$ de la classe $\{2, 5\}$, on parcourt la classe via $(2 \cdot 5) \cdot 2 = 20$, $(2 \cdot 5) \cdot 4 = 40$, $(2 \cdot 5) \cdot 5 = 50$, etc.).
+  
+> **Signature racinaire ensembliste contre contraction scalaire (le radical classique) :**
+> En théorie des nombres, le produit $R = d_1 \cdot d_2 \cdot \dots \cdot d_n$ des facteurs premiers distincts d'un entier composé est classiquement désigné sous le nom de *radical* ($\text{rad}(N)$). Bien que $R$ coïncide numériquement avec le représentant minimal d'une classe d'équivalence de composés dans $\mathcal{S}_\mu$, l'approche racinaire s'en distingue sur deux points essentiels :
+> 
+> 
+> 1. **Préservation de l'individualité des liens :** Le radical fusionne les facteurs par multiplication en un scalaire unique (par exemple $\text{rad}(12) = 6$), effaçant la pluralité des arcs génératifs directs. À l'inverse, la signature $\text{Racines}(12) = \{2, 3\}$ conserve l'identité distincte de chaque racine et son lien binaire propre avec $12$.
+> 
+> 
+> 2. **Séparation des sources premières :** Le radical étant défini sur tout $\mathbb{N}_{\ge 1}$ par $\text{rad}(p) = p$, il maintient chaque nombre premier dans sa propre classe singleton, alors que $\text{Racines}(p) = \emptyset$ regroupe l'ensemble des sources irréductibles au sein d'une unique classe fondatrice.
+> 
+> 
+
 
 > **Contraste avec l'équivalence modulaire classique :** En théorie des nombres, la congruence modulaire ($A \equiv B \pmod m$) constitue l'archétype de la partition des entiers en classes d'équivalence. Toutefois, l'équivalence modulaire repose sur une grille **externe, paramétrique et hybride** : elle dépend du choix arbitraire d'un module $m$ (correspondant au dernier chiffre en base $m$) et mêle multiplication et décalage additif via la division euclidienne ($A = q \cdot m + r$). À l'inverse, la relation $A \sim B$ induite par $\text{Racines}$ définit une partition **intrinsèque, unique et purement multiplicative** : indépendante de tout module externe ou de toute base de numération, elle regroupe les entiers selon leur seule constitution générative au sein du réseau multiplicatif.
 > 
 > **Application structurelle et logique (typage multiplicatif et raisonnement par invariants) :** Sur le plan logique et informatique, cette partition constitue une application directe du formalisme : elle permet d'associer à chaque entier un **type multiplicatif** abstrait ($\text{Racines}(N)$) et de raisonner par invariants de classe. L'appartenance d'un entier à une classe d'équivalence déterminée renseigne immédiatement sur son comportement opératoire — stabilité sous le produit, conservation de la signature sans calcul effectif ($\text{Racines}(A \cdot B) = \text{Racines}(A)$ dès lors que $A \sim B$), ou compatibilité structurelle avec d'autres entiers — sans qu'il soit nécessaire d'accéder à sa valeur complète, à ses exposants ou à une quelconque opération de division. La connaissance des classes usuelles permet ainsi d'inférer directement les propriétés multiplicatives d'un nombre à partir de sa seule signature racinaire.
-
----
-
 
 ---
 
