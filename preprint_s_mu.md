@@ -1,16 +1,15 @@
-<!-- v1.7. 17/11/26. 0,1 indéfinis pour "racines". Congruence modulaire de Gauss. Et résidu utile pour classes d'équivalence? Ajout d'une note "Statut sémantique et caractérisation sur la structure" dans 2). Ajout de comparaison avec le radical classique. Ajout d'une note sur le statut logique de la fonction racines. -->
-# Système Formel du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Multiplicative
+# Le Système Formel S_mu du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Multiplicative
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v1.7
+**Version du document :** v1.8
 
 * **Discipline principale :** Métamathématiques
 * **Discipline secondaire :** Logique en informatique
 
-**Mots-clés (FR) :** Métamathématiques, Système formel relationnel, Logique du premier ordre, Logique déclarative, Antériorité de la multiplication, Indéductibilité multiplicative, Réseau multiplicatif, Émergence négative des nombres premiers, Décomposition racinaire, Invariants structurels
+**Mots-clés (FR) :** Métamathématiques, S_mu, Indéductibilité multiplicative, Réseau multiplicatif, Émergence négative des nombres premiers, Décomposition racinaire, Système formel relationnel, Logique du premier ordre, Logique déclarative, Invariants structurels
 
-**Keywords (EN) :** Metamathematics, Relational formal system, First-order logic, Declarative logic, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Structural invariants
+**Keywords (EN) :** Metamathematics, S_mu, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Relational formal system, First-order logic, Declarative logic, Structural invariants
 
 
 ## Résumé (Abstract)
