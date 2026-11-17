@@ -1,8 +1,9 @@
+<!-- v1.7. 17/11/26. 0,1 indéfinis pour "racines". Congruence modulaire de Gauss. Et résidu utile pour classes d'équivalence -->
 # Système Formel du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Multiplicative
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v1.6
+**Version du document :** v1.7
 
 * **Discipline principale :** Métamathématiques
 * **Discipline secondaire :** Logique en informatique
@@ -85,7 +86,14 @@ L'axiome de structure multiplicative ne décrit pas une génération procédural
 > 
 > **Statut du co-facteur $y$ (« pour tout $y \in \mathbb{N}_{\ge 2}$ ») :** Dans l'écriture $N = x \cdot y$, le co-facteur $y$ n'est pas mémorisé par cette instance de la relation : il balaie indifféremment tous les entiers $\ge 2$, qu'ils soient **composés** (comme $y = 6$ dans $30 = 5 \cdot 6$ ou $y = 10$ dans $50 = 5 \cdot 10$, où $y$ sert simplement de co-facteur d'accès de $5$ vers $N$) ou **premiers** (comme $y = 2$ dans $10 = 5 \cdot 2$, auquel cas $2$ projette à son tour sa propre relation $\text{MultiplesStricts}(10, 2)$ avec le co-facteur $5$, donnant $\text{Racines}(10) = \{2, 5\}$).
 > Alors que le résultat brut d'une multiplication efface traditionnellement les opérandes qui l'ont produit — obligeant à recourir à la division pour retrouver ses constituants — l'ensemble $\text{MultiplesStricts}$ mémorise ainsi de façon permanente les points d'origine irréductibles à partir desquels chaque entier $N$ est construit.
+>
+> **Justification du domaine $\mathbb{N}_{\ge 2}$ et singularité de $0$ et $1$ :**
+> La restriction du domaine de l'application $\text{Racines}$ à $\mathbb{N}_{\ge 2}$ n'est pas une limitation technique, mais une condition structurelle nécessaire à la cohérence du système $\mathcal{S}_\mu$. Au même titre que la division par zéro est indéterminée en arithmétique classique afin de préserver la consistance des opérations, les images $\text{Racines}(0)$ et $\text{Racines}(1)$ sont volontairement **non définies** en raison du statut singulier de ces deux éléments vis-à-vis de la multiplication :
+> * **Le statut absorbant de $0$ :** Puisque $0 = p \cdot 0$ pour tout nombre premier $p$, étendre la recherche de diviseurs premiers à $0$ conduirait à lui attribuer l'ensemble infini de tous les nombres premiers ($\mathbb{P}$), ce qui violerait immédiatement l'axiome de finitude des signatures racinaires et briserait l'unicité de la décomposition générative.
+> * **Le statut neutre de $1$ :** Élément neutre de la multiplication ($1 \cdot x = x$), $1$ est antérieur à toute génération multiplicative et ne résulte d'aucune combinaison de facteurs dans $\mathbb{N}_{\ge 2}$ ; lui associer une signature racinaire le confondrait artificiellement avec la classe vide des nombres premiers ($\emptyset$), alors qu'il ne constitue pas une source génératrice de multiples stricts.
 > 
+> 
+> Ainsi, $0$ et $1$ forment les bornes singulières (absorbante et neutre) qui encadrent la structure sans appartenir à sa trame active : $\mathbb{N}_{\ge 2}$ constitue l'unique domaine sur lequel la notion de signature générative finie est intrinsèquement bien définie.
 >
 >**Positionnement par rapport au support premier classique ($\text{supp}$)**
 >
@@ -162,20 +170,24 @@ Le réseau épuise ainsi la totalité des familles premières qui constituent $N
 * Pour $N = 12$, $\text{Racines}(12) = \{2, 3\}$ ($12 = 2 \cdot 3 \cdot 2$).
 * Pour $N = 30$, $\text{Racines}(30) = \{2, 3, 5\}$, fixant l'écriture racinaire pure $30 = 2 \cdot 3 \cdot 5$ (aucun résidu).
   
-### Partition en classes d'équivalence racinaires
+### Partition en classes d'équivalence racinaires et parcours interne par le résidu
 
 En tant qu'application bien définie de $\mathbb{N}_{\ge 2}$ vers $\mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$, la fonction $\text{Racines}$ induit naturellement sur le domaine une relation d'équivalence $\sim$ reliant les entiers qui partagent exactement la même signature irréductible :
 
 $$\forall A, B \in \mathbb{N}_{\ge 2}, \quad A \sim B \iff \text{Racines}(A) = \text{Racines}(B)$$
 
-Cette relation opère une partition complète de $\mathbb{N}_{\ge 2}$ en familles multiplicatives homogènes, présentant deux propriétés remarquables :
+Cette relation opère une partition complète et canonique de $\mathbb{N}_{\ge 2}$ en familles multiplicatives homogènes, présentant trois propriétés structurelles remarquables :
 
 * **Unification des nombres premiers dans la classe vide :** Si la partition des entiers selon leurs facteurs premiers distincts est connue en arithmétique classique (via l'égalité des supports premiers ou des radicaux), la relation induite par $\text{Racines}$ s'en distingue sur un point fondamental. En éliminant la réflexivité sur les nombres premiers ($\text{Racines}(p) = \emptyset$), elle rassemble l'intégralité des nombres premiers au sein d'une **unique classe d'équivalence** (la classe de l'ensemble vide $\{2, 3, 5, 7, 11, \dots\}$), isolant ainsi les sources irréductibles du réseau des différentes familles de multiples composés qu'elles engendrent (telles que la classe $\{2\} = \{4, 8, 16, \dots\}$ ou la classe $\{2, 5\} = \{10, 20, 40, 50, 80, \dots\}$).
 * **Stabilité multiplicative interne :** Chaque classe d'équivalence de composés est close par multiplication : si $A \sim B$, alors $\text{Racines}(A \cdot B) = \text{Racines}(A)$, de sorte que le produit $A \cdot B$ demeure dans la même classe d'équivalence sans jamais introduire de racine étrangère.
+* **Génération interne d'une classe par variation du résidu :** L'écriture condensée $N = (d_1 \cdot d_2 \cdot \dots \cdot d_n) \cdot r$ éclaire directement l'organisation interne de chaque classe de composés. Le produit pur des racines $R = d_1 \cdot d_2 \cdot \dots \cdot d_n$ constitue le **représentant minimal** de la classe (sans résidu), tandis que le résidu $r$ agit comme la variable de parcours au sein de cette même classe : puisque $r$ est contraint à ne se composer que d'éléments de $\text{Racines}(N)$, multiplier $r$ par n'importe quelle racine $d_i$ engendre un nouvel élément de la même classe d'équivalence (par exemple, à partir du représentant minimal $10 = 2 \cdot 5$ de la classe $\{2, 5\}$, on parcourt la classe via $(2 \cdot 5) \cdot 2 = 20$, $(2 \cdot 5) \cdot 4 = 40$, $(2 \cdot 5) \cdot 5 = 50$, etc.).
 
-
-> **Application structurelle et logique (typage multiplicatif et raisonnement par invariants) :** Sur le plan logique et informatique, cette partition constitue une application directe du formalisme : elle permet d'associer à chaque entier un **type multiplicatif** abstrait ($\text{Racines}(N)$) et de raisonner par invariants de classe. L'appartenance d'un entier à une classe d'équivalence déterminée renseigne immédiatement sur son comportement opératoire — stabilité sous le produit, conservation de la signature sans calcul effectif ($\text{Racines}(A \cdot B) = \text{Racines}(A)$ dès lors que $A \sim B$), ou compatibilité structurelle avec d'autres entiers — sans qu'il soit nécessaire d'accéder à sa valeur complète, à ses exposants ou à une quelconque opération de division. La connaissance des classes usuelles permet ainsi d'inférer directement les propriétés multiplicatives d'un nombre à partir de sa seule signature racinaire.
+> **Contraste avec l'équivalence modulaire classique :** En théorie des nombres, la congruence modulaire ($A \equiv B \pmod m$) constitue l'archétype de la partition des entiers en classes d'équivalence. Toutefois, l'équivalence modulaire repose sur une grille **externe, paramétrique et hybride** : elle dépend du choix arbitraire d'un module $m$ (correspondant au dernier chiffre en base $m$) et mêle multiplication et décalage additif via la division euclidienne ($A = q \cdot m + r$). À l'inverse, la relation $A \sim B$ induite par $\text{Racines}$ définit une partition **intrinsèque, unique et purement multiplicative** : indépendante de tout module externe ou de toute base de numération, elle regroupe les entiers selon leur seule constitution générative au sein du réseau multiplicatif.
 > 
+> **Application structurelle et logique (typage multiplicatif et raisonnement par invariants) :** Sur le plan logique et informatique, cette partition constitue une application directe du formalisme : elle permet d'associer à chaque entier un **type multiplicatif** abstrait ($\text{Racines}(N)$) et de raisonner par invariants de classe. L'appartenance d'un entier à une classe d'équivalence déterminée renseigne immédiatement sur son comportement opératoire — stabilité sous le produit, conservation de la signature sans calcul effectif ($\text{Racines}(A \cdot B) = \text{Racines}(A)$ dès lors que $A \sim B$), ou compatibilité structurelle avec d'autres entiers — sans qu'il soit nécessaire d'accéder à sa valeur complète, à ses exposants ou à une quelconque opération de division. La connaissance des classes usuelles permet ainsi d'inférer directement les propriétés multiplicatives d'un nombre à partir de sa seule signature racinaire.
+
+---
+
 
 ---
 
