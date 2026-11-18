@@ -202,7 +202,17 @@ Cette relation opère une partition complète et canonique de $\mathbb{N}_{\ge 2
 
 
 > **Contraste avec l'équivalence modulaire classique :** En théorie des nombres, la congruence modulaire ($A \equiv B \pmod m$) constitue l'archétype de la partition des entiers en classes d'équivalence. Toutefois, l'équivalence modulaire repose sur une grille **externe, paramétrique et hybride** : elle dépend du choix arbitraire d'un module $m$ (correspondant au dernier chiffre en base $m$) et mêle multiplication et décalage additif via la division euclidienne ($A = q \cdot m + r$). À l'inverse, la relation $A \sim B$ induite par $\text{Racines}$ définit une partition **intrinsèque, unique et purement multiplicative** : indépendante de tout module externe ou de toute base de numération, elle regroupe les entiers selon leur seule constitution générative au sein du réseau multiplicatif.
+
+> **Remarque (Lien avec les racines $k$-ièmes classiques et notion de résidu).**
+> Dans l’arithmétique usuelle, l’extraction d’une racine entière ($\sqrt[k]{n}$) ne s’applique qu’aux puissances exactes ($n = b^k$ avec $k \ge 2$) et dépend du degré choisi (par exemple, $64$ admet pour racine carrée $8$, pour racine cubique $4$ et pour racine sixième $2$). Dans le système $\mathcal{S}_\mu$, toute puissance partage la signature de sa base ($\text{Racines}(b^k) = \text{Racines}(b)$), et l’écart entre un entier et son squelette primitif se mesure directement par son **résidu multiplicatif**, défini pour tout composé par $\text{Résidu}(n) = \frac{n}{\prod_{p \in \text{Racines}(n)} p}$ :
+> * lorsque $b$ est puissance d’une unique source (comme $64$), $\text{Racines}(n)$ se réduit au singleton $\{p\}$ capturant le générateur primitif commun à toutes ces racines (soit $\{2\}$ pour $64$) ;
+> * lorsque la base $b$ est sans facteur carré, c’est-à-dire dépourvue de résidu interne ($\text{Résidu}(b) = 1$, comme pour $100 = 10^2$ où $\text{Résidu}(10) = 1$), le produit des éléments de $\text{Racines}(n)$ restitue directement la racine $k$-ième entière ($2 \times 5 = 10$) ;
+> * lorsque la base porte un résidu ($\text{Résidu}(b) > 1$, comme pour $400 = 20^2$ de même signature $\{2, 5\}$, où $\text{Résidu}(20) = 2$), ce facteur correspond exactement aux multiplicités excédentaires extraites lors de la simplification classique des radicaux.
 > 
+> 
+> L’opérateur $\text{Racines}$ étend ainsi la notion de racine entière à l’ensemble de $\mathbb{N}_{\ge 2}$, en associant de manière uniforme $\emptyset$ aux sources et l’ensemble canonique de leurs générateurs primitifs à tous les composés.
+
+
 > **Application structurelle et logique (typage multiplicatif et raisonnement par invariants) :** Sur le plan logique et informatique, cette partition constitue une application directe du formalisme : elle permet d'associer à chaque entier un **type multiplicatif** abstrait ($\text{Racines}(N)$) et de raisonner par invariants de classe. L'appartenance d'un entier à une classe d'équivalence déterminée renseigne immédiatement sur son comportement opératoire — stabilité sous le produit, conservation de la signature sans calcul effectif ($\text{Racines}(A \cdot B) = \text{Racines}(A)$ dès lors que $A \sim B$), ou compatibilité structurelle avec d'autres entiers — sans qu'il soit nécessaire d'accéder à sa valeur complète, à ses exposants ou à une quelconque opération de division. La connaissance des classes usuelles permet ainsi d'inférer directement les propriétés multiplicatives d'un nombre à partir de sa seule signature racinaire.
 
 ---
