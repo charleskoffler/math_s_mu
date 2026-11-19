@@ -203,15 +203,35 @@ Cette relation opère une partition complète et canonique de $\mathbb{N}_{\ge 2
 
 > **Contraste avec l'équivalence modulaire classique :** En théorie des nombres, la congruence modulaire ($A \equiv B \pmod m$) constitue l'archétype de la partition des entiers en classes d'équivalence. Toutefois, l'équivalence modulaire repose sur une grille **externe, paramétrique et hybride** : elle dépend du choix arbitraire d'un module $m$ (correspondant au dernier chiffre en base $m$) et mêle multiplication et décalage additif via la division euclidienne ($A = q \cdot m + r$). À l'inverse, la relation $A \sim B$ induite par $\text{Racines}$ définit une partition **intrinsèque, unique et purement multiplicative** : indépendante de tout module externe ou de toute base de numération, elle regroupe les entiers selon leur seule constitution générative au sein du réseau multiplicatif.
 
-> **Remarque (Lien avec les racines entières classiques, classes d'équivalence et notion de résidu).**
-> Dans l’arithmétique usuelle, l’extraction d’une racine entière ($\sqrt[k]{n}$) n’a de sens que sur les puissances exactes ($n = b^k$ avec $k \ge 2$) et varie selon le degré choisi (par exemple, $64$ admet pour racine carrée $8$, pour racine cubique $4$ et pour racine sixième $2$). Dans le système $\mathcal{S}_\mu$, toute puissance conserve la signature de sa base ($\text{Racines}(b^k) = \text{Racines}(b)$) : les composés partageant la même signature forment une **classe d'équivalence** dont l'unique représentant minimal sans facteur carré est le **nombre repère** $R = \prod_{p \in \text{Racines}(n)} p$. Tout composé $n$ s'écrit alors canoniquement $n = s \cdot R^k = r \cdot R$, où $k \ge 1$ désigne le plus grand entier tel que $R^k$ divise $n$, $s \ge 1$ n'admet aucune autre source que celles de $R$, et $r = \text{Résidu}(n) = s \cdot R^{k-1}$ est son **résidu multiplicatif** :
-> * **Base réduite à une unique source** (comme $64 = 2^6$) : $\text{Racines}(n)$ se réduit au singleton $\{p\}$ et le repère $R = p$ isole la racine primitive irréductible commune à toutes les puissances de cette source (soit $\{2\}$ pour $64$) ;
-> * **Puissances pures du repère ($n = R^k$ avec $k \ge 2$, soit $s = 1$)** : puisque $R = p_1 \cdots p_m$ implique par distributivité des puissances que $R^k = p_1^k \cdots p_m^k$, chaque source apparaît exactement $k$ fois dans $n$ ; comme pour $100 = 10^2 = 2^2 \times 5^2$ dans la classe de $\{2, 5\}$ ($R = 10$), le produit des racines restitue alors directement la racine $k$-ième entière classique de $n$ lui-même ($\sqrt{100} = 10$), tandis que le résidu conserve les $k-1$ autres occurrences de cette racine ($r = R^{k-1}$, soit $10$ pour $100 = 10 \times 10$) ;
-> * **Composés mixtes divisibles par une puissance $R^k$ avec $k \ge 2$ ($s > 1$)** : comme pour $400 = 4 \cdot 10^2$ ou $1800 = 2 \cdot 30^2$, $n$ n'est pas une puissance exacte, mais il est divisible par une plus grande puissance $R^k$ ($10^2 = 100$ divise $400$, $30^2 = 900$ divise $1800$) : le produit des racines $R$ est alors littéralement la **racine $k$-ième classique de cette puissance $R^k$** ($\sqrt{100} = 10$, $\sqrt{900} = 30$), tandis que le résidu $r = s \cdot R^{k-1}$ absorbe fidèlement le complément ($r = 40$ pour $400 = 40 \cdot 10$, $r = 60$ pour $1800 = 60 \cdot 30$) ;
-> * **Composés pour lesquels $k = 1$** : comme pour $1250 = 2^1 \times 5^4 = 125 \cdot 10^1$ ou $2558 = 1 \cdot 2558^1$, la source la moins présente n'apparaît qu'une fois et arrête la décomposition individuelle à $R^1$ ($r = s$, soit $r = 125$ pour $1250 = 125 \cdot 10$ et $r = 1$ pour $2558 = 1 \cdot 2558$). Pour autant, le produit des racines $R$ reste pleinement une racine classique à l'échelle de sa famille : il est la **racine $k$-ième entière classique ($\sqrt[k]{R^k} = R$) de toute puissance $R^k$ ($k \ge 2$) du représentant minimal de sa classe d'équivalence**.
+
+> **Remarque — Décomposition du résidu et lien avec les racines classiques:**
+> Dans notre système $\mathcal{S}_\mu$, le produit des racines $R = \prod_{p \in \text{Racines}(n)} p$ constitue l'unique repère primitif de la classe d'équivalence de $n$, et tout entier $n \ge 2$ s'écrit sans perte :
+> 
+> $$n = \text{résidu} \times R$$
 > 
 > 
-> L’opérateur $\text{Racines}$ prolonge ainsi l'extraction de racine entière à l’ensemble de $\mathbb{N}_{\ge 2}$ (associant $\emptyset$ aux sources) : pour tout composé $n$, le produit de ses racines livre systématiquement une authentique racine $k$-ième classique — directement celle de la plus grande puissance $R^k$ qui divise $n$ dès que $k \ge 2$, et plus généralement celle des puissances $R^k$ ($k \ge 2$) du représentant minimal de sa classe d'équivalence — tout en garantissant sans perte la reconstitution exacte $n = r \cdot R$ grâce au résidu multiplicatif.
+> 
+> On appelle **degré du palier**, noté **$k$**, le nombre de fois consécutives que l'on peut diviser $n$ par $R$ en obtenant un quotient entier (c'est-à-dire le nombre d'extractions complètes du repère $R$ possibles avant que le quotient ne soit plus divisible par $R$, faute de disposer de toutes les racines nécessaires pour former un étage supplémentaire).
+> Ce résidu initial se décompose alors systématiquement (pour tout $k \ge 1$, avec $R^0 = 1$) en deux composantes :
+> 
+> $$\text{résidu} = s \cdot R^{k-1}$$
+> 
+> 
+> * **la part du palier $R^{k-1}$**, qui rassemble les $k-1$ autres extractions successives du repère nécessaires pour atteindre le palier $R^k$ ;
+> * **le surplus $s$**, qui est le quotient final non divisible par $R$, permettant de lire le nombre comme $s$ « tas » du palier $R^k$ ($n = s \cdot R^k$).
+> 
+> 
+> Lorsque ce surplus est neutre ($s = 1$), le résidu se réduit exactement à $R^{k-1}$, et la formule fondatrice $n = \text{résidu} \times R$ devient directement :
+> 
+> $$n = R^{k-1} \times R = R^k$$
+> 
+> 
+> 
+> **Le repère $R$ est alors directement la racine $k$-ième classique de $n$** ($\sqrt[k]{n} = R$, comme pour $25 = 5^2 \to 5$ ou $900 = 30^2 \to 30$).
+>
+> Cette séparation permet à la fois de retrouver les racines classiques exactes aux points $R^k$ et de conserver une lecture ordonnée de tous les autres membres d'une classe d'équivalence (par exemple, pour $200$ de repère $R = 10$, deux divisions successives par $10$ donnent $200 \div 10 = 20$ puis $20 \div 10 = 2$, quotient qui n'est plus divisible par $10$, d'où $k = 2$ et $s = 2$ : $200$ se lit comme deux tas du palier $10^2$ de racine carrée $10$).
+
+---
 
 
 > **Application structurelle et logique (typage multiplicatif et raisonnement par invariants) :** Sur le plan logique et informatique, cette partition constitue une application directe du formalisme : elle permet d'associer à chaque entier un **type multiplicatif** abstrait ($\text{Racines}(N)$) et de raisonner par invariants de classe. L'appartenance d'un entier à une classe d'équivalence déterminée renseigne immédiatement sur son comportement opératoire — stabilité sous le produit, conservation de la signature sans calcul effectif ($\text{Racines}(A \cdot B) = \text{Racines}(A)$ dès lors que $A \sim B$), ou compatibilité structurelle avec d'autres entiers — sans qu'il soit nécessaire d'accéder à sa valeur complète, à ses exposants ou à une quelconque opération de division. La connaissance des classes usuelles permet ainsi d'inférer directement les propriétés multiplicatives d'un nombre à partir de sa seule signature racinaire.
