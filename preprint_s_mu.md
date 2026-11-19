@@ -230,6 +230,13 @@ Cette relation opère une partition complète et canonique de $\mathbb{N}_{\ge 2
 > **Le repère $R$ est alors directement la racine $k$-ième classique de $n$** ($\sqrt[k]{n} = R$, comme pour $25 = 5^2 \to 5$ ou $900 = 30^2 \to 30$).
 >
 > Cette séparation permet à la fois de retrouver les racines classiques exactes aux points $R^k$ et de conserver une lecture ordonnée de tous les autres membres d'une classe d'équivalence (par exemple, pour $200$ de repère $R = 10$, deux divisions successives par $10$ donnent $200 \div 10 = 20$ puis $20 \div 10 = 2$, quotient qui n'est plus divisible par $10$, d'où $k = 2$ et $s = 2$ : $200$ se lit comme deux tas du palier $10^2$ de racine carrée $10$).
+>
+> **En résumé**, pour tout entier $n \ge 2$ de repère primitif $R = \prod_{p \in \text{Racines}(n)} p$, la décomposition $\text{résidu} = s \cdot R^{k-1}$ établit l'équivalence générale :
+> $$n = s \cdot R^k \iff R = \sqrt[k]{\frac{n}{s}}$$
+> 
+> 
+> Autrement dit, **le produit $R$ des racines de $n$ constitue toujours une racine $k$-ième entière canonique de $n$, au surplus exact $s$ près** (et une racine $k$-ième classique stricte dès que $s = 1$).
+
 
 ---
 
