@@ -1,0 +1,313 @@
+<!-- PREPRINT ENGLISH SMU VERSION 2.0 ENG -->
+# The Formal System S_mu of the Multiplicative Network: Defining Prime Numbers through Multiplicative Irreducibility
+
+**Author:** Sabri KOFFLER / Independent Researcher
+
+**Document Version:** v2.0
+
+* **Primary Discipline:** Metamathematics
+
+* **Secondary Discipline:** Logic in Computer Science
+
+**Mots-clés (FR) :** Métamathématiques, S_mu, Indéductibilité multiplicative, Réseau multiplicatif, Émergence négative des nombres premiers, Décomposition racinaire, Système formel relationnel, Logique du premier ordre, Logique déclarative, Typage statique, Arithmétique de Skolem, Invariants structurels
+
+**Keywords (EN) :** Metamathematics, S_mu, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
+
+## Abstract
+
+This paper proposes a declarative and timeless formalization of the qualification of prime numbers within the formal system $\mathcal{S}_{\mu}$. Rather than viewing multiplication solely in its computational and functional dimension, the system treats it as a primitive relation already given over the domain $\mathbb{N}_{\ge 2}$. Upon this relational foundation, a strict multiple is defined as an integer produced by multiplication ($N = x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$, where $x$ is the root and $y$ its co-factor), and a prime number is negatively defined as an integer that is not a strict multiple—in other words, an integer that is not produced by multiplication within this domain. The precedence of multiplication eliminates any definitional circularity and establishes a static, flat network. Dispensing with any operation of division or destructive elimination, the relational predicate $\text{StrictMultiples}$ allows for the definition of a genuine function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ that associates each given integer $N$ with a unique finite set $\text{Roots}(N) = \{d_1, \dots, d_n\}$: this set is empty ($\emptyset$) if and only if $N$ is prime, and directly constitutes for every composite integer its flat, single-level canonical root decomposition, without exponents or repetition of multiplicity. Positioned at the interface between purely multiplicative arithmetic and declarative computer science, this formalism provides a grammar of invariants directly applicable to static typing, symbolic computation, and the cognitive apprehension of integers.
+
+## 1. Introduction and Ontological Delimitation
+
+Since Euclid's *Elements*, number theory has traditionally qualified prime numbers by an intrinsic property linked to divisibility: an integer is prime if it admits no divisors other than $1$ and itself. Later, the advent of complex analysis (via the Riemann $\zeta$ function) and theoretical computer science steered research toward density prediction or the procedural optimization of temporal sieves.
+
+Rather than viewing these as limitations, we propose a **complementary description** structured around two essential axes of arithmetic conceptualization:
+
+* **The precedence of multiplication:** The Fundamental Theorem of Arithmetic states that every integer greater than $1$ decomposes uniquely into a product of prime factors. While mathematical tradition readily describes prime numbers as the "fundamental building blocks" generating integers, standard arithmetic establishes beforehand the **functions** of succession ($+1$) and multiplication ($\cdot$) over the domain $\mathbb{N}$. The system $\mathcal{S}_{\mu}$ explicitly takes this already-given multiplication as its foundation: a multiple being by definition a product resulting from multiplication, a prime number is simply defined therein as an integer that is not produced by multiplication over $\mathbb{N}_{\ge 2}$.
+
+* **A structural, timeless, and division-free perspective:** While the qualification of primes is traditionally approached through algorithms unfolding over time (loops, instructions, filtering by division or elimination), a formal system benefits from freeing itself from time, division, and execution in order to lay out a static map of invariants.
+
+The objective of the system $\mathcal{S}_{\mu}$ is to establish the relational grammar of the multiplicative network from the precedence of multiplication, by defining a prime number as an integer that is not a strict multiple, and by simultaneously deducing the exact multiplicative imprint of composite integers in the form of a well-defined finite function.
+
+> The objective of $\mathcal{S}_\mu$ is not to challenge the validity of classical arithmetic definitions, with which it remains fully compatible in extension, but to offer a **complementary structural perspective**. Where the traditional approach favors quantitative decomposition, the present formalism seeks to associate each integer with a **unique and non-redundant multiplicative signature**: a pure set of generating roots ($\text{Roots}(N)$), each element $x$ of which remains inseparable from its **co-factor** $y \in \mathbb{N}_{\ge 2}$ in the generative relation $N = x \cdot y$, while isolating via the empty set ($\emptyset$) the prime integers that constitute the irreducible sources of the domain. Without claiming to supplant classical tools in their usual applications, this reorganization of primitives provides a more direct declarative framework whenever the goal is to identify, classify, or relate integers according to their generative structure rather than solely by their multiplicative decomposition.
+
+## 2. Positioning and State of the Art
+
+The system $\mathcal{S}_{\mu}$ lies at the intersection of mathematical logic, structural algebra, and foundational computer science, mobilizing logical formalization as a tool for modeling and extracting invariants rather than as a computational end. Its approach aligns with several established traditions while executing a precise shift in perspective:
+
+* **Purely multiplicative arithmetic, Skolem arithmetic, and semigroup algebra:** In mathematical logic, the first-order study of natural numbers equipped solely with multiplication (without addition) dates back to Skolem arithmetic (1930), famous for its decidability via quantifier elimination. To achieve this decidability over $\mathbb{N}$ or $\mathbb{N}_{\ge 1}$ (where the identity element $1$ remains indispensable for defining prime numbers), Skolem decomposes each integer into an infinite vector of exponents $(e_1, e_2, e_3, \dots)$ in order to reduce multiplication to vector addition. Algebraically, $(\mathbb{N}_{\ge 2}, \cdot)$ also forms a free commutative semigroup whose irreducible elements are the prime numbers. Rather than breaking integers down into exponent vectors for automated theorem proving, or extracting *a posteriori* the prime support ($\text{supp}$) and the radical ($\text{rad}$) by division, $\mathcal{S}_{\mu}$ prioritizes **structural representation and abstraction**: by restricting the domain to $\mathbb{N}_{\ge 2}$ (excluding $0$ and $1$ as singular boundaries), it eliminates multiplicities at the first level to project each integer onto a flat, finite set signature $\text{Roots}(N) = \text{supp}(N) \setminus \{N\}$, isolates the quantitative excess in a global residue $r$, and unifies the set of irreducible sources within the empty class $\emptyset$.
+
+* **Sieve algorithms and data representation:** In algorithmic number theory, classical generation and filtering methods—from the Sieve of Eratosthenes to its modern segmented or Atkin variants—adopt an imperative and sequential paradigm: they optimize computation time by destructively eliminating multiples during execution, erasing the trace of multiple factors of the same composite number. Conversely, $\mathcal{S}_{\mu}$ favors a declarative, timeless, and conservative representation: the predicate $\text{StrictMultiples}$ simultaneously records all direct generative arcs, while the notation $(\text{Roots}(N), \text{residue})$ replaces the opacity of positional base-$b$ encoding with a hybrid data structure that immediately exposes the multiplicative texture of the integer.
+
+* **Declarative programming, static typing, and abstract interpretation:** In software engineering and formal verification, the proposed framework aligns directly with the principles of logic programming (such as Datalog) and abstract interpretation (Cousot & Cousot, 1977). Expressing the arithmetic network without division or the modulo operator makes it possible to envision constraint propagation resolution that is purely relational. Furthermore, the function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ operates precisely as an abstraction function projecting concrete numerical values onto an abstract domain of finite invariants: over composite integers, concrete multiplication translates directly into the set union of signatures ($\text{Roots}(A \cdot B) = \text{Roots}(A) \cup \text{Roots}(B)$), offering a natural mechanism for statically verifiable multiplicative typing.
+
+This positioning thus bridges the rigor of a relational characterization of prime numbers with the pragmatic needs of computer science: providing a declarative, division-free grammar capable of representing, classifying, and manipulating integers through their structural invariants.
+
+## 3. Definition of the Formal System $\mathcal{S}_{\mu}$
+
+The system operates over the domain of natural integers $\mathbb{N}_{\ge 2}$ and treats standard multiplication as a primitive relation already given over this domain. It relies on two fundamental predicates and a streamlined set of axioms, without resorting to the division symbol ($\div$), the modulo operator, an explicit order relation in the axioms, or a bootstrap axiom. The underlying domain nevertheless remains the ordered set of natural numbers, restricted here to the subset $\mathbb{N}_{\ge 2}$.
+
+### Alphabet and Predicates
+
+* $\text{IsPrime}(x)$: Unary predicate asserting that the integer $x$ is not a strict multiple (it is not produced by any multiplication $a \cdot b$ with $a, b \in \mathbb{N}_{\ge 2}$), while projecting its mark onto the set of its own strict multiples.
+
+* $\text{StrictMultiples}(N, x)$: Binary predicate recording the direct structural relation between a composite integer $N$—produced by multiplication in the form $N = x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$—and its **root** $x$, via its **co-factor** $y$. By construction of the system, $N$ is a strict multiple of $x$ and $x$ is necessarily prime.
+
+### Axioms of Multiplicative Structure
+
+The relational structure of the integer domain under multiplication is governed by the following static equivalence:
+
+$$
+\forall x \in \mathbb{N}_{\ge 2}, \quad \text{IsPrime}(x) \iff \forall y \in \mathbb{N}_{\ge 2}, \, \text{StrictMultiples}(x \cdot y, x)
+$$
+
+**Closure Axiom:**
+
+$$
+\forall N, x \in \mathbb{N}_{\ge 2}, \quad \text{StrictMultiples}(N, x) \implies \left(\text{IsPrime}(x) \land \exists y \in \mathbb{N}_{\ge 2}, \, N = x \cdot y\right)
+$$
+
+The multiplicative structure axiom does not describe a procedural generation over time: it establishes a **structural identity** over the completed network. Strict multiples are inscribed simultaneously into the network from the multiplication relation $N = x \cdot y$. The closure axiom restricts the domain of $\text{StrictMultiples}(N, x)$ solely to actual products $x \cdot y$, guaranteeing that the second argument $x$ is strictly prime and that there exists a **co-factor** $y \in \mathbb{N}_{\ge 2}$ realizing the product.
+
+**Although the predicates** $\text{IsPrime}$ **and** $\text{StrictMultiples}$ **are defined jointly, the multiplicative graph contains no loops: for all** $x, y \in \mathbb{N}_{\geq 2}$**, we have** $x < x \cdot y$ *(a meta-theoretical remark, external to the language of the system, whose axioms use no order relation)*. Since the co-factor $y$ is always greater than or equal to $2$, the integer $x$ itself is never counted among its own multiples. This is precisely the meaning of the qualifier "strict."
+
+> **Definition of the** $\text{Roots}$ **function and distinction from repeated factorization:** Whereas the classical notion of *multiple* designates an open and infinite relation (a prime such as $5$ generates an infinity of multiples $10, 15, 20, \dots$), the inverse projection establishes a well-defined **genuine mathematical function** returning a finite set:
+>
+> $$
+> \text{Roots} : \mathbb{N}_{\ge 2} \longrightarrow \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})
+> $$
+>
+> $$
+> \text{Roots}(N) = \{x \in \mathbb{N}_{\ge 2} \mid \text{StrictMultiples}(N, x)\} = \{d_1, d_2, \dots, d_n\}
+> $$
+>
+> Unlike a mere descriptive relation or a multiplicative decomposition with exponents, $\text{Roots}$ possesses the characteristic properties of a total, well-defined set-theoretic mapping:
+>
+> * **Uniqueness and finiteness of the image:** To each given integer $N \in \mathbb{N}_{\ge 2}$, the function associates one and only one finite subset $\text{Roots}(N)$, each root $x \in \text{Roots}(N)$ being associated with its **co-factor** $y \in \mathbb{N}_{\ge 2}$ such that $N = x \cdot y$.
+>
+> * **Distinction between set-theoretic root and repeated prime factor:** Being a root of $N$ does not mean counting the multiplicity of factors in a product. For example, in classical arithmetic factorization $50 = 2 \cdot 5 \cdot 5$, the prime factor $5$ appears **twice**. In $\mathcal{S}_{\mu}$, being a root of $50$ simply means verifying the existence of a direct product $50 = x \cdot y$ with $x$ prime and a co-factor $y \ge 2$: since $50 = 2 \cdot 25$ (co-factor $25$) and $50 = 5 \cdot 10$ (co-factor $10$), the function returns the repetition-free set $\text{Roots}(50) = \{2, 5\}$ (similarly, for $12 = 2 \cdot 2 \cdot 3$, $\text{Roots}(12) = \{2, 3\}$).
+>
+> * **Complete partition of integers by cardinality:**
+>
+>   * **A prime number has the empty set as its image (**$n = 0$**):** An irreducible starting point in the network, it receives no incoming links ($\text{Roots}(p) = \emptyset$, for instance $\text{Roots}(7) = \emptyset$), yet it *is* a root of each of its strict multiples.
+>
+>   * **A composite integer has a non-empty finite set as its image (**$n \ge 1$**):** Thus, $\text{Roots}(6) = \{2, 3\}$ (two roots), $\text{Roots}(30) = \{2, 3, 5\}$ (three roots, so that $5$ is one of the roots of $30$), and a prime power such as $8$ or $9$ has a singleton as its image (respectively $\text{Roots}(8) = \{2\}$ and $\text{Roots}(9) = \{3\}$).
+>
+> *Note on the logical status of* $\text{Roots}$*:* In the strict first-order language of $\mathcal{S}_\mu$, the manipulated objects are solely integers connected by the binary predicate $\text{StrictMultiples}(N, x)$. The function $\text{Roots}(N)$ is merely a derived set-theoretic notation gathering into a single finite object all integers $x$ satisfying this relation for a given $N$, in order to facilitate its algebraic and computational use.
+>
+> **Fundamental nuance with the notion of prime divisor:** Although the notions of *root* and *prime divisor* appear similar on the surface, they differ profoundly in their logical status, their operational meaning, and their extension over $\mathbb{N}_{\ge 2}$:
+>
+> 1. **Formal asymmetry (**$\text{root} \implies \text{prime divisor}$**, but** $\text{prime divisor} \not\implies \text{root}$**):** Every root $x \in \text{Roots}(N)$ satisfies $N = x \cdot y$ with a co-factor $y \ge 2$ and $x$ prime, which implies in particular that $x$ is a prime divisor of $N$. Conversely, the reciprocal is false: in classical arithmetic, every prime number such as $7$ is a prime divisor of itself ($7 = 7 \cdot 1$), whereas in $\mathcal{S}_{\mu}$, $7$ **has no roots (**$\text{Roots}(7) = \emptyset$**)**, lacking a co-factor $y \in \mathbb{N}_{\ge 2}$ realizing $7 = x \cdot y$.
+>
+> 2. **The direct generative equation** $N = \text{root} \cdot \text{co-factor}$ **versus atomic splitting:** A *prime divisor* stems from an inverse operation of analysis or partitioning: one splits $N$ into atomic building blocks, as in $40 = 2 \cdot 2 \cdot 2 \cdot 5$ (three factors of $2$ and one factor of $5$, where neither appears as a direct binary link to $40$). Conversely, one speaks of a *root* only when there exists a **direct two-term generative link** $N = x \cdot y$ (with $x$ irreducible and its co-factor $y \in \mathbb{N}_{\ge 2}$): thus, $2$ is a root of $40$ via the direct production $40 = 2 \cdot 20$ (co-factor $20$), and $5$ is a root of $40$ via the direct production $40 = 5 \cdot 8$ (co-factor $8$), yielding $\text{Roots}(40) = \{2, 5\}$.
+>
+> 3. **Foundational precedence:** The notion of *prime divisor* presupposes already knowing what a prime number is and having division at one's disposal. Conversely, the relation $N = \text{root} \cdot \text{co-factor}$ relies solely on prior multiplication, and it is the absence of such an expression ($\text{Roots}(N) = \emptyset$) that *defines* what a prime number is.
+>
+> Membership in $\text{Roots}(N)$ thus reflects the explicit preservation of the direct multiplicative genesis of $N$ under two cumulative conditions:
+>
+> 1. **Direct connection with the global product (absence of composite intermediaries):** A composite integer receives no link from another composite integer, and a multi-term factored expression creates no intermediate link. Thus, in $20 = 5 \cdot 2 \cdot 2$, the network does not record an indirect link between $5$ and $10$ inside $20$: the relation $\text{StrictMultiples}(20, 5)$ directly links the root $5$ to the product $20$ (via the co-factor $4$ in $20 = 5 \cdot 4$), yielding $\text{Roots}(20) = \{2, 5\}$. Similarly, $5 \in \text{Roots}(30)$ originates from the direct product $30 = 5 \cdot 6$ (co-factor $6$), whereas the composite co-factor $6$ produces no link.
+>
+> 2. **Intrinsic irreducibility of the root:** Each element $d_i \in \text{Roots}(N)$ is itself produced by no other number under multiplication over $\mathbb{N}_{\ge 2}$ ($\text{IsPrime}(d_i)$).
+>
+> **Status of the co-factor** $y$ **("for all** $y \in \mathbb{N}_{\ge 2}$**"):** In the expression $N = x \cdot y$, the co-factor $y$ is not stored by this specific instance of the relation: it ranges indifferently over all integers $\ge 2$, whether they are **composite** (such as $y = 6$ in $30 = 5 \cdot 6$ or $y = 10$ in $50 = 5 \cdot 10$, where $y$ merely serves as an access co-factor from $5$ to $N$) or **prime** (such as $y = 2$ in $10 = 5 \cdot 2$, in which case $2$ in turn projects its own relation $\text{StrictMultiples}(10, 2)$ with the co-factor $5$, giving $\text{Roots}(10) = \{2, 5\}$).
+> Whereas the raw result of a multiplication traditionally erases the operands that produced it—forcing recourse to division to recover its constituents—the set $\text{StrictMultiples}$ permanently retains the irreducible points of origin from which each integer $N$ is constructed.
+>
+> **Justification of the domain** $\mathbb{N}_{\ge 2}$ **and singularity of** $0$ **and** $1$**:**
+> Restricting the domain of the mapping $\text{Roots}$ to $\mathbb{N}_{\ge 2}$ is not a technical limitation, but a structural condition necessary for the consistency of the system $\mathcal{S}_\mu$. Just as division by zero is undefined in classical arithmetic to preserve the consistency of operations, the images $\text{Roots}(0)$ and $\text{Roots}(1)$ are deliberately **undefined** due to the singular status of these two elements with respect to multiplication:
+>
+> * **The absorbing status of** $0$**:** Since $0 = p \cdot 0$ for every prime number $p$, extending the search for prime divisors to $0$ would assign to it the infinite set of all prime numbers ($\mathbb{P}$), which would immediately violate the finiteness axiom of root signatures and break the uniqueness of generative decomposition.
+>
+> * **The identity status of** $1$**:** As the multiplicative identity ($1 \cdot x = x$), $1$ precedes any multiplicative generation and results from no combination of factors in $\mathbb{N}_{\ge 2}$; associating a root signature with it would artificially conflate it with the empty class of prime numbers ($\emptyset$), even though it does not constitute a generating source of strict multiples.
+>
+> Thus, $0$ and $1$ form the singular boundaries (absorbing and neutral) that frame the structure without belonging to its active fabric: $\mathbb{N}_{\ge 2}$ constitutes the unique domain over which the notion of a finite generative signature is intrinsically well-defined.
+>
+> **Positioning relative to the classical prime support (**$\text{supp}$**)**
+>
+> It is also appropriate to formally distinguish the $\text{Roots}$ function from the algebraic notion of the *prime support* of an integer, classically denoted $\text{supp}(N) = \{p \in \mathbb{P} \mid p \mid N\}$. Although both objects coincide in extension over composite integers, they differ profoundly in their logical construction, their behavior on prime numbers, and the relational structure they encode:
+>
+> 1. **Inversion of logical priority:** The prime support $\text{supp}(N)$ presupposes prior access to the divisibility relation ($p \mid N$) and the already constituted set $\mathbb{P}$ of prime numbers; it is merely a descriptive subset extracted *a posteriori* from an integer's decomposition. Conversely, $\text{Roots}(N)$ emerges directly from the sole relation of strict multiplication ($N = x \cdot y$), with no recourse to division, and constitutes precisely the operator that allows prime numbers to be defined and isolated.
+>
+> 2. **Breaking reflexivity and partitioning integers (**$\text{Roots}(N) = \text{supp}(N) \setminus \{N\}$**):** Because divisibility is reflexive ($p \mid p$), classical support associates every prime number $p$ with the singleton $\text{supp}(p) = \{p\}$, making it impossible to distinguish by cardinality alone between a prime number and a prime power (for example $\text{supp}(7) = \text{supp}(49) = \{7\}$). In $\mathcal{S}_{\mu}$, requiring a co-factor $y \in \mathbb{N}_{\ge 2}$ eliminates this reflexivity: across the entire domain $\mathbb{N}_{\ge 2}$, we have exactly $\text{Roots}(N) = \text{supp}(N) \setminus \{N\}$. This set-theoretic subtraction transforms the object into an absolute discriminating criterion: the image is empty ($\emptyset$) if and only if $N$ is prime, and non-empty as soon as $N$ is composite.
+>
+> 3. **Preservation of the direct generative link (the co-factor):** Finally, $\text{supp}(N)$ is an isolated set that merely lists the prime factors of a number while erasing the multiplicative path that produces it. In contrast, each element $x \in \text{Roots}(N)$ remains inseparable from the direct binary equation $N = x \cdot y$: it designates not a mere atomic ingredient, but the origin of a direct generative arc connecting the root $x$ to the product $N$ via its co-factor $y$.
+
+### Axiom of Negative Emergence and Absence of Circularity
+
+The primality of any integer $N \ge 2$ reduces to the fact of not being a strict multiple, that is, having the empty set as its image under the $\text{Roots}$ function:
+
+$$
+\forall N \in \mathbb{N}_{\ge 2}, \quad \text{IsPrime}(N) \iff \neg \exists x \in \mathbb{N}_{\ge 2}, \, \text{StrictMultiples}(N, x) \iff \text{Roots}(N) = \emptyset
+$$
+
+This formulation rests upon a strict logical hierarchy that rules out any circularity:
+
+1. **Multiplication precedes the system:** The operation $\cdot$ and the set of all products $x \cdot y$ over $\mathbb{N}_{\ge 2}$ constitute a prior foundation independent of the predicates of $\mathcal{S}_{\mu}$.
+
+2. **A strict multiple is a product of multiplication:** By the closure axiom, belonging to the first argument of $\text{StrictMultiples}$ requires being the result of a product $x \cdot y$ ($x, y \in \mathbb{N}_{\ge 2}$).
+
+3. **A prime is not a strict multiple:** Saying that $N$ is prime amounts directly to saying that it is not produced by any multiplication over $\mathbb{N}_{\ge 2}$, whence $\text{Roots}(N) = \emptyset$.
+
+Coupled with the precedence of multiplication, this axiom automatically locks in membership in the predicate $\text{IsPrime}$ without any arbitrary choice or bootstrap axiom:
+
+* On the one hand, no composite integer can be imposed as prime: whenever $N = x \cdot y$ with $x$ prime and a co-factor $y \ge 2$, the structure axiom enforces $\text{StrictMultiples}(N, x)$ (hence $x \in \text{Roots}(N)$ and $\text{Roots}(N) \neq \emptyset$), which immediately rules out $\text{IsPrime}(N)$.
+
+* On the other hand, since the integer $2$ cannot be produced by any multiplication $x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$, it satisfies $\text{Roots}(2) = \emptyset$, which directly entails $\text{IsPrime}(2)$.
+
+> **Semantic status and characterization over the structure** $(\mathbb{N}_{\ge 2}, \cdot)$**:**
+> On a purely syntactic level, the coupling between $\text{IsPrime}$ and $\text{StrictMultiples}$ operates as a mutual declarative specification. However, $\mathcal{S}_\mu$ does not operate in a syntactic vacuum: it is directly interpreted over the standard arithmetic structure of the multiplicative semigroup $(\mathbb{N}_{\ge 2}, \cdot)$, where multiplication is already given as a completed semantic foundation. Within this interpreted structure, the strict growth of products ($x < x \cdot y$ for all $x, y \in \mathbb{N}_{\ge 2}$) is an intrinsic property of the multiplication relation itself. It establishes the well-foundedness of the network without needing to introduce an order symbol into the formal language, guaranteeing the uniqueness of the extension of the predicates $\text{IsPrime}$ and $\text{StrictMultiples}$.
+
+## 4. Structural Consequences: Root Decomposition and Condensed Notation
+
+For every composite integer $N$, the finite set $\text{Roots}(N) = \{d_1, d_2, \dots, d_n\}$ ($n \ge 1$) returned by the $\text{Roots}$ function constitutes in itself its canonical, local, and flat single-level root decomposition, deduced solely from multiplication without ever resorting to division or leaving the domain $\mathbb{N}_{\ge 2}$.
+
+### Theorem (Root closure and finiteness)
+
+Let $N$ be a composite integer. The image $\text{Roots}(N)$ is a non-empty finite set that coincides exactly with the set of distinct prime divisors of $N$. In other words, every prime number dividing $N$ belongs as a unique element to $\text{Roots}(N)$, and there are no others.
+
+*Proof:*
+
+* Let $p$ be a prime number dividing $N$. We write $N = p \cdot y$.
+
+* $y \neq 1$, because $N$ is composite (thus $N \neq p$). Moreover, $y \neq 0$. Consequently, the co-factor satisfies $y \ge 2$.
+
+* By the structure axiom, $\text{IsPrime}(p)$ yields $\text{StrictMultiples}(p \cdot y, p)$, that is, $\text{StrictMultiples}(N, p)$. Thus $p \in \text{Roots}(N)$.
+
+* Conversely, by the closure axiom, every element $x \in \text{Roots}(N)$ is necessarily prime and divides $N$ (which also guarantees the finiteness of $\text{Roots}(N)$ for any given $N$). $\blacksquare$
+
+### Root Decomposition and Condensed Notation
+
+For every composite integer $N \in \mathbb{N}_{\ge 2}$, denoting $\text{Roots}(N) = \{d_1, d_2, \dots, d_n\}$ ($n \ge 1$) the non-empty finite set returned by the $\text{Roots}$ function:
+
+* either $N$ coincides directly with the product of the elements of $\text{Roots}(N)$:
+
+$$
+N = d_1 \cdot d_2 \cdot \dots \cdot d_n
+$$
+
+* or there exists a unique integer $r \in \mathbb{N}_{\ge 2}$, called the **residue**, such that:
+
+$$
+N = d_1 \cdot d_2 \cdot \dots \cdot d_n \cdot r
+$$
+
+Distinct from the individual **co-factors** $y_i$ specific to each binary link $N = d_i \cdot y_i$, the global residue $r$ measures the quantitative excess separating the pure product of distinct roots from the integer $N$ itself. This residue $r$ introduces no new exogenous prime divisor: $N$ strictly has **only** the elements of $\text{Roots}(N)$ as prime divisors. Indeed, since $\text{Roots}(N)$ is by definition the exhaustive set of all roots of $N$:
+
+> 1. If $r$ is itself prime, since the product of roots $d_1 \cdot \dots \cdot d_n \ge 2$ (as $n \ge 1$), the equality $N = (d_1 \cdot \dots \cdot d_n) \cdot r$ guarantees that $N$ is a strict multiple of $r$ ($\text{StrictMultiples}(N, r)$). By definition of the set $\text{Roots}(N)$, $r$ **therefore already belongs to** $\text{Roots}(N)$ (this occurs when a root appears squared in $N$, such as $r = 5 \in \{2, 5\}$ for $N = 50$, or $r = 2 \in \{2, 3\}$ for $N = 12$). It can under no circumstances be a prime external to $\text{Roots}(N)$.
+>
+> 2. If $r$ is composite, by associativity of multiplication, every root $q \in \text{Roots}(r)$ also satisfies $\text{StrictMultiples}(N, q)$ and therefore already belongs to $\text{Roots}(N)$ by virtue of the root closure theorem.
+
+The network thus exhausts the entirety of the prime families constituting $N$ within the finite set $\text{Roots}(N)$, with the residue composed exclusively of the same prime divisors in the form of quantitative excess.
+
+### Structural Examples:
+
+* For $N = 7$ (prime), $\text{Roots}(7) = \emptyset$ (whereas $7$ is a prime divisor of itself in classical arithmetic).
+
+* For $N = 40$, $\text{Roots}(40) = \{2, 5\}$ (arising from the direct links $40 = 2 \cdot 20$ with co-factor $20$ and $40 = 5 \cdot 8$ with co-factor $8$, in contrast to the atomic split $40 = 2 \cdot 2 \cdot 2 \cdot 5$), with global residue $r = 4$ ($40 = 2 \cdot 5 \cdot 4$).
+
+* For $N = 50$, although the repeated factorization is written $50 = 2 \cdot 5 \cdot 5$ (where $5$ appears twice), the $\text{Roots}$ function returns the set $\text{Roots}(50) = \{2, 5\}$ (arising from the direct productions $50 = 2 \cdot 25$ and $50 = 5 \cdot 10$), accompanied by the residue $r = 5$ ($50 = 2 \cdot 5 \cdot 5$).
+
+* For $N = 80$, $\text{Roots}(80) = \{2, 5\}$ (respective co-factors $40$ and $16$), with residue $r = 8$ ($80 = 2 \cdot 5 \cdot 8$). According to the closure theorem, if a prime number divided the residue $8$, it would divide $80$ and already belong to $\text{Roots}(80)$. Since $8$ contains only $2$'s, it introduces no new prime divisor.
+
+* For $N = 12$, $\text{Roots}(12) = \{2, 3\}$ ($12 = 2 \cdot 3 \cdot 2$).
+
+* For $N = 30$, $\text{Roots}(30) = \{2, 3, 5\}$, fixing the pure root notation $30 = 2 \cdot 3 \cdot 5$ (no residue).
+
+### Partition into Root Equivalence Classes and Internal Traversal via the Residue
+
+As a well-defined mapping from $\mathbb{N}_{\ge 2}$ to $\mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$, the $\text{Roots}$ function naturally induces an equivalence relation $\sim$ on the domain connecting integers that share the exact same irreducible signature:
+
+$$
+\forall A, B \in \mathbb{N}_{\ge 2}, \quad A \sim B \iff \text{Roots}(A) = \text{Roots}(B)
+$$
+
+This relation establishes a complete and canonical partition of $\mathbb{N}_{\ge 2}$ into homogeneous multiplicative families, exhibiting three remarkable structural properties:
+
+* **Unification of prime numbers in the empty class:** While the partitioning of integers according to their distinct prime factors is known in classical arithmetic (via equality of prime supports or radicals), the relation induced by $\text{Roots}$ differs on a fundamental point. By eliminating reflexivity on prime numbers ($\text{Roots}(p) = \emptyset$), it gathers the entirety of prime numbers into a **single equivalence class** (the class of the empty set $\{2, 3, 5, 7, 11, \dots\}$), thereby isolating the irreducible sources of the network from the various families of composite multiples they generate (such as the class $\{2\} = \{4, 8, 16, \dots\}$ or the class $\{2, 5\} = \{10, 20, 40, 50, 80, \dots\}$).
+
+* **Internal multiplicative stability:** Each equivalence class of composites is closed under multiplication: if $A \sim B$, then $\text{Roots}(A \cdot B) = \text{Roots}(A)$, so the product $A \cdot B$ remains within the same equivalence class without ever introducing an extraneous root.
+
+* **Internal generation of a class by varying the residue:** The condensed notation $N = (d_1 \cdot d_2 \cdot \dots \cdot d_n) \cdot r$ directly illuminates the internal organization of each class of composites. The pure product of roots $R = d_1 \cdot d_2 \cdot \dots \cdot d_n$ constitutes the **minimal representative** of the class (without residue), while the residue $r$ acts as the traversal variable within that same class: since $r$ is constrained to consist solely of elements from $\text{Roots}(N)$, multiplying $r$ by any root $d_i$ generates a new element of the same equivalence class (for example, starting from the minimal representative $10 = 2 \cdot 5$ of the class $\{2, 5\}$, one traverses the class via $(2 \cdot 5) \cdot 2 = 20$, $(2 \cdot 5) \cdot 4 = 40$, $(2 \cdot 5) \cdot 5 = 50$, etc.).
+
+> **Set-theoretic root signature versus scalar contraction (the classical radical):**
+> In number theory, the product $R = d_1 \cdot d_2 \cdot \dots \cdot d_n$ of the distinct prime factors of a composite integer is classically referred to as the *radical* ($\text{rad}(N)$). Although $R$ coincides numerically with the minimal representative of a composite equivalence class in $\mathcal{S}_\mu$, the root approach differs in two essential respects:
+>
+> 1. **Preservation of link individuality:** The radical merges factors through multiplication into a single scalar (e.g., $\text{rad}(12) = 6$), erasing the plurality of direct generative arcs. Conversely, the signature $\text{Roots}(12) = \{2, 3\}$ preserves the distinct identity of each root and its own binary link with $12$.
+>
+> 2. **Separation of prime sources:** Since the radical is defined across all of $\mathbb{N}_{\ge 1}$ by $\text{rad}(p) = p$, it keeps each prime number in its own singleton class, whereas $\text{Roots}(p) = \emptyset$ groups all irreducible sources into a single foundational class.
+
+> **Contrast with classical modular equivalence:** In number theory, modular congruence ($A \equiv B \pmod m$) constitutes the archetype of partitioning integers into equivalence classes. However, modular equivalence relies on an **external, parametric, and hybrid** grid: it depends on the arbitrary choice of a modulus $m$ (corresponding to the last digit in base $m$) and blends multiplication with additive shift via Euclidean division ($A = q \cdot m + r$). Conversely, the relation $A \sim B$ induced by $\text{Roots}$ defines an **intrinsic, unique, and purely multiplicative** partition: independent of any external modulus or numeral base, it groups integers solely according to their generative constitution within the multiplicative network.
+
+> **Remark — Decomposition of the residue and connection with classical roots:**
+> In our system $\mathcal{S}_\mu$, the product of roots $R = \prod_{p \in \text{Roots}(n)} p$ constitutes the unique primitive reference frame of the equivalence class of $n$, and every integer $n \ge 2$ is written without loss as:
+>
+> $$
+> n = \text{residue} \times R
+> $$
+>
+> We call the **tier degree**, denoted $k$, the number of consecutive times $n$ can be divided by $R$ yielding an integer quotient (that is, the number of complete extractions of the primitive reference frame $R$ possible before the quotient is no longer divisible by $R$, for lack of all necessary roots to form an additional tier).
+> This initial residue then systematically decomposes (for all $k \ge 1$, with $R^0 = 1$) into two components:
+>
+> $$
+> \text{residue} = s \cdot R^{k-1}
+> $$
+>
+> * **the tier share** $R^{k-1}$, which gathers the $k-1$ remaining successive extractions of the reference frame needed to reach the tier $R^k$;
+>
+> * **the surplus** $s$, which is the final quotient not divisible by $R$, allowing the number to be read as $s$ "bundles" of the tier $R^k$ ($n = s \cdot R^k$).
+>
+> When this surplus is neutral ($s = 1$), the residue reduces exactly to $R^{k-1}$, and the foundational formula $n = \text{residue} \times R$ directly becomes:
+>
+> $$
+> n = R^{k-1} \times R = R^k
+> $$
+>
+> **The reference frame** $R$ **is then directly the classical** $k$**-th root of** $n$ ($\sqrt[k]{n} = R$, as for $25 = 5^2 \to 5$ or $900 = 30^2 \to 30$).
+>
+> This separation makes it possible both to recover exact classical roots at the points $R^k$ and to maintain an ordered reading of all other members of an equivalence class (for example, for $200$ with reference frame $R = 10$, two successive divisions by $10$ give $200 \div 10 = 20$ and then $20 \div 10 = 2$, a quotient no longer divisible by $10$, hence $k = 2$ and $s = 2$: $200$ reads as two bundles of the tier $10^2$ with square root $10$).
+>
+> **In summary**, for every integer $n \ge 2$ with primitive reference frame $R = \prod_{p \in \text{Roots}(n)} p$, the decomposition $\text{residue} = s \cdot R^{k-1}$ establishes the general equivalence:
+>
+> $$
+> n = s \cdot R^k \iff R = \sqrt[k]{\frac{n}{s}}
+> $$
+>
+> In other words, **the product** $R$ **of the roots of** $n$ **always constitutes a canonical integer** $k$**-th root of** $n$**, up to the exact surplus** $s$ (and a strict classical $k$-th root whenever $s = 1$).
+
+## 5. Applications: Mental Arithmetic and Declarative Computer Science
+
+Beyond its foundational interest, the formalization of $\mathcal{S}_{\mu}$ provides concrete levers both for the cognitive apprehension of numbers and for software system design.
+
+### Cognitive application: mental arithmetic and structural apprehension of integers
+
+On a cognitive and pedagogical level, $\mathcal{S}_{\mu}$ decouples the **quantitative magnitude** of an integer—often intimidating in its base-$10$ positional representation, which conceals internal organization behind a string of digits—from its **multiplicative complexity**, directly measured by the finite signature $\text{Roots}(N)$. This reading generalizes the elementary intuition of **parity** across the entire network: distinguishing an *even* number from an *odd* number already amounts to testing the presence or absence of the root $2$ in $\text{Roots}(N)$, enabling one to instantaneously anticipate divisibility by $2$ or the stability of a product without performing a full calculation. By extending this reflex to all irreducible sources, the decomposition via primitive reference frame $R = \prod_{p \in \text{Roots}(n)} p$ and residue ($n = s \cdot R^k$) provides immediate cognitive anchors for mental arithmetic: recognizing that a large number like $1024$ belongs to the singleton class $\{2\}$, or that $72$ ($2 \cdot 6^2$) and $108$ ($3 \cdot 6^2$) share the same reference frame $R = 6$ within the class $\{2, 3\}$, renders their ratios, simplifications, and common multiples directly legible without resorting to sequential divisions.
+
+### Computational scope: static typing, declarative programming, and structural memory
+
+In theoretical computer science and software engineering, transitioning from procedural arithmetic to the relational grammar of $\mathcal{S}_{\mu}$ opens three complementary avenues of application:
+
+* **Declarative programming and constraint solving:** Unlike imperative algorithms that step through integers over time and destroy intermediate information (such as the Sieve of Eratosthenes), the binary predicate $\text{StrictMultiples}(N, x)$ defines a static relational database founded solely on multiplication, without division or the modulo operator. In a logic inference engine (such as Datalog or Prolog) or a constraint solver, rule propagation over this bipartite graph allows pruning the search space and verifying arithmetic properties—such as primality via the absence of incoming arcs ($\text{Roots}(N) = \emptyset$)—through simple relational pattern matching.
+
+* **Static type systems and compile-time verification:** The mapping $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ acts as an abstraction functor associating each integer with a finitely representable **multiplicative type**. Since each equivalence class ($A \sim B \iff \text{Roots}(A) = \text{Roots}(B)$) constitutes an invariant closed under multiplication ($\text{Roots}(A \cdot B) = \text{Roots}(A)$ for composites in the same class), a static analyzer can infer and guarantee multiplicative stability properties at the type level, without evaluating or factoring numerical values at runtime.
+
+* **Data structures and generative memory in symbolic computation:** Where binary or decimal encoding compresses a product into an opaque scalar—forcing one to pay the algorithmic cost of factorization to recover its constituents—representing an integer by the pair $(\text{Roots}(N), \text{residue})$ preserves its **structural memory**. In a symbolic or incremental computation engine, this structure facilitates direct algebraic operations (family invariance tests, extraction of the reference frame $R$, detection of common factors between composites via finite set intersection) without falling back on costly arbitrary-precision arithmetic.
+
+## 6. Timelessness, Structural Memory, and Conclusion
+
+### Static declarative approach versus sequential constructions
+
+Peano arithmetic relies on a purely **functional** and generative approach: the successor function $S(n) = n + 1$ (just like addition and multiplication defined recursively as functions) generates the sequence of integers without retaining any memory of their multiplicative composition. Likewise, the Sieve of Eratosthenes operates via memoryless sequential elimination: as soon as a composite number like $6$ is crossed out by $2$, it is discarded and ignored during the pass of $3$, erasing the trace of its other factors. It is precisely because composites are discarded during sifting that a second process—prime factorization via successive divisions—subsequently becomes necessary to recover their factors *a posteriori*.
+
+Conversely, $\mathcal{S}_{\mu}$ views the multiplicative network in its completed and timeless state, without sequential execution or division. Each root projects the entirety of its strict multiples by conservative accumulation into the set $\text{StrictMultiples}$, without erasing existing markings: the number $6$ simultaneously retains both of its roots in the finite image $\text{Roots}(6) = \{2, 3\}$. Both properties thus emerge from a single relational framework: the **gaps** ($\text{Roots}(N) = \emptyset$, integers produced by no multiplication) characterize prime numbers, while **non-empty finite images** ($\text{Roots}(N) = \{d_1, \dots, d_n\}$) directly fix the canonical root decomposition of each composite integer.
+
+### Conclusion
+
+In $\mathcal{S}_{\mu}$, the multiplicative network is strictly flat: each root $x$ directly projects the infinite set of its multiples $x \cdot y$ (via its co-factors $y \in \mathbb{N}_{\ge 2}$) onto the additive fabric, while the dual function $\text{Roots}$ associates in return each given integer $N$ with a unique finite set of roots. What makes the distribution of prime numbers appear irregular is not a stacking of layers, but simply the superposition of these regular multiplicative markings onto the additive progression ($+1$).
+
+By detaching multiplication from its purely computational scope to bring out its relational architecture over $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ directly formalizes the grammar of the multiplicative network. The function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ associates every integer with a finite and exact object: the empty set when $N$ is prime (being produced by no multiplication in $\mathbb{N}_{\ge 2}$), and the complete set of its distinct roots when $N$ is composite.
+
+## Bibliographical References
+
+* **Cousot, P., & Cousot, R. (1977).** Abstract interpretation: a unified lattice model for static analysis of programs by construction or approximation of fixpoints. *Proceedings of the 4th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL)*, 238–252.
+* **Euclid (~300 BCE).** *Elements*, Books VII–IX (Arithmetic and theory of prime numbers).
+* **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6th ed.). Oxford University Press.
+* **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
