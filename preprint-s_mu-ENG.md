@@ -1,9 +1,8 @@
-<!-- PREPRINT ENGLISH SMU VERSION 2.0 ENG -->
 # The Formal System S_mu of the Multiplicative Network: Defining Prime Numbers through Multiplicative Irreducibility
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.0
+**Document Version:** v2.1
 
 * **Primary Discipline:** Metamathematics
 
@@ -272,6 +271,81 @@ This relation establishes a complete and canonical partition of $\mathbb{N}_{\ge
 > $$
 >
 > In other words, **the product** $R$ **of the roots of** $n$ **always constitutes a canonical integer** $k$**-th root of** $n$**, up to the exact surplus** $s$ (and a strict classical $k$-th root whenever $s = 1$).
+
+### Connection to Prime Factorization: Role of the Reference, Uniform Extraction, and Conversion
+
+The Fundamental Theorem of Arithmetic forms the cornerstone of integer study: by decomposing every integer greater than $1$ into a unique product of prime powers ($n = \prod p_i^{a_i}$), it provides the finest possible atomic representation. The expression $n = s \cdot R^k$ arising from the $\mathcal{S}_\mu$ system makes no claim to compete with this foundational decomposition, with which it remains fully compatible; it simply offers a **complementary reading grid**, situated at a higher level of grouping, to facilitate structural interpretation and everyday use.
+
+#### From Numerical Radical to Structural Reference: The Division of Roles
+
+In classical number theory, the product of the distinct prime factors of an integer is known as the *radical*, yet it is almost exclusively treated as a mere numerical function used to bound quantities in analytic proofs. By elevating it to the rank of **primitive reference ($R$)**, the $\mathcal{S}_\mu$ system grants it a genuinely structural role within the anatomy of a number:
+
+* **A lossless condensation of the root signature:** Because $R$ is by construction a pure product of distinct prime factors (guaranteed to be square-free), it condenses the set $\text{Roots}(n)$ into a single integer **with no loss of information**. Thus, an exact two-way correspondence holds: the set of roots determines $R$, and simply reading $R$ immediately and unambiguously recovers the original prime roots (or the single prime root $R = p$ when the number is a pure prime power). Conversely, a classical expression such as $144 = 12^2$ relies on a composite base ($12 = 2^2 \cdot 3$) that mixes repeated and single factors, whereas the form $144 = 4 \cdot 6^2$ isolates the pure reference $R = 6 = 2 \cdot 3$.
+* **An always-composite uniform foundation $R^k$:** For any composite integer $n$, the foundation $R^k$ is never prime. Whenever $n$ has at least two distinct roots ($m \ge 2$), the reference $R$ is itself already composite from the very first tier ($k \ge 1$); and when $n$ admits only a single prime root ($n = p^a$ with $a \ge 2$), its composite nature forces a tier $k = a \ge 2$, placing $R^k = p^k$ firmly in the composite domain. Every composite integer thus rests on a foundation that is itself already structured.
+* **A clear separation between qualitative identity and quantitative measure:** The expression $n = s \cdot R^k$ cleanly distributes roles across its three components. The **reference $R$** alone carries the entire **qualitative identity** of the number (which prime building blocks it is made of) and fixes its equivalence family. The **tier $k$** and the **unique surplus $s$**, meanwhile, measure only the **quantitative level** reached by this foundation and the **asymmetry** of the exponents relative to a perfect power $R^k$.
+
+#### Connection to the $k$-th Root: The Greatest Uniform Extraction of Roots
+
+Writing a composite integer in the form $n = R^k \cdot s$ directly exhibits its connection to the $k$-th root:
+
+$$\sqrt[k]{n} = \sqrt[k]{R^k \cdot s} = R\sqrt[k]{s} \qquad \text{and conversely} \qquad R = \sqrt[k]{\frac{n}{s}}$$
+
+This operation extends a familiar practice from elementary arithmetic—reducing a radical to its simplest form, such as $\sqrt{20} = 2\sqrt{5}$—while following a structural logic distinct from standard simplifications:
+
+* **Classical simplifications arbitrarily lock the degree of the root** (most often the square, $k = 2$) and seek to extract the largest possible factor in front of the radical, even at the cost of breaking the square-free purity of the base or leaving a prime root trapped under the radical. Thus, for $288 = 6^2 \cdot 8$, schoolbook reduction absorbs the square $2^2$ contained in the surplus $s = 8$ to write $\sqrt{288} = 12\sqrt{2}$ (using a composite base $12 = 2^2 \cdot 3$), while for $72 = 2 \cdot 6^2$, stepping up to the cube root ($\sqrt[3]{72} = 2\sqrt[3]{9}$) extracts the factor $2$ but leaves the factor $3$ trapped under the radical.
+* **Conversely, the expression $\sqrt[k]{n} = R\sqrt[k]{s}$ locks the complete base of roots ($R$)** and lets the degree $k$ adjust to the anatomy of the number itself. For $288 = 6^2 \cdot 8$, it yields $\sqrt{288} = 6\sqrt{8}$, keeping the square-free reference $R = 6$ intact; for $72 = 2 \cdot 6^2$, it yields $\sqrt{72} = 6\sqrt{2}$, extracting both roots $\{2, 3\}$ simultaneously at the maximum shared tier $k = 2$.
+
+Formally, $\sqrt[k]{n} = R\sqrt[k]{s}$ thus expresses **the greatest uniform extraction of the complete set of roots of $n$**: $k$ is the maximum degree at which the primitive reference $R$ emerges as a single block without leaving behind any of the number's prime building blocks, and $R$ coincides directly with the exact $k$-th root of the number whenever its surplus is neutral ($s = 1$).
+
+#### Conversion Rule from Prime Factorization to the $s \cdot R^k$ Form
+
+For any composite integer $n \ge 4$, converting from its canonical prime factorization to its condensed form in $\mathcal{S}_\mu$ proceeds mechanically in four steps. Given the atomic expression:
+
+$$n = p_1^{a_1} \cdot p_2^{a_2} \cdots p_m^{a_m}$$
+
+where $p_1, p_2, \dots, p_m$ denote distinct prime numbers and $a_i \ge 1$ their respective exponents (with $m \ge 2$, or $a_1 \ge 2$ if $m = 1$):
+
+1. **Extracting the root signature:** Retain only the set of prime bases while setting aside their exponents, namely $\text{Roots}(n) = \{p_1, p_2, \dots, p_m\}$.
+2. **Computing the primitive reference ($R$):** Take the simple product of the elements in this signature (reducing each exponent to $1$), namely $R = \prod_{i=1}^m p_i = p_1 \cdot p_2 \cdots p_m$.
+3. **Determining the tier degree ($k$):** Identify the smallest exponent in the decomposition, which sets the maximum number of complete extractions of the reference $R$:
+
+$$k = \min(a_1, a_2, \dots, a_m)$$
+
+
+4. **Isolating the unique surplus ($s$):** Subtract this tier $k$ from each initial exponent and recombine the remaining factors:
+
+$$s = \prod_{i=1}^m p_i^{a_i - k}$$
+
+
+
+*(The global residue in the form $n = \text{residue} \times R$ follows immediately as $\text{residue} = s \cdot R^{k-1} = \prod_{i=1}^m p_i^{a_i - 1}$.)*
+
+This construction inherently guarantees the uniqueness and structural property of the surplus $s$: since $k$ is the minimum of the exponents, at least one of the differences $a_i - k$ equals zero, eliminating the corresponding prime factor and ensuring that $s$ is never divisible by $R$. When all exponents $a_i$ are equal, all differences $a_i - k$ vanish: the surplus becomes neutral ($s = 1$) and the integer coincides with a pure power of the reference ($n = R^k$).
+
+Conversely, returning to the prime factorization is equally direct: one simply expands $R$ and $s$ into prime factors and adds their exponents ($a_i = k + b_i$, where $b_i$ is the exponent of $p_i$ in $s$).
+
+#### Step-by-Step Application to $N = 90,000$ and Two-Scale Reading
+
+Applying this bridge to the integer $90,000$ illustrates how horizontal grouping reveals an architecture that column-wise notation tends to obscure:
+
+* **Atomic starting point:** $90,000 = 2^4 \cdot 3^2 \cdot 5^4$. In this form, the factors are separated by independent bases and the global factor $100$ ($2^2 \cdot 5^2$) remains visually dissolved.
+* **Step 1 (Signature):** Identify the distinct bases: $\text{Roots}(90,000) = \{2, 3, 5\}$.
+* **Step 2 (Primitive reference):** Form their pure product: $R = 2 \cdot 3 \cdot 5 = 30$.
+* **Step 3 (Tier degree):** Since the exponents are $(4, 2, 4)$, their minimum is $k = \min(4, 2, 4) = 2$, isolating the uniform foundation $30^2 = 2^2 \cdot 3^2 \cdot 5^2$.
+* **Step 4 (Unique surplus):** Subtracting $k = 2$ from each exponent leaves $(4-2, \, 2-2, \, 4-2) = (2, 0, 2)$, yielding:
+
+$$s = 2^2 \cdot 3^0 \cdot 5^2 = 2^2 \cdot 5^2 = 100$$
+
+
+* **Final condensed form:** $90,000 = 100 \cdot 30^2$ (with a global residue of $100 \cdot 30^1 = 3,000$).
+
+In this form, $100$ becomes directly legible again as a single whole object: $90,000$ immediately appears as **$100$ "groups" of the $30^2$ tier ($900$)**. Its kinship with $900$ ($1 \cdot 30^2$) and $30$ ($1 \cdot 30^1$) within the same $\{2, 3, 5\}$ family leaps off the page, and extracting its square root mentally becomes effortless: since the tier is $k = 2$ and the surplus $100$ equals $10^2$, one immediately reads $\sqrt{90,000} = 30\sqrt{100} = 30 \cdot 10 = 300$.
+
+The two representations thus fit together as two complementary reading scales for the same integer: a **macroscopic level ($s \cdot R^k$)**, which allows one to grasp at a glance the qualitative backbone of a number, assign it to its equivalence family, or simplify ratios without manipulating individual exponents, and a **microscopic level ($\prod p_i^{a_i}$)**, to which one descends whenever it is necessary to dissect the internal structure of the surplus $s$ or combine integers belonging to different primitive references.
+
+Beyond mere notational convenience, this two-scale reading sheds concrete light on the direct link between an integer's multiplicative composition and the general notion of a root. Traditional instruction typically anchors intuition about powers and roots in geometry—the side of a square for $k = 2$, the edge of a cube for $k = 3$—a visual aid that breaks down as soon as the degree exceeds three, relegating the general $k$-th root to purely formal rules.
+
+By replacing that geometric image with an internal reading of a number's architecture, the expression $n = s \cdot R^k$ transposes the very principle of Euclidean division into the multiplicative realm of powers: just as division with remainder separates what divides evenly (the quotient) from what resists division (the remainder), the form $\sqrt[k]{n} = R\sqrt[k]{s}$ assigns to every composite integer a "root quotient" ($R$)—the qualitative base extracted cleanly at the uniform tier $k$—and an irreducible remainder ($s$) left under the radical. Without ever leaving exact arithmetic—as the fundamental identity $n = s \cdot R^k$ remains wholly within $\mathbb{N}$, while the block $\sqrt[k]{s}$ stays frozen as an irreducible symbolic remainder—extracting the $k$-th root thus becomes immediately intelligible for any degree $k \ge 2$, giving every number a readable form directly governed by its internal construction, rather than confining it to a binary choice between a perfect power and an opaque radical.
 
 ## 5. Applications: Mental Arithmetic and Declarative Computer Science
 

@@ -1,9 +1,8 @@
-<!-- PREPRINT SMU VERSION 2.0 FR -->
 # Le Système Formel S_mu du Réseau Multiplicatif : Définition des Nombres Premiers par l'Indéductibilité Multiplicative
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.0
+**Version du document :** v2.1
 
 * **Discipline principale :** Métamathématiques
 
@@ -272,6 +271,83 @@ Cette relation opère une partition complète et canonique de $\mathbb{N}_{\ge 2
 > $$
 >
 > Autrement dit, **le produit** $R$ **des racines de** $n$ **constitue toujours une racine** $k$**-ième entière canonique de** $n$**, au surplus exact** $s$ **près** (et une racine $k$-ième classique stricte dès que $s = 1$).
+
+### Articulation avec la Décomposition en Facteurs Premiers : Rôle du Repère, Extraction Uniforme et Passage
+
+Le Théorème Fondamental de l'Arithmétique constitue le socle incontournable de l'étude des entiers : en décomposant tout nombre supérieur à $1$ en un produit unique de puissances de nombres premiers ($n = \prod p_i^{a_i}$), il fournit la représentation atomique la plus fine possible. L'écriture $n = s \cdot R^k$ issue du système $\mathcal{S}_\mu$ ne cherche nullement à concurrencer cette décomposition fondatrice, avec laquelle elle demeure pleinement compatible ; elle propose simplement une **grille de lecture complémentaire**, située à un niveau de regroupement supérieur, afin d'en faciliter l'interprétation structurelle et l'usage quotidien.
+
+#### Du radical numérique au repère structurel : la partition des rôles
+
+En théorie classique des nombres, le produit des facteurs premiers distincts d'un entier est connu sous le nom de *radical*, mais il y est presque exclusivement traité comme une simple fonction numérique destinée à borner des grandeurs dans des démonstrations analytiques. En l'élevant au rang de **repère primitif ($R$)**, le système $\mathcal{S}_\mu$ lui confère un rôle proprement structurel au sein de l'anatomie du nombre :
+
+* **Une condensation sans perte de la signature racinaire :** Parce que $R$ est par construction un produit pur de facteurs premiers distincts (garanti sans facteur carré), il condense l'ensemble $\text{Racines}(n)$ en un entier unique **sans aucune perte d'information**. Il existe ainsi une correspondance exacte à double sens : l'ensemble des racines détermine $R$, et la simple lecture de $R$ permet de retrouver immédiatement et sans ambiguïté les racines premières d'origine (ou l'unique racine première $R = p$ lorsque le nombre est une puissance pure d'un nombre premier). À l'inverse, une écriture classique comme $144 = 12^2$ repose sur une base composée ($12 = 2^2 \cdot 3$) qui mélange facteurs répétés et facteurs simples, tandis que la forme $144 = 4 \cdot 6^2$ isole le repère pur $R = 6 = 2 \cdot 3$.
+* **Un socle uniforme $R^k$ toujours composé :** Pour tout entier composé $n$, la fondation $R^k$ n'est jamais un nombre premier. Dès que $n$ possède au moins deux racines distinctes ($m \ge 2$), le repère $R$ est lui-même composé dès le premier palier ($k \ge 1$) ; et lorsque $n$ n'admet qu'une seule racine première ($n = p^a$ avec $a \ge 2$), son statut de nombre composé impose un palier $k = a \ge 2$, faisant basculer $R^k = p^k$ dans le domaine des composés. Tout entier composé s'appuie ainsi nécessairement sur un socle qui est lui-même déjà structuré.
+* **Une séparation nette entre identité qualitative et mesure quantitative :** L'écriture $n = s \cdot R^k$ répartit clairement les rôles entre ses trois composantes. Le **repère $R$** porte à lui seul toute l'**identité qualitative** du nombre (de quelles briques premières il est fabriqué) et fixe sa famille d'équivalence. Le **palier $k$** et le **surplus unique $s$** mesurent quant à eux uniquement l'**étage quantitatif** atteint par ce socle et l'**asymétrie** des exposants par rapport à une puissance parfaite $R^k$.
+
+#### Lien avec la racine $k$-ième : la plus grande extraction uniforme des racines
+
+Écrire un entier composé sous la forme $n = R^k \cdot s$ met directement en évidence son lien avec la racine $k$-ième :
+
+$$\sqrt[k]{n} = \sqrt[k]{R^k \cdot s} = R\sqrt[k]{s} \qquad \text{et réciproquement} \qquad R = \sqrt[k]{\frac{n}{s}}$$
+
+Ce geste prolonge une pratique familière de l'arithmétique élémentaire — la mise sous forme irréductible d'un radical, telle que $\sqrt{20} = 2\sqrt{5}$ — tout en opérant selon une logique structurelle distincte des simplifications standards :
+
+* **Les simplifications classiques verrouillent arbitrairement le degré de la racine** (le plus souvent le carré, $k = 2$) et cherchent à extraire le plus grand facteur possible devant le radical, quitte à briser la pureté sans carré de la base ou à laisser une racine première piégée sous le radical. Ainsi, pour $288 = 6^2 \cdot 8$, la réduction scolaire absorbe le carré $2^2$ contenu dans le surplus $s = 8$ pour écrire $\sqrt{288} = 12\sqrt{2}$ (sur une base composée $12 = 2^2 \cdot 3$), tandis que sur $72 = 2 \cdot 6^2$, monter au degré cubique ($\sqrt[3]{72} = 2\sqrt[3]{9}$) permet d'extraire le facteur $2$ mais laisse le facteur $3$ piégé sous le radical.
+* **À l'inverse, l'écriture $\sqrt[k]{n} = R\sqrt[k]{s}$ verrouille la base complète des racines ($R$)** et laisse le degré $k$ s'ajuster à l'anatomie du nombre lui-même. Sur $288 = 6^2 \cdot 8$, elle donne $\sqrt{288} = 6\sqrt{8}$, conservant intact le repère sans carré $R = 6$ ; sur $72 = 2 \cdot 6^2$, elle donne $\sqrt{72} = 6\sqrt{2}$, extrayant simultanément les deux racines $\{2, 3\}$ au palier maximal commun $k = 2$.
+
+Formellement, $\sqrt[k]{n} = R\sqrt[k]{s}$ exprime ainsi **la plus grande extraction uniforme de l'ensemble des racines de $n$** : $k$ est le degré maximal auquel le repère primitif $R$ s'extrait d'un seul bloc sans abandonner aucune des briques premières du nombre, et $R$ s'identifie directement à la racine $k$-ième exacte du nombre lorsque son surplus est neutre ($s = 1$).
+
+#### Règle de passage de la factorisation première à l'écriture $s \cdot R^k$
+
+Pour tout entier composé $n \ge 4$, le passage de sa décomposition canonique en facteurs premiers à sa forme condensée dans $\mathcal{S}_\mu$ s'effectue de manière mécanique en quatre étapes. Soit l'écriture atomique :
+
+$$n = p_1^{a_1} \cdot p_2^{a_2} \cdots p_m^{a_m}$$
+
+où $p_1, p_2, \dots, p_m$ désignent des nombres premiers distincts et $a_i \ge 1$ leurs exposants respectifs (avec $m \ge 2$, ou $a_1 \ge 2$ si $m = 1$) :
+
+1. **Extraction de la signature racinaire :** On conserve uniquement l'ensemble des bases premières en faisant abstraction de leurs exposants, soit $\text{Racines}(n) = \{p_1, p_2, \dots, p_m\}$.
+2. **Calcul du repère primitif ($R$) :** On effectue le produit simple des éléments de cette signature (en ramenant chaque exposant à $1$), soit $R = \prod_{i=1}^m p_i = p_1 \cdot p_2 \cdots p_m$.
+3. **Détermination du degré du palier ($k$) :** On relève le plus petit des exposants de la décomposition, qui fixe le nombre maximal d'extractions complètes du repère $R$ :
+
+$$k = \min(a_1, a_2, \dots, a_m)$$
+
+
+4. **Isolement du surplus unique ($s$) :** On retranche ce palier $k$ à chacun des exposants initiaux et l'on recombine les facteurs restants :
+
+$$s = \prod_{i=1}^m p_i^{a_i - k}$$
+
+
+
+*(Le résidu global de la forme $n = \text{résidu} \times R$ s'en déduit immédiatement par $\text{résidu} = s \cdot R^{k-1} = \prod_{i=1}^m p_i^{a_i - 1}$.)*
+
+Cette construction garantit l'unicité et la propriété structurelle du surplus $s$ : comme $k$ est le minimum des exposants, au moins l'un des écarts $a_i - k$ est nul, ce qui élimine le facteur premier correspondant et assure que $s$ n'est jamais divisible par $R$. Lorsque tous les exposants $a_i$ sont égaux, tous les écarts $a_i - k$ s'annulent : le surplus devient neutre ($s = 1$) et l'entier s'identifie à une puissance pure du repère ($n = R^k$).
+
+Réciproquement, le retour vers la décomposition en facteurs premiers est immédiat : il suffit de décomposer $R$ et $s$ en facteurs premiers, puis d'additionner leurs exposants ($a_i = k + b_i$, où $b_i$ est l'exposant de $p_i$ dans $s$).
+
+#### Application pas à pas sur $N = 90\,000$ et lecture à deux échelles
+
+L'application de cette passerelle sur l'entier $90\,000$ illustre comment le regroupement horizontal révèle une architecture que l'écriture par colonnes tend à masquer :
+
+* **Point de départ atomique :** $90\,000 = 2^4 \cdot 3^2 \cdot 5^4$. Sous cette forme, les facteurs sont dissociés par bases indépendantes et le facteur global $100$ ($2^2 \cdot 5^2$) demeure visuellement dissous.
+* **Étape 1 (Signature) :** On relève les bases distinctes : $\text{Racines}(90\,000) = \{2, 3, 5\}$.
+* **Étape 2 (Repère primitif) :** On forme leur produit pur : $R = 2 \cdot 3 \cdot 5 = 30$.
+* **Étape 3 (Degré du palier) :** Les exposants étant $(4, 2, 4)$, leur minimum vaut $k = \min(4, 2, 4) = 2$, ce qui isole le socle uniforme $30^2 = 2^2 \cdot 3^2 \cdot 5^2$.
+* **Étape 4 (Surplus unique) :** En soustrayant $k = 2$ à chaque exposant, il reste $(4-2, \, 2-2, \, 4-2) = (2, 0, 2)$, d'où :
+
+$$s = 2^2 \cdot 3^0 \cdot 5^2 = 2^2 \cdot 5^2 = 100$$
+
+
+* **Écriture condensée finale :** $90\,000 = 100 \cdot 30^2$ (avec un résidu global de $100 \cdot 30^1 = 3\,000$).
+
+Sous cette forme, le $100$ redevient directement lisible comme un objet entier : $90\,000$ apparaît immédiatement comme **$100$ « tas » du palier $30^2$ ($900$)**. Sa parenté avec $900$ ($1 \cdot 30^2$) et $30$ ($1 \cdot 30^1$) au sein de la même famille $\{2, 3, 5\}$ saute aux yeux, et l'extraction de sa racine carrée en calcul mental devient directe : le palier étant $k = 2$ et le surplus $100$ valant $10^2$, on lit sans effort $\sqrt{90\,000} = 30\sqrt{100} = 30 \cdot 10 = 300$.
+
+Les deux représentations s'articulent ainsi comme deux échelles de lecture complémentaires d'un même entier : un **niveau macroscopique ($s \cdot R^k$)**, qui permet d'appréhender d'un seul regard l'ossature qualitative d'un nombre, de le rattacher à sa famille d'équivalence ou de simplifier des rapports sans manipuler chaque exposant séparément, et un **niveau microscopique ($\prod p_i^{a_i}$)**, auquel on redescend dès qu'il s'agit de disséquer la structure interne du surplus $s$ ou de combiner des entiers relevant de repères primitifs différents.
+
+Au-delà du simple confort de notation, cette double lecture éclaire d'un jour concret le lien direct entre la composition multiplicative d'un entier et la notion générale de racine. L'enseignement traditionnel ancre généralement l'intuition des puissances et des racines dans la géométrie — le côté d'un carré pour $k = 2$, l'arête d'un cube pour $k = 3$ —, un appui visuel qui s'effondre dès que le degré dépasse trois et rejette la racine $k$-ième quelconque dans le domaine des règles purement formelles.
+
+En substituant à cette image géométrique une lecture interne de l'architecture du nombre, l'écriture $n = s \cdot R^k$ transpose au domaine multiplicatif des puissances le principe même de la division euclidienne : tout comme celle-ci sépare ce qui se partage équitablement (le quotient) de ce qui résiste au partage (le reste), la forme $\sqrt[k]{n} = R\sqrt[k]{s}$ attribue à tout entier composé un « quotient racinaire » ($R$) — la base qualitative qui s'extrait proprement au palier uniforme $k$ — et un reste irréductible ($s$) laissé sous le radical. Sans jamais quitter l'arithmétique exacte — l'égalité fondamentale $n = s \cdot R^k$ demeurant tout entière dans $\mathbb{N}$, tandis que le bloc $\sqrt[k]{s}$ reste figé comme un reste symbolique irréductible —, l'extraction de la racine $k$-ième devient ainsi immédiatement intelligible pour tout degré $k \ge 2$, offrant à chaque nombre une forme lisible directement dictée par sa fabrication interne, plutôt que de l'enfermer dans l'alternative entre puissance parfaite et radical opaque.
+
+---
 
 ## 5. Applications : Calcul Mental et Informatique Déclarative
 
