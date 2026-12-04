@@ -1,4 +1,4 @@
-
+<!-- Article application du système S-mu. V2.0 20261204 -->
 > **De la factorisation atomique à la stratification canonique du surplus.** Si l'écriture fondamentale $N = s \cdot R_1^{k_1}$ isole immédiatement le socle sans facteur carré $R_1$ et son exposant commun maximal $k_1$, le surplus résiduel $s$, dès lors qu'il excède $1$, demeure un entier scalaire opaque, impropre à une manipulation structurelle directe. Afin de lever cette opacité sans recourir à la division euclidienne, le modèle $\mathcal{S}_\mu$ applique itérativement le même opérateur de condensation à chaque surplus engendré ($s_1 = s_2 \cdot R_2^{k_2}$, et ainsi de suite), jusqu'à épuisement complet sur l'élément neutre $1$. Cette canonisation substitue à la décomposition arithmétique classique « à plat » en facteurs premiers isolés une écriture stratifiée unique, $N = \prod_{i=1}^{m} R_i^{k_i}$, ordonnée selon une chaîne stricte de divisibilité entre repères ($R_m \mid \dots \mid R_2 \mid R_1$). L'entier dispose ainsi d'une anatomie intégralement déployée en paliers homogènes, rendant chaque strate immédiatement confrontable et scindable lors des calculs rationnels.
 
 ******************************************************
@@ -531,3 +531,447 @@ This uniformity of the exponent $k$ within each stratum endows the scission algo
 Once the scission loop terminates, the canonicalization phase (`canoniser`) aggregates surviving strata into an intermediate map pairing each prime root with its cumulative exponent ($p \mapsto \sum k$), before rebuilding the final strata via the horizontal peeling operator (`depuisExposants`). While this intermediate map visually resembles vertical prime factorization ($\prod p_i^{\alpha_i}$), its algorithmic role is fundamentally different. In classical methods, prime factorization is an expensive *discovery* process driven by trial divisions to extract unknown factors from an opaque integer. In the $\mathcal{S}_\mu$ engine, all prime roots are already explicitly known and isolated within the surviving residual strata; no divisor search ever takes place. Instead, this map operates strictly as an **additive merge buffer**. Because local scissions fragment composite *repères* into scattered pieces (for instance, yielding an unmerged state such as $2^1 \cdot 3^1 \cdot 2^1$), the buffer merely sums the exponents of identical roots. The `depuisExposants` operator then re-stratifies this tally through iterative minimum-exponent subtraction, welding the fragments back into nested square-free *repères* ($R_{i+1} \mid R_i$, yielding $6^1 \cdot 2^1$) and guaranteeing the canonical uniqueness of the output fraction without a single multiplication or division.
 
 *********************************************
+**Version française**
+
+**Dissolution locale des facteurs communs : la simplification sans calcul de PGCD**
+
+Dans l'arithmétique rationnelle classique, la réduction d'une fraction $A / B$ à sa forme irréductible est indissociable du calcul préalable du plus grand commun diviseur, $\text{PGCD}(A, B)$, typiquement obtenu par l'algorithme d'Euclide. Cette approche impose une **résolution globale et opaque** : avant même de pouvoir simplifier la fraction, il faut reconstruire la valeur numérique complète des deux termes, exécuter une suite de divisions euclidiennes coûteuses sur des entiers potentiellement massifs, puis diviser $A$ et $B$ par le résultat obtenu. Le calcul passe ainsi par l'extraction d'un scalaire intermédiaire dont la structure interne demeure totalement invisible.
+
+Le paradigme $\mathcal{S}_\mu$ renverse cette logique en substituant à la recherche d'un diviseur global une **dissolution locale par contact ensembliste**. Au sein de `MoteurSmuImpl`, le PGCD n'est jamais calculé, matérialisé ni invoqué : il s'évapore progressivement au gré des confrontations entre strates. Dès lors que deux strates en vis-à-vis partagent au moins une racine première ($I = \text{racines}(N_i) \cap \text{racines}(D_j) \neq \emptyset$), les facteurs communs s'annulent sur place par simple soustraction des exposants ($k_{\text{comm}} = \min(k_i, k_j)$). Bien que le produit cumulé des blocs $I^{k_{\text{comm}}}$ éliminés au fil des itérations corresponde mathématiquement à $\text{PGCD}(A, B)$, le moteur n'a jamais besoin d'en évaluer la valeur numérique pour atteindre l'état irréductible. La simplification cesse ainsi d'être un problème de division arithmétique pour devenir un processus pur de **réécriture structurelle**, exempt de tout risque de dépassement de capacité (*overflow*) lié à l'évaluation d'entiers géants.
+
+---
+
+**English version**
+
+**Local Dissolution of Common Factors: Fraction Reduction Without GCD Computation**
+
+In classical rational arithmetic, reducing a fraction $A / B$ to its lowest terms is inseparable from first computing the greatest common divisor, $\text{GCD}(A, B)$, typically via the Euclidean algorithm. This standard workflow enforces a **global and opaque resolution**: before any reduction can occur, the full numerical values of both numerator and denominator must be materialized, subjected to a sequence of costly Euclidean divisions over potentially massive integers, and subsequently divided by the resulting scalar. Reduction thus relies on extracting an intermediate integer whose internal prime structure remains entirely hidden.
+
+The $\mathcal{S}_\mu$ paradigm inverts this model by replacing global divisor discovery with **local dissolution through set-theoretic contact**. Within `MoteurSmuImpl`, the GCD is never computed, instantiated, or invoked; instead, it evaporates incrementally through pairwise strata confrontations. Whenever two opposing strata share at least one prime root ($I = \text{racines}(N_i) \cap \text{racines}(D_j) \neq \emptyset$), the shared factors cancel out in place via scalar exponent subtraction ($k_{\text{comm}} = \min(k_i, k_j)$). Although the cumulative product of the eliminated blocks $I^{k_{\text{comm}}}$ across iterations is mathematically equal to $\text{GCD}(A, B)$, the engine never needs to evaluate its numerical value to reach an irreducible form. Fraction simplification is thereby transformed from an arithmetic division problem into a pure **structural rewriting process**, completely immune to integer-overflow hazards associated with evaluating large composite numbers.
+*************************************
+Voici le plan directeur complet de l'article d'application, structuré pour un format de publication scientifique (type *SoftwareX*, *Journal of Open Source Software* ou *Science of Computer Programming*). Chaque section intègre et articule les briques conceptuelles, mathématiques et architecturales établies précédemment.
+
+---
+
+## Plan complet de l'article d'application
+
+### Titre proposé
+
+* **FR :** *Implémentation de l’arithmétique stratifiée $\mathcal{S}_\mu$ sous le paradigme Clprolf : un moteur de réécriture « boîte blanche » pour la simplification exacte des fractions sans division*
+* **EN :** *Implementing $\mathcal{S}_\mu$ Stratified Arithmetic under the Clprolf Paradigm: A White-Box Rewriting Engine for Exact Division-Free Fraction Reduction*
+
+---
+
+### 1. Introduction et motivation : au-delà de l'arithmétique « boîte noire »
+
+* **Rappel du formalisme $\mathcal{S}_\mu$ :** Transition de la factorisation verticale classique ($\prod p_i^{\alpha_i}$) vers la décomposition horizontale en strates sans facteur carré à exposant uniforme ($R_i^{k_i}$).
+* **Le verrou des implémentations classiques :** Pourquoi les représentations rationnelles standards (comme `BigFraction`) restent prisonnières de l'évaluation numérique globale et des divisions euclidiennes successives pour le calcul du PGCD.
+* **Contribution de l'article :** Présentation de l'architecture logicielle du moteur $\mathcal{S}_\mu$ en Java/Clprolf, démontrant comment la séparation stricte entre ontologie mathématique et agent de réécriture produit une spécification exécutable transparente, immunisée contre l'overflow et directement auditable.
+
+### 2. Architecture logicielle : de la POO classique à la spécification exécutable Clprolf
+
+* **Critique de l'approche orientée objet traditionnelle :** Risque de dilution de la logique mathématique dans des entités mutables (`fraction.simplifier()`, `strate.scinderAvec()`), rendant la preuve de terminaison et l'auditabilité difficiles.
+* **Le découpage architectural Clprolf :**
+* **Les `entities` (ontologie statique et immuable) :** `Strate`, `NombreSmu` et `FractionSmu` modélisent fidèlement les définitions axiomatiques sans embarquer de comportement algorithmique.
+* **L'`agent` (dynamique de décision) :** `MoteurSmuImpl` détient l'exclusivité des règles d'inférence, de mutation locale et de convergence.
+
+
+* **Contrat d'exécution sans effet de bord :** Analyse de la signature `FractionSmu simplifier(FractionSmu)` qui isole l'espace de travail éphémère (`ArrayList<Strate>`) tout en préservant l'immutabilité des entités d'entrée.
+
+### 3. Encodage des invariants mathématiques dans les structures de données
+
+* **Le rôle du `TreeSet<Long>` pour les repères :**
+* Garantir par construction l'axiome « sans facteur carré » ($\mu(R) \neq 0$) via l'unicité ensembliste (`Set`).
+* Imposer un ordre canonique croissant déterministe ($2, 3, 5\dots$), indispensable pour la reproductibilité des traces d'exécution et l'égalité structurelle des strates.
+
+
+* **L'invariant d'uniformité de l'exposant $k$ :** Comment le partage d'un exposant scalaire unique par toutes les racines d'une strate permet d'opérer par différences et intersections d'ensembles (`retainAll`, `removeAll`) plutôt que par calculs arithmétiques.
+
+### 4. Mécanique de l'agent `MoteurSmuImpl` : le cycle « Balayer, Scinder, Réinitialiser »
+
+* **Dissolution locale vs calcul global du PGCD :** Démonstration de l'évaporation progressive des facteurs communs par contact ensembliste ($I = \text{racines}(N_i) \cap \text{racines}(D_j)$) sans jamais calculer ni matérialiser $\text{PGCD}(A, B)$.
+* **Protocole opérationnel et pseudo-code formel :**
+1. *Balayage cartésien ordonné* des strates du numérateur face à celles du dénominateur.
+2. *Scission atomique* dès la première intersection non vide : extraction de $k_{\text{comm}} = \min(k_i, k_j)$ et génération d'au plus deux résidus homogènes par côté.
+3. *Réinitialisation à l'origine `(0, 0)*` via `break outerLoop`.
+
+
+* **Garanties formelles du retour à zéro :** Élimination des décalages d'index lors des scissions asymétriques, prise en charge immédiate des résidus fraîchement créés et certificat constructif d'irréductibilité lors de la passe blanche finale (`modified == false`).
+
+### 5. Re-canonisation par tampon de fusion additif (`depuisExposants`)
+
+* **Le traducteur géométrique (`depuisExposants`) :** Mécanisme d'épluchage horizontal par soustractions successives du minimum ($\min(\alpha)$) permettant de convertir une table de multiplicités en strates emboîtées ($R_{i+1} \mid R_i$).
+* **Démystification de l'étape intermédiaire :** Distinction fondamentale entre la factorisation classique (processus coûteux de *découverte* de diviseurs par essais) et le **tampon de fusion additif** (*merge buffer*) de `canoniser`, qui se borne à additionner les exposants de racines déjà isolées pour ressouder les résidus fragmentés (ex. $2^1 \cdot 3^1 \cdot 2^1 \to 6^1 \cdot 2^1$).
+
+### 6. Arithmétique « boîte blanche » (*Explainable Arithmetic*) et traçabilité
+
+* **Isomorphisme code-mathématiques :** Comment la structure de `scinderStrate` reflète directement la partition d'un diagramme de Venn.
+* **Étude de cas pas à pas (Trace Mode) :** Déroulement complet d'une réduction complexe illustrant la lisibilité humaine de chaque état intermédiaire, par contraste avec l'opacité des restes de la division euclidienne.
+
+### 7. Évaluation, limites et perspectives
+
+* **Domaine de pertinence :** Supériorité structurelle sur les produits symboliques, les grands exposants et les calculs exacts où la décomposition en strates est disponible ou construite par multiplication (concaténation de strates en $\mathcal{O}(1)$).
+* **Complexité et terminaison :** Preuve de terminaison stricte par décroissance de la somme totale des exposants et analyse de la complexité en fonction du nombre de strates (et non de la taille binaire des entiers).
+* **Perspectives :** Extension aux opérations additives, parallélisation des confrontations de strates et intégration dans des systèmes de calcul formel (CAS).
+
+---
+********************************************
+### Version française
+
+#### 1. Introduction et motivation : au-delà de l'arithmétique « boîte noire »
+
+La manipulation exacte des nombres rationnels constitue un pilier fondamental du calcul formel, de l'arithmétique multiprécision et des systèmes de preuve. Dans les bibliothèques logicielles standards (telles que `BigFraction` en Java ou `fractions.Fraction` en Python), la simplification d'une fraction $A / B$ repose invariablement sur un paradigme numérique global : évaluer les valeurs entières du numérateur et du dénominateur, extraire leur plus grand commun diviseur $\text{PGCD}(A, B)$ par l'algorithme d'Euclide, puis effectuer deux divisions entières exactes. Bien que très performante sur des entiers de taille modérée, cette approche opère comme une véritable **« boîte noire » arithmétique**. D'une part, la succession de divisions euclidiennes génère des restes intermédiaires opaques, dépourvus de toute signification structurelle quant à la composition multiplicative des nombres manipulés. D'autre part, le recours préalable à la matérialisation numérique de $A$ et $B$ expose les calculs symboliques ou à grands exposants à une explosion de la taille binaire des opérandes, rendant la réduction coûteuse et vulnérable aux dépassements de capacité (*overflow*).
+
+Le formalisme arithmétique $\mathcal{S}_\mu$, introduit dans nos travaux précédents, propose un renversement géométrique de cette représentation. Plutôt que d'organiser un entier verticalement selon ses facteurs premiers individuels ($\prod p_i^{\alpha_i}$), le modèle $\mathcal{S}_\mu$ le déploie horizontalement sous la forme d'une suite ordonnée de **strates** emboîtées $R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}$, où chaque *repère* $R_i$ est un produit sans facteur carré ($\mu(R_i) \neq 0$) affecté d'un exposant scalaire **uniforme** $k_i$. Sur le plan théorique, cette stratification transforme la simplification rationnelle en un processus purement local de confrontation et de scission d'ensembles de racines, éliminant tout recours à la division euclidienne et au calcul préalable du PGCD.
+
+Toutefois, le passage d'une théorie algébrique élégante à une implémentation logicielle rigoureuse soulève un défi architectural majeur. Dans une approche orientée objet classique, la logique de simplification tend à se disperser au sein des structures de données elles-mêmes (via des méthodes mutables sur les fractions ou les strates), brouillant la frontière entre la définition statique des objets mathématiques et la dynamique de leur transformation. Pour préserver la pureté formelle du modèle $\mathcal{S}_\mu$, cet article présente son implémentation de référence conçue selon le **paradigme Clprolf** (*Class-Role-Object-Like Framework*). En imposant une séparation stricte entre des **entités** passives et immuables (`Strate`, `NombreSmu`, `FractionSmu`) et un **agent** de réécriture actif (`MoteurSmuImpl`), l'architecture logicielle devient le miroir isomorphe de la spécification mathématique.
+
+Les contributions de cet article d'application sont triples :
+
+1. **Une spécification exécutable rigoureuse :** Nous montrons comment le découpage architectural Clprolf et l'encodage des invariants dans des structures ordonnées (`TreeSet`) garantissent par construction les axiomes du modèle $\mathcal{S}_\mu$, éliminant tout effet de bord lors des réductions.
+2. **Un moteur de réécriture sans PGCD ni division :** Nous détaillons le protocole opérationnel de l'agent `MoteurSmuImpl` (*balayer, scinder, réinitialiser*) ainsi que son opérateur de re-canonisation par tampon de fusion additif (`depuisExposants`), prouvant comment les facteurs communs s'évaporent localement sans évaluation numérique globale.
+3. **Une arithmétique « boîte blanche » (*explainable arithmetic*) :** Nous illustrons comment l'uniformité de l'exposant au sein de chaque strate produit une trace d'exécution directement intelligible pour l'humain, offrant une transparence et une auditabilité inédites pour l'enseignement, la vérification formelle et le calcul symbolique.
+
+---
+
+### English Version
+
+#### 1. Introduction and Motivation: Beyond "Black-Box" Arithmetic
+
+The exact manipulation of rational numbers is a foundational pillar of computer algebra, arbitrary-precision arithmetic, and formal proof systems. In standard software libraries (such as Java's `BigFraction` or Python's `fractions.Fraction`), reducing a fraction $A / B$ invariably relies on a global numerical paradigm: materializing the integer values of both numerator and denominator, extracting their greatest common divisor $\text{GCD}(A, B)$ via the Euclidean algorithm, and performing two exact integer divisions. While efficient for moderate-sized integers, this workflow operates as an opaque **arithmetic "black box."** On the one hand, repeated Euclidean divisions produce intermediate remainders devoid of any structural meaning regarding the multiplicative composition of the operands. On the other hand, requiring full numerical evaluation prior to reduction exposes symbolic computations and high-exponent expressions to operand bit-length explosion, increasing computational cost and vulnerability to integer-overflow hazards.
+
+The $\mathcal{S}_\mu$ arithmetic formalism, introduced in our foundational work, establishes a geometric inversion of this representation. Rather than organizing an integer vertically by individual prime powers ($\prod p_i^{\alpha_i}$), the $\mathcal{S}_\mu$ model unfolds it horizontally into a nested sequence of **strata** $R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}$, where each *repère* $R_i$ is a square-free product ($\mu(R_i) \neq 0$) raised to a **uniform** scalar exponent $k_i$. Theoretically, this stratification transforms rational simplification into a purely local process of set-theoretic confrontation and scission across root sets, entirely eliminating Euclidean division and global GCD computation.
+
+Translating an elegant algebraic theory into a rigorous software implementation nevertheless presents a critical architectural challenge. Under conventional object-oriented design, reduction logic tends to scatter across data structures themselves (through mutable methods embedded within fraction or stratum classes), blurring the boundary between the static definition of mathematical objects and the dynamics of their transformation. To preserve the formal purity of the $\mathcal{S}_\mu$ model, this paper presents its reference implementation engineered under the **Clprolf paradigm**. By enforcing a strict separation between passive, immutable **entities** (`Strate`, `NombreSmu`, `FractionSmu`) and an active rewriting **agent** (`MoteurSmuImpl`), the software architecture serves as a direct isomorphic mirror of the mathematical specification.
+
+The contributions of this application paper are threefold:
+
+1. **A Rigorous Executable Specification:** We demonstrate how Clprolf's architectural separation and the encoding of invariants within ordered collections (`TreeSet`) enforce the axioms of the $\mathcal{S}_\mu$ model by construction, ensuring side-effect-free fraction reduction.
+2. **A Division-Free, GCD-Free Rewriting Engine:** We detail the operational protocol of the `MoteurSmuImpl` agent (*scan, split, and reset*) alongside its additive merge-buffer re-canonicalization operator (`depuisExposants`), establishing how common factors dissolve locally without global numerical evaluation.
+3. **White-Box Arithmetic:** We illustrate how exponent uniformity within each stratum yields a human-intelligible execution trace, providing unprecedented transparency and auditability for education, formal verification, and symbolic computation.
+******************************************
+
+### Version française
+
+#### 7. Évaluation formelle : preuve de terminaison, complexité et domaine de pertinence
+
+Au-delà de sa lisibilité architecturale, l'implémentation de l'agent `MoteurSmuImpl` repose sur des garanties mathématiques strictes qui assurent l'arrêt systématique de la boucle de réécriture et bornent le coût des opérations indépendamment de la grandeur numérique des opérandes.
+
+##### 7.1. Preuve de terminaison de la boucle de réécriture
+
+Soit un état intermédiaire du moteur composé d'une liste de strates au numérateur $\mathcal{N} = [N_1, \dots, N_p]$ et d'une liste au dénominateur $\mathcal{D} = [D_1, \dots, D_q]$, où chaque strate $S$ possède un repère fini non vide $R(S)$ et un exposant entier strictement positif $k(S) \in \mathbb{N}^*$.
+
+Définissons le **potentiel total de multiplicité** $\Phi(\mathcal{N}, \mathcal{D})$ comme la somme des degrés pondérés de toutes les strates présentes dans les deux listes :
+
+
+$$\Phi(\mathcal{N}, \mathcal{D}) = \sum_{S \in \mathcal{N}} \vert{}R(S)\vert{} \cdot k(S) + \sum_{S \in \mathcal{D}} \vert{}R(S)\vert{} \cdot k(S)$$
+
+où $\vert{}R(S)\vert{} \ge 1$ désigne le nombre de racines premières distinctes du repère de la strate $S$. Par construction, $\Phi(\mathcal{N}, \mathcal{D}) \in \mathbb{N}$ est un entier naturel fini.
+
+À chaque itération de la boucle `do ... while (modified)` où une intersection non vide $I = R(N_i) \cap R(D_j) \neq \emptyset$ est détectée (impliquant $\vert{}I\vert{} \ge 1$ et $k_{\text{comm}} = \min(k(N_i), k(D_j)) \ge 1$), l'opération de scission remplace $N_i$ et $D_j$ par leurs résidus respectifs :
+
+* Pour $N_i$, les racines restantes $R(N_i) \setminus I$ conservent l'exposant $k(N_i)$, tandis que les racines communes $I$ voient leur exposant réduit à $k(N_i) - k_{\text{comm}}$. La contribution de $N_i$ au potentiel varie donc de :
+
+$$\Delta \Phi_{N_i} = \left(\vert{}R(N_i) \setminus I\vert{} \cdot k(N_i) + \vert{}I\vert{} \cdot (k(N_i) - k_{\text{comm}})\right) - \vert{}R(N_i)\vert{} \cdot k(N_i) = -\vert{}I\vert{} \cdot k_{\text{comm}}$$
+
+
+* Symétriquement, la contribution de $D_j$ varie exactement de $\Delta \Phi_{D_j} = -\vert{}I\vert{} \cdot k_{\text{comm}}$.
+
+La variation globale du potentiel à chaque scission est par conséquent :
+
+
+$$\Delta \Phi = \Phi_{\text{après}} - \Phi_{\text{avant}} = -2 \cdot \vert{}I\vert{} \cdot k_{\text{comm}} \le -2$$
+
+La fonction $\Phi$ constitue un **variant de boucle** entier, borné inférieurement par $0$ et strictement décroissant d'au moins $2$ unités à chaque mutation. La boucle `simplifier` termine donc nécessairement en au plus $\lfloor \Phi_0 / 2 \rfloor$ scissions, sans possibilité de cycle infini malgré la réinitialisation systématique des curseurs à `(0, 0)`.
+
+##### 7.2. Complexité algorithmique : indépendance vis-à-vis de la taille binaire
+
+Contrairement aux algorithmes euclidiens dont le coût dépend de la valeur numérique des entiers (ou de leur longueur binaire $\log_2 N$), la complexité de `MoteurSmuImpl` est gouvernée exclusivement par la **structure combinatoire des strates** :
+
+* **Nombre de scissions :** Soit $\Omega(A \cdot B) = \sum \alpha_i$ le nombre total de facteurs premiers (comptés avec multiplicité) du numérateur et du dénominateur initiaux. Puisque chaque scission élimine au moins un facteur commun au numérateur et au dénominateur ($\vert{}I\vert{} \cdot k_{\text{comm}} \ge 1$), le nombre total de scissions $K$ est strictement borné par $K \le \min(\Omega(A), \Omega(B))$.
+* **Coût d'une itération :** Soit $m$ le nombre maximal de strates actives par liste et $r$ la cardinalité maximale d'un repère. Entre deux scissions, le balayage cartésien teste au plus $m^2$ paires de strates. Chaque test d'intersection et chaque scission sur des ensembles ordonnés (`TreeSet`) s'exécute en $\mathcal{O}(r)$ opérations élémentaires. Le coût total de la phase de réduction est ainsi de l'ordre de $\mathcal{O}(K \cdot m^2 \cdot r)$.
+* **Coût de la re-canonisation (`depuisExposants`) :** L'agrégation dans le tampon de fusion additif parcourt linéairement les strates survivantes en $\mathcal{O}(m \cdot r)$, et l'épluchage horizontal reconstruit les strates canoniques en $\mathcal{O}(m_{\text{final}} \cdot r)$.
+
+L'exposant $k$ n'intervient que par des comparaisons (`min`) et des soustractions scalaires : une strate $R^{10^9}$ se simplifie exactement dans le même temps qu'une strate $R^2$, là où l'évaluation numérique classique provoquerait une saturation immédiate de la mémoire.
+
+##### 7.3. Domaine de pertinence et limites opérationnelles
+
+Cette analyse met en évidence la complémentarité entre l'arithmétique $\mathcal{S}_\mu$ et les bibliothèques rationnelles classiques :
+
+| Critère | Arithmétique classique (`BigFraction`) | Moteur $\mathcal{S}_\mu$ (`MoteurSmuImpl`) |
+| --- | --- | --- |
+| **Multiplication de fractions** | $\mathcal{O}(n \log n)$ (produit d'entiers) + PGCD | $\mathcal{O}(1)$ (concaténation des listes de strates) |
+| **Grands exposants ($R^{10^6}$)** | Explosion mémoire / temps exponentiel | Coût constant (exposant scalaire) |
+| **Addition de fractions ($A/B + C/D$)** | Native (mise au même dénominateur) | Coûteuse (nécessite une re-stratification de somme) |
+| **Lisibilité des étapes** | Opaque (restes euclidiens) | Totale (traces ensemblistes « boîte blanche ») |
+
+Le moteur $\mathcal{S}_\mu$ excelle ainsi dans les environnements où les nombres sont construits par **composition multiplicative, élévation à la puissance ou calcul symbolique** (systèmes de calcul formel, vérification de preuves, enseignement de l'arithmétique), tandis que les opérations purement additives sur des entiers denses non factorisés restent le domaine privilégié des représentations positionnelles classiques.
+
+---
+
+### English Version
+
+#### 7. Formal Evaluation: Termination Proof, Complexity, and Scope of Applicability
+
+Beyond its architectural clarity, the `MoteurSmuImpl` agent is backed by strict mathematical guarantees that ensure deterministic termination of the rewriting loop and bound operational costs independently of the numerical magnitude of the operands.
+
+##### 7.1. Termination Proof of the Rewriting Loop
+
+Consider an intermediate engine state consisting of a numerator strata list $\mathcal{N} = [N_1, \dots, N_p]$ and a denominator strata list $\mathcal{D} = [D_1, \dots, D_q]$, where each stratum $S$ holds a finite non-empty *repère* $R(S)$ and a strictly positive integer exponent $k(S) \in \mathbb{N}^*$.
+
+Define the **total multiplicity potential** $\Phi(\mathcal{N}, \mathcal{D})$ as the sum of weighted degrees across all strata in both lists:
+
+
+$$\Phi(\mathcal{N}, \mathcal{D}) = \sum_{S \in \mathcal{N}} \vert{}R(S)\vert{} \cdot k(S) + \sum_{S \in \mathcal{D}} \vert{}R(S)\vert{} \cdot k(S)$$
+
+where $\vert{}R(S)\vert{} \ge 1$ denotes the number of distinct prime roots in the *repère* of stratum $S$. By construction, $\Phi(\mathcal{N}, \mathcal{D}) \in \mathbb{N}$ is a finite non-negative integer.
+
+At every iteration of the `do ... while (modified)` loop in which a non-empty intersection $I = R(N_i) \cap R(D_j) \neq \emptyset$ is detected (implying $\vert{}I\vert{} \ge 1$ and $k_{\text{comm}} = \min(k(N_i), k(D_j)) \ge 1$), the scission operation replaces $N_i$ and $D_j$ with their respective residues:
+
+* For $N_i$, the untouched roots $R(N_i) \setminus I$ retain exponent $k(N_i)$, whereas the shared roots $I$ have their exponent reduced to $k(N_i) - k_{\text{comm}}$. The contribution of $N_i$ to the potential therefore changes by:
+
+$$\Delta \Phi_{N_i} = \left(\vert{}R(N_i) \setminus I\vert{} \cdot k(N_i) + \vert{}I\vert{} \cdot (k(N_i) - k_{\text{comm}})\right) - \vert{}R(N_i)\vert{} \cdot k(N_i) = -\vert{}I\vert{} \cdot k_{\text{comm}}$$
+
+
+* Symmetrically, the contribution of $D_j$ changes by exactly $\Delta \Phi_{D_j} = -\vert{}I\vert{} \cdot k_{\text{comm}}$.
+
+The net change in potential at each scission step is consequently:
+
+
+$$\Delta \Phi = \Phi_{\text{after}} - \Phi_{\text{before}} = -2 \cdot \vert{}I\vert{} \cdot k_{\text{comm}} \le -2$$
+
+The function $\Phi$ acts as a non-negative integer **loop variant**, bounded below by $0$ and strictly decreasing by at least $2$ units upon every mutation. Consequently, the `simplifier` loop is guaranteed to terminate in at most $\lfloor \Phi_0 / 2 \rfloor$ scissions, precluding infinite loops despite resetting the scan cursors to `(0, 0)` after each mutation.
+
+##### 7.2. Algorithmic Complexity: Independence from Bit-Length Magnitude
+
+Unlike Euclidean algorithms whose runtime scales with the numerical magnitude of the integers (or their binary bit-length $\log_2 N$), the complexity of `MoteurSmuImpl` is governed purely by the **combinatorial structure of the strata**:
+
+* **Number of Scissions:** Let $\Omega(A \cdot B) = \sum \alpha_i$ denote the total number of prime factors (counted with multiplicity) in the initial numerator and denominator. Since each scission cancels at least one shared prime factor from both sides ($\vert{}I\vert{} \cdot k_{\text{comm}} \ge 1$), the total number of scissions $K$ is strictly bounded by $K \le \min(\Omega(A), \Omega(B))$.
+* **Per-Iteration Cost:** Let $m$ be the maximum number of active strata per list and $r$ be the maximum cardinality of a *repère*. Between two scissions, the Cartesian scan inspects at most $m^2$ strata pairs. Each intersection check and scission over ordered sets (`TreeSet`) executes in $\mathcal{O}(r)$ elementary operations, yielding an overall reduction complexity of $\mathcal{O}(K \cdot m^2 \cdot r)$.
+* **Re-Canonicalization Cost (`depuisExposants`):** Aggregation into the additive merge buffer traverses surviving strata linearly in $\mathcal{O}(m \cdot r)$, and horizontal peeling reconstructs the canonical strata in $\mathcal{O}(m_{\text{final}} \cdot r)$.
+
+Crucially, the exponent $k$ participates solely through scalar comparisons (`min`) and subtractions: a stratum $R^{10^9}$ reduces in the exact same time as $R^2$, whereas classical numerical evaluation would trigger immediate memory exhaustion.
+
+##### 7.3. Scope of Applicability and Operational Trade-Offs
+
+This complexity profile highlights the structural complementarity between $\mathcal{S}_\mu$ arithmetic and conventional rational libraries:
+
+| Criterion | Classical Arithmetic (`BigFraction`) | $\mathcal{S}_\mu$ Engine (`MoteurSmuImpl`) |
+| --- | --- | --- |
+| **Fraction Multiplication** | $\mathcal{O}(n \log n)$ (integer product) + GCD | $\mathcal{O}(1)$ (strata list concatenation) |
+| **Large Exponents ($R^{10^6}$)** | Memory explosion / exponential cost | Constant cost (scalar exponent) |
+| **Fraction Addition ($A/B + C/D$)** | Native (common denominator) | Costly (requires sum re-stratification) |
+| **Step Traceability** | Opaque (Euclidean remainders) | Full ("white-box" set-theoretic traces) |
+
+The $\mathcal{S}_\mu$ engine therefore excels in domains where rational quantities arise from **multiplicative composition, exponentiation, or symbolic manipulation** (computer algebra systems, formal proof assistants, and arithmetic pedagogy), whereas purely additive workloads over dense, unfactored integers remain the natural province of classical positional representations.
+**************************************
+Voici les sections restantes (Sections 2, 3, 4, 5 et 6) rédigées de manière complète et détaillée au format Markdown, en français et en anglais, pour compléter ton manuscrit :
+
+---
+
+### Section 2 : Architecture logicielle — de la POO classique à la spécification exécutable Clprolf
+
+#### Version française
+
+#### 2. Architecture logicielle : de la POO classique à la spécification exécutable Clprolf
+
+Dans une implémentation orientée objet traditionnelle, les structures mathématiques tendent à se transformer en classes utilitaires surchargées où la représentation des données et la logique de mutation cohabitent (par exemple via des méthodes `fraction.simplifier()` ou `strate.scinderAvec(autreStrate)`). Ce couplage fort disperse la responsabilité des transformations d'état, obscurcit les preuves de terminaison et rend l'audit formel du code complexe.
+
+Sous le paradigme **Clprolf** (*Class-Role-Object-Like Framework*), l'architecture logicielle reflète explicitement la séparation fondamentale entre l'ontologie mathématique statique et les règles d'inférence dynamiques :
+
+* **Les entités passives (`entity`) :** Les classes `Strate`, `NombreSmu` et `FractionSmu` incarnent les définitions mathématiques pures et immuables du formalisme $\mathcal{S}_\mu$. Elles portent exclusivement les invariants structurels (les ensembles de racines sans facteur carré et leurs exposants associés) sans embarquer de comportement algorithmique.
+* **L'agent de réécriture actif (`agent`) :** La classe `MoteurSmuImpl` constitue l'unique acteur doté de la « conscience » opérationnelle du calcul. C'est elle qui observe les strates en vis-à-vis, déclenche les scissions locales, orchestre les réinitialisations de curseurs et reconstruit les formes canoniques.
+
+Ce découpage garantit un contrat d'exécution strictement dépourvu d'effet de bord. Comme l'illustre la signature d'entrée de l'agent, l'entité `FractionSmu` fournie en paramètre n'est jamais altérée : le moteur copie uniquement ses listes de strates dans deux espaces de travail éphémères (`ArrayList<Strate>`) avant d'engager la boucle de réécriture :
+
+```java
+public FractionSmu simplifier(FractionSmu fraction) {
+    List<Strate> num = new ArrayList<>(fraction.numerateur().strates());
+    List<Strate> den = new ArrayList<>(fraction.denominateur().strates());
+    // Boucle locale de balayage, scission et réinitialisation...
+}
+
+```
+
+Le code cesse ainsi d'être une simple implémentation procédurale pour devenir une **spécification exécutable** : toute preuve portant sur la dynamique de simplification se circonscrit exclusivement à l'agent `MoteurSmuImpl`.
+
+#### English Version
+
+#### 2. Software Architecture: From Standard OOP to an Executable Clprolf Specification
+
+In a standard object-oriented implementation, mathematical structures often become bloated utility classes where data representation and state mutation coexist (e.g., via methods such as `fraction.simplify()` or `stratum.splitWith(other)`). Such tight coupling scatters state-transformation responsibilities, obscures termination proofs, and complicates formal code auditing.
+
+Under the **Clprolf** paradigm (*Class-Role-Object-Like Framework*), the software architecture explicitly mirrors the separation between static mathematical ontology and dynamic inference rules:
+
+* **Passive Entities (`entity`):** `Strate`, `NombreSmu`, and `FractionSmu` encapsulate pure, immutable mathematical definitions of the $\mathcal{S}_\mu$ formalism. They hold structural invariants (square-free root sets and their associated exponents) without embedding reduction logic.
+* **Active Rewriting Agent (`agent`):** `MoteurSmuImpl` acts as the sole computational actor possessing operational awareness. It inspects opposing strata, triggers local scissions, manages cursor resets, and reconstructs canonical forms.
+
+This separation enforces a strictly side-effect-free execution contract. As illustrated by the agent's entry point, the input `FractionSmu` entity is never mutated; instead, its strata lists are copied into ephemeral local workspaces (`ArrayList<Strate>`) before rewriting begins:
+
+```java
+public FractionSmu simplifier(FractionSmu fraction) {
+    List<Strate> num = new ArrayList<>(fraction.numerateur().strates());
+    List<Strate> den = new ArrayList<>(fraction.denominateur().strates());
+    // Local scan-split-reset rewriting loop...
+}
+
+```
+
+The codebase thus transcends a mere procedural implementation to serve as an **executable specification**: any formal proof regarding reduction dynamics is strictly confined to the `MoteurSmuImpl` agent.
+
+---
+
+### Section 3 : Encodage des invariants mathématiques dans les structures de données
+
+#### Version française
+
+#### 3. Encodage des invariants mathématiques dans les structures de données
+
+Un choix de conception central de notre implémentation consiste à représenter le *repère* premier $R$ de chaque `Strate` à l'aide de la structure ordonnée `TreeSet<Long>` de Java. Loin de constituer une simple commodité de stockage, cette collection garantit par construction deux axiomes fondamentaux du modèle $\mathcal{S}_\mu$ :
+
+1. **Verrou structurel « sans facteur carré » ($\mu(R) \neq 0$) :** Parce qu'un ensemble (`Set`) interdit physiquement tout doublon, aucun facteur premier ne peut apparaître avec une multiplicité supérieure à $1$ au sein d'une même strate. Par voie de conséquence, tout sous-ensemble extrait par intersection ($I$) ou par différence ($R \setminus I$) demeure automatiquement un repère sans facteur carré valide.
+2. **Ordre canonique déterministe :** Contrairement aux tables de hachage (`HashSet`) dont l'ordre de parcours dépend de codes de hachage internes imprévisibles, le `TreeSet` maintient les racines premières triées selon leur ordre naturel croissant ($2, 3, 5, 7, \dots$). Ce déterminisme assure une reproductibilité stricte des traces d'exécution ainsi qu'une comparaison d'égalité structurelle immédiate entre strates.
+
+De surcroît, parce que toutes les racines d'une même strate partagent un **exposant scalaire uniforme** $k$, les opérations ensemblistes standards (`retainAll` pour l'intersection, `removeAll` pour la différence) s'appliquent d'un seul tenant à des blocs entiers de facteurs premiers, évitant toute itération arithmétique facteur par facteur.
+
+#### English Version
+
+#### 3. Encoding Mathematical Invariants in Data Structures
+
+A central design choice in our implementation is representing the prime *repère* $R$ of each `Strate` using Java's `TreeSet<Long>`. Rather than serving as a mere storage convenience, this ordered set structure enforces two foundational axioms of the $\mathcal{S}_\mu$ model by construction:
+
+1. **Square-Free Guarantee ($\mu(R) \neq 0$):** Because a `Set` physically forbids duplicate elements, no prime factor can ever appear with multiplicity greater than $1$ within a single stratum. Consequently, any subset obtained via set intersection ($I$) or set difference ($R \setminus I$) automatically remains a valid square-free *repère*.
+2. **Deterministic Canonical Ordering:** Unlike hash-based collections (`HashSet`) whose iteration order depends on internal hash codes, `TreeSet` maintains prime roots in strict ascending natural order ($2, 3, 5, 7, \dots$). This determinism guarantees reproducible execution traces and immediate structural equality checks across strata.
+
+Furthermore, because all roots within a stratum share a **uniform scalar exponent** $k$, standard set-theoretic operations (`retainAll` for intersection, `removeAll` for difference) apply uniformly across entire groups of prime factors simultaneously, avoiding atom-by-atom arithmetic comparisons.
+
+---
+
+### Section 4 : Mécanique de l'agent `MoteurSmuImpl` — le cycle « Balayer, Scinder, Réinitialiser »
+
+#### Version française
+
+#### 4. Mécanique de l'agent `MoteurSmuImpl` : le cycle « Balayer, Scinder, Réinitialiser »
+
+##### 4.1. Dissolution locale vs calcul global du PGCD
+
+Dans l'arithmétique rationnelle classique, la réduction d'une fraction $A / B$ impose de matérialiser les valeurs entières complètes pour calculer $\text{PGCD}(A, B)$ par divisions euclidiennes successives. Le paradigme $\mathcal{S}_\mu$ renverse cette approche en substituant à la recherche d'un diviseur global une **dissolution locale par contact ensembliste**. Au sein de `MoteurSmuImpl`, le PGCD n'est jamais calculé ni instancié. Dès que deux strates opposées $N_i$ et $D_j$ partagent au moins une racine première ($I = R(N_i) \cap R(D_j) \neq \emptyset$), les facteurs communs s'annulent sur place par soustraction scalaire des exposants :
+
+$$k_{\text{comm}} = \min\big(k(N_i), k(D_j)\big)$$
+
+Bien que le produit cumulé des blocs $I^{k_{\text{comm}}}$ éliminés au fil des itérations corresponde mathématiquement à $\text{PGCD}(A, B)$, le moteur n'a jamais besoin d'en évaluer la valeur numérique pour atteindre une forme irréductible.
+
+##### 4.2. Protocole opérationnel de réécriture
+
+Durant la phase de simplification, `MoteurSmuImpl` exécute une boucle déterministe en trois temps (*balayer, scinder, réinitialiser*) :
+
+1. **Balayage cartésien ordonné :** L'agent parcourt les couples de strates $(N_i, D_j)$ du numérateur et du dénominateur jusqu'à détecter la première paire présentant une intersection non vide $I = R(N_i) \cap R(D_j) \neq \emptyset$.
+2. **Scission atomique :** La strate $N_i$ est remplacée par au plus deux résidus homogènes : les racines intactes $R(N_i) \setminus I$ à l'exposant $k(N_i)$, et les racines communes $I$ à l'exposant résiduel $k(N_i) - k_{\text{comm}}$ (s'il est strictement positif). La partition symétrique est appliquée à $D_j$.
+3. **Réinitialisation à l'origine `(0, 0)` :** Dès qu'une scission a lieu, l'agent interrompt immédiatement les boucles imbriquées (`break outerLoop`) et relance l'exploration depuis le début des listes.
+
+Cette réinitialisation systématique élimine tout risque de décalage d'index lors des scissions asymétriques (où une strate peut éclater en deux résidus tandis que son vis-à-vis disparaît intégralement) et garantit que les résidus fraîchement créés sont immédiatement confrontés aux autres strates. Lorsqu'un balayage complet s'achève sans aucune mutation (`modified == false`), l'absence d'intersection entre toutes les paires $(N_i, D_j)$ constitue un **certificat constructif d'irréductibilité**.
+
+#### English Version
+
+#### 4. Rewriting Mechanics: Scan-Split-Reset and GCD Evaporation
+
+##### 4.1. Local Dissolution vs. Global GCD Computation
+
+In classical rational arithmetic, simplifying $A/B$ requires materializing full integer values to compute $\text{GCD}(A, B)$ via Euclidean division. The $\mathcal{S}_\mu$ paradigm inverts this model by replacing global divisor discovery with **local dissolution through set-theoretic contact**. Within `MoteurSmuImpl`, the GCD is never computed, instantiated, or invoked. Whenever two opposing strata $N_i$ and $D_j$ share at least one prime root ($I = R(N_i) \cap R(D_j) \neq \emptyset$), the shared factors cancel out in place via scalar exponent subtraction:
+
+$$k_{\text{comm}} = \min\big(k(N_i), k(D_j)\big)$$
+
+Although the cumulative product of the eliminated blocks $I^{k_{\text{comm}}}$ across iterations equals $\text{GCD}(A, B)$, the engine never evaluates its numerical value to reach an irreducible form.
+
+##### 4.2. The Scan-Split-Reset Protocol
+
+During the rewriting phase, `MoteurSmuImpl` executes a deterministic *scan-split-reset* loop:
+
+1. **Ordered Cartesian Scan:** Iterate over numerator strata $N_i$ and denominator strata $D_j$ to locate the first pair with a non-empty intersection $I = R(N_i) \cap R(D_j) \neq \emptyset$.
+2. **Atomic Scission:** Replace $N_i$ with at most two homogeneous residues: untouched roots $R(N_i) \setminus I$ at exponent $k(N_i)$, and shared roots $I$ at residual exponent $k(N_i) - k_{\text{comm}}$ (if strictly positive). Apply the symmetric partition to $D_j$.
+3. **Cursor Reset:** Immediately break out of the nested loops (`break outerLoop`) and restart scanning from $(i=0, j=0)$.
+
+Resetting the scan cursors after each scission prevents index-shift anomalies caused by asymmetric strata replacements (where one stratum may expand into two residues while its counterpart vanishes completely) and guarantees that newly created residues are immediately eligible for further cancellations. A full scan completing with `modified == false` serves as a **constructive certificate of irreducibility**.
+
+---
+
+### Section 5 : Re-canonisation par tampon de fusion additif (`depuisExposants`)
+
+#### Version française
+
+#### 5. Re-canonisation par tampon de fusion additif (`depuisExposants`)
+
+À l'issue de la boucle de scission, les scissions locales successives peuvent laisser subsister des strates aux repères fragmentés (par exemple, une forme non fusionnée telle que $2^1 \cdot 3^1 \cdot 2^1$). Pour restaurer l'emboîtement canonique décroissant des repères ($R_{i+1} \mid R_i$), la routine `canoniser` agrège les racines survivantes dans une table intermédiaire associant chaque facteur premier à son exposant cumulé ($p \mapsto \sum k$), avant d'invoquer l'opérateur d'épluchage horizontal `depuisExposants`.
+
+Bien que cette table intermédiaire rappelle visuellement l'écriture verticale en facteurs premiers ($\prod p_i^{\alpha_i}$), son rôle algorithmique en est l'exact opposé :
+
+* **En arithmétique classique**, la factorisation est un processus coûteux de *découverte* reposant sur des divisions par essais successifs pour extraire des diviseurs inconnus d'un entier opaque.
+* **Dans `MoteurSmuImpl**`, toutes les racines premières sont déjà connues et isolées au sein des résidus survivants ; aucune recherche de diviseur n'a lieu.
+
+Cette structure agit exclusivement comme un **tampon de fusion additif** (*merge buffer*) : elle se borne à additionner les exposants des racines identiques, après quoi `depuisExposants` soustrait itérativement l'exposant actif minimal $\min(\alpha)$ pour ressouder les fragments en strates canoniques emboîtées (par exemple $2^1 \cdot 3^1 \cdot 2^1 \to 6^1 \cdot 2^1$), sans la moindre multiplication ni division.
+
+#### English Version
+
+#### 5. Re-Canonicalization via the Additive Merge Buffer (`depuisExposants`)
+
+Once the scission loop terminates, surviving strata may exhibit fragmented *repères* (for example, an unmerged state such as $2^1 \cdot 3^1 \cdot 2^1$). To restore canonical nested inclusion ($R_{i+1} \mid R_i$), the `canoniser` routine aggregates surviving roots into an intermediate map $p \mapsto \sum k$ before invoking the horizontal peeling operator `depuisExposants`.
+
+While this intermediate map visually resembles vertical prime factorization ($\prod p_i^{\alpha_i}$), its algorithmic role is fundamentally opposite:
+
+* **In classical arithmetic**, factorization is an expensive *discovery* process relying on trial divisions to extract unknown divisors from an opaque integer.
+* **In `MoteurSmuImpl**`, all prime roots are already known and isolated within the surviving residues; no divisor search ever occurs.
+
+Instead, this map operates strictly as an **additive merge buffer**: it merely sums the exponents of identical roots, after which `depuisExposants` iteratively subtracts the minimum active exponent $\min(\alpha)$ to weld the fragments back into nested canonical strata (e.g., $2^1 \cdot 3^1 \cdot 2^1 \to 6^1 \cdot 2^1$) without a single multiplication or division.
+
+---
+
+### Section 6 : Arithmétique « boîte blanche » (*Explainable Arithmetic*) et traçabilité
+
+#### Version française
+
+#### 6. Arithmétique « boîte blanche » (*Explainable Arithmetic*) et traçabilité
+
+L'uniformité de l'exposant $k$ au sein de chaque strate confère à l'algorithme de scission une **simplicité cognitive** et une transparence rarement atteintes en arithmétique exacte. Là où les algorithmes euclidiens opèrent comme une « boîte noire » numérique — produisant des restes intermédiaires opaques dépourvus de sens structurel —, le moteur $\mathcal{S}_\mu$ instaure une véritable **arithmétique « boîte blanche »** (*explainable arithmetic*).
+
+Parce que l'extraction d'une intersection $I$ engendre systématiquement au plus deux résidus homogènes ($R \setminus I$ à l'exposant $k$, et $I$ à l'exposant résiduel $k - k_{\text{comm}}$), la logique de réduction se résume à deux différences d'ensembles et une soustraction scalaire, sans branchements conditionnels complexes ni cas limites hétérogènes. Il en résulte un isomorphisme direct entre le formalisme mathématique et son exécution logicielle : chaque étape enregistrée par le journal d'exécution (*trace mode*) se lit comme un diagramme de Venn dynamique reproduisant le raisonnement d'un mathématicien qui simplifie en croix sur le papier.
+
+**Exemple illustratif d'exécution pas à pas :**
+Soit la réduction de la fraction $\frac{30^2 \cdot 6^1}{15^2 \cdot 2^1}$ (correspondant numériquement à $\frac{5400}{450} = 12$) :
+
+1. **État initial :** Numérateur `[(2·3·5)^2, (2·3)^1]` | Dénominateur `[(3·5)^2, (2)^1]`.
+2. **Scission 1 :** Confrontation de `(2·3·5)^2` et `(3·5)^2`. Intersection $I = \{3, 5\}$, $k_{\text{comm}} = 2$. Le bloc `(3·5)^2` s'annule intégralement des deux côtés ; il subsiste `(2)^2` au numérateur.
+* *État intermédiaire :* Numérateur `[(2)^2, (2·3)^1]` | Dénominateur `[(2)^1]`.
+
+
+3. **Scission 2 :** Confrontation de `(2)^2` et `(2)^1`. Intersection $I = \{2\}$, $k_{\text{comm}} = 1$. Le dénominateur devient vide (`1`), et il reste `(2)^1` au numérateur.
+* *État résiduel avant fusion :* Numérateur `[(2)^1, (2·3)^1]` | Dénominateur `[]`.
+
+
+4. **Re-canonisation (`depuisExposants`) :** Le tampon additif cumule `{2: 2, 3: 1}`, et l'épluchage horizontal produit la forme canonique irréductible `(2·3)^1 · (2)^1` soit **$6^1 \cdot 2^1$** ($= 12$).
+
+Chaque transition demeure immédiatement auditable, vérifiable et intelligible pour l'humain, offrant un support privilégié pour l'enseignement de l'arithmétique, la vérification formelle et le débogage symbolique.
+
+#### English Version
+
+#### 6. White-Box Arithmetic and Execution Traceability
+
+This uniformity of the exponent $k$ within each stratum endows the scission algorithm with a **cognitive simplicity** and transparency rarely achieved in exact arithmetic. Whereas Euclidean algorithms operate as a numerical "black box"—generating opaque intermediate remainders devoid of structural meaning—the $\mathcal{S}_\mu$ engine establishes a genuine **white-box arithmetic**.
+
+Because extracting a root intersection $I$ consistently yields at most two homogeneous residues ($R \setminus I$ at exponent $k$, and $I$ at $k - k_{\text{comm}}$), the reduction logic reduces to two set differences and a single scalar subtraction, free of tangled conditional branches or heterogeneous edge cases. The result is a direct isomorphism between the mathematical formalism and its software execution: every step recorded by the execution trace reads like a dynamic Venn diagram mirroring a mathematician cross-canceling factors by hand.
+
+**Step-by-Step Execution Trace Example:**
+Consider reducing the fraction $\frac{30^2 \cdot 6^1}{15^2 \cdot 2^1}$ (numerically $\frac{5400}{450} = 12$):
+
+1. **Initial State:** Numerator `[(2·3·5)^2, (2·3)^1]` | Denominator `[(3·5)^2, (2)^1]`.
+2. **Scission 1:** Confrontation of `(2·3·5)^2` and `(3·5)^2`. Intersection $I = \{3, 5\}$, $k_{\text{comm}} = 2$. The block `(3·5)^2` cancels completely on both sides, leaving `(2)^2` in the numerator.
+* *Intermediate State:* Numerator `[(2)^2, (2·3)^1]` | Denominator `[(2)^1]`.
+
+
+3. **Scission 2:** Confrontation of `(2)^2` and `(2)^1`. Intersection $I = \{2\}$, $k_{\text{comm}} = 1$. The denominator becomes empty (`1`), leaving `(2)^1` in the numerator.
+* *Residual State Before Merging:* Numerator `[(2)^1, (2·3)^1]` | Denominator `[]`.
+
+
+4. **Re-Canonicalization (`depuisExposants`):** The additive buffer tallies `{2: 2, 3: 1}`, and horizontal peeling yields the irreducible canonical form `(2·3)^1 · (2)^1`, i.e., **$6^1 \cdot 2^1$** ($= 12$).
+
+Every transition remains immediately auditable, verifiable, and human-intelligible, providing a valuable foundation for arithmetic education, formal verification, and symbolic debugging.
+****************************
