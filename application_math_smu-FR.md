@@ -1,5 +1,28 @@
-<!-- Article application du système S-mu. V2.0 20261204 -->
+<!-- Article application du système S-mu. V2.1 20261204-->
 > **De la factorisation atomique à la stratification canonique du surplus.** Si l'écriture fondamentale $N = s \cdot R_1^{k_1}$ isole immédiatement le socle sans facteur carré $R_1$ et son exposant commun maximal $k_1$, le surplus résiduel $s$, dès lors qu'il excède $1$, demeure un entier scalaire opaque, impropre à une manipulation structurelle directe. Afin de lever cette opacité sans recourir à la division euclidienne, le modèle $\mathcal{S}_\mu$ applique itérativement le même opérateur de condensation à chaque surplus engendré ($s_1 = s_2 \cdot R_2^{k_2}$, et ainsi de suite), jusqu'à épuisement complet sur l'élément neutre $1$. Cette canonisation substitue à la décomposition arithmétique classique « à plat » en facteurs premiers isolés une écriture stratifiée unique, $N = \prod_{i=1}^{m} R_i^{k_i}$, ordonnée selon une chaîne stricte de divisibilité entre repères ($R_m \mid \dots \mid R_2 \mid R_1$). L'entier dispose ainsi d'une anatomie intégralement déployée en paliers homogènes, rendant chaque strate immédiatement confrontable et scindable lors des calculs rationnels.
+
+******************************************************
+### Résumé (Abstract)
+
+#### Version française
+
+**Résumé**
+
+L'arithmétique rationnelle exacte repose traditionnellement sur une évaluation numérique globale suivie de divisions euclidiennes successives afin d'extraire le plus grand commun diviseur (PGCD) avant toute simplification. Bien qu'efficace sur des opérandes de taille modérée, cette approche opère comme une « boîte noire » numérique opaque et s'expose à une explosion de la taille binaire lors de la manipulation de grands exposants. Cet article présente l'implémentation logicielle de référence du formalisme arithmétique stratifié $\mathcal{S}_\mu$, conçue sous le paradigme Clprolf (*Class-Role-Object-Like Framework*). En déployant les entiers horizontalement sous la forme d'une suite ordonnée de *repères* sans facteur carré affectés d'exposants scalaires uniformes ($R_i^{k_i}$), la réduction d'une fraction devient un processus purement local de réécriture ensembliste. La séparation architecturale stricte entre des entités mathématiques passives et immuables (`Strate`, `NombreSmu`, `FractionSmu`) et un agent de réécriture actif (`MoteurSmuImpl`) élève le code au rang de spécification exécutable. Nous détaillons le protocole opérationnel *balayer, scinder, réinitialiser*, la re-canonisation par tampon de fusion additif (`depuisExposants`), ainsi que la preuve formelle de terminaison. L'architecture résultante élimine tout calcul de PGCD et toute division euclidienne, tout en produisant des traces d'exécution « boîte blanche » directement intelligibles pour l'humain.
+
+**Mots-clés :** Arithmétique stratifiée $\mathcal{S}_\mu$, paradigme Clprolf, simplification exacte des fractions, réécriture sans division, arithmétique boîte blanche, spécification exécutable.
+
+---
+
+#### English Version
+
+**Abstract**
+
+Exact rational arithmetic traditionally relies on global numerical evaluation followed by Euclidean divisions to compute the greatest common divisor (GCD) prior to fraction reduction. While effective for moderate-sized operands, this approach operates as an opaque numerical "black box" and suffers from bit-length explosion when handling large exponents. This paper presents the reference software implementation of the $\mathcal{S}_\mu$ stratified arithmetic formalism, engineered under the Clprolf paradigm (*Class-Role-Object-Like Framework*). By representing integers horizontally as nested sequences of square-free *repères* raised to uniform scalar exponents ($R_i^{k_i}$), fraction reduction becomes a purely local, set-theoretic rewriting process. Enforcing a strict architectural separation between passive, immutable mathematical entities (`Strate`, `NombreSmu`, `FractionSmu`) and an active rewriting agent (`MoteurSmuImpl`) elevates the codebase into a rigorous executable specification. We detail the *scan-split-reset* operational protocol, re-canonicalization via an additive merge buffer (`depuisExposants`), and a formal termination proof. The resulting architecture eliminates global GCD computation and Euclidean division while producing transparent, human-intelligible "white-box" execution traces.
+
+**Keywords:** $\mathcal{S}_\mu$ stratified arithmetic, Clprolf paradigm, exact fraction reduction, division-free rewriting, white-box arithmetic, executable specification.
+
+---
 
 ******************************************************
 ## Version française : De la génération additive à la stratification canonique
@@ -974,4 +997,38 @@ Consider reducing the fraction $\frac{30^2 \cdot 6^1}{15^2 \cdot 2^1}$ (numerica
 4. **Re-Canonicalization (`depuisExposants`):** The additive buffer tallies `{2: 2, 3: 1}`, and horizontal peeling yields the irreducible canonical form `(2·3)^1 · (2)^1`, i.e., **$6^1 \cdot 2^1$** ($= 12$).
 
 Every transition remains immediately auditable, verifiable, and human-intelligible, providing a valuable foundation for arithmetic education, formal verification, and symbolic debugging.
+
 ****************************
+
+
+### Conclusion
+
+#### Version française
+
+#### 8. Conclusion et perspectives
+
+En associant la stratification horizontale du modèle $\mathcal{S}_\mu$ à la discipline architecturale du paradigme Clprolf, ce travail démontre que la simplification exacte des fractions peut être réalisée sous la forme d'un système de réécriture transparent, déterministe et totalement affranchi de la division euclidienne. Le découpage strict entre des entités passives portant les invariants structurels (`Strate`, `NombreSmu`, `FractionSmu`) et un agent de réécriture autonome (`MoteurSmuImpl`) transforme l'implémentation logicielle en un miroir isomorphe de la théorie mathématique.
+
+Sur le plan algorithmique, la combinaison du cycle *balayer, scinder, réinitialiser* et du tampon de fusion additif (`depuisExposants`) permet de dissoudre localement les facteurs communs sans jamais matérialiser le PGCD ni évaluer numériquement des exposants potentiellement massifs. Comme l'établit la décroissance stricte du potentiel de multiplicité ($\Delta \Phi \le -2$), la convergence vers la forme irréductible canonique est garantie en un nombre fini d'étapes, tout en générant une trace « boîte blanche » directement lisible et auditable.
+
+Ces résultats ouvrent plusieurs perspectives prometteuses :
+
+* **Calcul formel et assistants de preuve :** L'intégration du moteur $\mathcal{S}_\mu$ comme noyau arithmétique certifié pour la manipulation d'expressions symboliques à grands exposants, où la génération de certificats constructifs d'irréductibilité facilite la vérification formelle.
+* **Extension aux opérations additives et parallélisation :** L'étude d'algorithmes hybrides combinant la stratification $\mathcal{S}_\mu$ pour les produits et puissances avec des représentations positionnelles pour les sommes denses, ainsi que l'exploration du parallélisme massif lors de la détection d'intersections entre strates indépendantes.
+* **Didactique des mathématiques :** L'exploitation de la trace d'exécution « boîte blanche » comme outil pédagogique interactif permettant de visualiser la structure multiplicative des nombres et la simplification des fractions sans l'opacité des algorithmes euclidiens classiques.
+
+---
+
+#### English Version
+
+#### 8. Conclusion and Future Work
+
+By uniting the horizontal stratification of the $\mathcal{S}_\mu$ model with the architectural discipline of the Clprolf paradigm, this work demonstrates that exact fraction simplification can be realized as a transparent, deterministic rewriting system entirely free of Euclidean division. Enforcing a strict boundary between passive entities carrying structural invariants (`Strate`, `NombreSmu`, `FractionSmu`) and an autonomous rewriting agent (`MoteurSmuImpl`) elevates the software implementation into an isomorphic mirror of the underlying mathematical theory.
+
+Algorithmically, combining the *scan-split-reset* rewriting loop with the additive merge buffer (`depuisExposants`) dissolves common factors locally without ever materializing the GCD or numerically evaluating potentially massive exponents. As established by the strict decrease of the multiplicity potential ($\Delta \Phi \le -2$), convergence to the canonical irreducible form is guaranteed in finitely many steps while producing a human-intelligible, auditable "white-box" execution trace.
+
+These findings open several promising avenues for future research:
+
+* **Computer Algebra and Proof Assistants:** Integrating the $\mathcal{S}_\mu$ engine as a certified arithmetic kernel for symbolic expressions involving large exponents, where constructive irreducibility certificates directly support formal verification.
+* **Additive Extensions and Parallelization:** Investigating hybrid evaluation strategies that pair $\mathcal{S}_\mu$ stratification for products and powers with positional representations for dense sums, alongside parallel intersection detection across independent strata pairs.
+* **Mathematics Education:** Leveraging the white-box execution trace as an interactive pedagogical tool to visualize the multiplicative anatomy of integers and rational reduction without the opacity of classical Euclidean algorithms.
