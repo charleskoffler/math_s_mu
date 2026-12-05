@@ -1,4 +1,5 @@
-<!-- Article application du système S-mu. V2.1 20261204-->
+<!-- Article application du système S-mu. V2.2 EN COURS
+AJOUT DE "DISCUSSION". -->
 > **De la factorisation atomique à la stratification canonique du surplus.** Si l'écriture fondamentale $N = s \cdot R_1^{k_1}$ isole immédiatement le socle sans facteur carré $R_1$ et son exposant commun maximal $k_1$, le surplus résiduel $s$, dès lors qu'il excède $1$, demeure un entier scalaire opaque, impropre à une manipulation structurelle directe. Afin de lever cette opacité sans recourir à la division euclidienne, le modèle $\mathcal{S}_\mu$ applique itérativement le même opérateur de condensation à chaque surplus engendré ($s_1 = s_2 \cdot R_2^{k_2}$, et ainsi de suite), jusqu'à épuisement complet sur l'élément neutre $1$. Cette canonisation substitue à la décomposition arithmétique classique « à plat » en facteurs premiers isolés une écriture stratifiée unique, $N = \prod_{i=1}^{m} R_i^{k_i}$, ordonnée selon une chaîne stricte de divisibilité entre repères ($R_m \mid \dots \mid R_2 \mid R_1$). L'entier dispose ainsi d'une anatomie intégralement déployée en paliers homogènes, rendant chaque strate immédiatement confrontable et scindable lors des calculs rationnels.
 
 ******************************************************
@@ -1032,3 +1033,157 @@ These findings open several promising avenues for future research:
 * **Computer Algebra and Proof Assistants:** Integrating the $\mathcal{S}_\mu$ engine as a certified arithmetic kernel for symbolic expressions involving large exponents, where constructive irreducibility certificates directly support formal verification.
 * **Additive Extensions and Parallelization:** Investigating hybrid evaluation strategies that pair $\mathcal{S}_\mu$ stratification for products and powers with positional representations for dense sums, alongside parallel intersection detection across independent strata pairs.
 * **Mathematics Education:** Leveraging the white-box execution trace as an interactive pedagogical tool to visualize the multiplicative anatomy of integers and rational reduction without the opacity of classical Euclidean algorithms.
+*******************************
+## Discussion (Version française)
+
+### 1. Une écriture intrinsèquement récursive et bien fondée
+
+La pertinence de l'écriture fondamentale $n = s \cdot R^k$ adoptée dans le modèle $\mathcal{S}_\mu$ se manifeste d'abord par sa nature récursive. Dès lors qu'un entier $n$ est supérieur ou égal à $2$, son bloc principal vérifie nécessairement $R^k \ge 2$ (au sens large, c'est-à-dire au moins égal à $2$), ce qui impose mécaniquement que le surplus $s$ soit strictement inférieur à $n$. Ce surplus n'est donc jamais un résidu opaque à analyser de zéro : il désigne un entier strictement antérieur dans l'ordre naturel, déjà résolu et porteur de sa propre anatomie stratifiée ($s = s_2 \cdot R_2^{k_2}$, matérialisée par `stratesSurplus()`). La même décroissance stricte gouverne la génération du réseau (`ReseauSmuStoreImpl`), où tout facteur premier $p$ au moins égal à $2$ garantit un `coFacteur` strictement inférieur à $n$. L'écriture $n = s \cdot R^k$ porte ainsi en elle-même la preuve de sa terminaison et de sa cohérence inductive.
+
+### 2. Émergence sans division de la décomposition horizontale
+
+Contrairement aux approches analytiques classiques qui fragmentent un entier de haut en bas par divisions successives et tests de modulo, la construction du réseau $\mathcal{S}_\mu$ opère de bas en haut par pure projection additive (`multiple += p`). La factorisation première n'est pas recherchée pour elle-même : elle émerge comme un sous-produit naturel de la propagation additive et de la stratification par exposants minimaux (`exposantMin`). Une fois la table construite, chaque entier dispose d'une lecture horizontale où les facteurs premiers sont déjà regroupés par couches d'exposants communs — par exemple $6^1 \cdot 2^2$ pour $24$ — sans qu'aucune division n'ait été exécutée.
+
+### 3. Invariance structurelle plutôt que simple mise en cache
+
+Réduire l'héritage des strates via le `coFacteur` à un simple mécanisme de mise en cache reviendrait à confondre un effet d'exécution avec son fondement théorique. Un cache mémorise arbitrairement un résultat coûteux pour éviter de le recalculer ; ici, la réutilisation des strates déjà construites dans `this.table[coFacteur]` est légitimée par un **invariant structurel** propre à $\mathcal{S}_\mu$ et par l'ordre bien fondé de la construction. Ce n'est pas une astuce opportuniste ajoutée a posteriori : c'est la traduction directe du fait que la structure multiplicative d'un entier hérite fidèlement des strates de ses co-facteurs antérieurs.
+
+### 4. Ancrage sur $R^k$, confrontation des racines et émergence de blocs cohérents
+
+En extrayant à chaque étape l'exposant minimal commun aux racines actives (`depuisExposants`), le modèle ancre immédiatement le bloc principal $R^k$ et confronte les racines de $n$ à celles du surplus $s$. Ce mécanisme permet d'isoler d'un seul tenant des blocs composés porteurs de sens structurel — tel $10^5 = 100\,000$ lorsque les racines $2$ et $5$ partagent un même exposant minimal — plutôt que de disperser l'information en une liste plate de facteurs élémentaires. Si le comportement du système donne à l'observation l'impression d'une forme d'« intelligence » capable de reconnaître des blocs pertinents et d'éviter les calculs redondants, cette propriété ne relève d'aucun hasard : elle découle directement du choix de représentation formalisé par $\mathcal{S}_\mu$.
+
+---
+
+## Discussion (English Version)
+
+### 1. An Intrinsically Recursive and Well-Founded Notation
+
+The relevance of the fundamental representation $n = s \cdot R^k$ adopted in the $\mathcal{S}_\mu$ model is first demonstrated by its built-in recursive structure. Whenever an integer $n$ is at least $2$, its principal block necessarily satisfies $R^k$ at least $2$, which forces the surplus $s$ to be strictly less than $n$. Consequently, $s$ is never an opaque remainder requiring fresh factorization: it is an integer strictly preceding $n$, already resolved upstream with its own stratified anatomy ($s = s_2 \cdot R_2^{k_2}$, captured by `stratesSurplus()`). The exact same strict descent governs network generation (`ReseauSmuStoreImpl`), where every prime factor $p$ at least $2$ guarantees a `coFacteur` strictly less than $n$. The notation $n = s \cdot R^k$ therefore carries within itself the proof of its termination and inductive soundness.
+
+### 2. Division-Free Emergence of Horizontal Factorization
+
+Unlike classical top-down analytical methods that break down an integer through repeated trial divisions and modulo operations, the $\mathcal{S}_\mu$ network builds structure from the bottom up via pure additive projection (`multiple += p`). Prime factorization is not computed as an isolated goal; it emerges naturally from additive propagation combined with minimal-exponent stratification (`exposantMin`). Once the table is populated, every integer possesses a horizontal representation in which prime factors are already condensed into shared-exponent layers—such as $6^1 \cdot 2^2$ for $24$—without executing a single division.
+
+### 3. Structural Invariance Rather Than Mere Caching
+
+Reducing stratum inheritance through `coFacteur` to a mere caching mechanism would mistake an execution-level benefit for its theoretical foundation. A cache arbitrarily stores expensive outputs to avoid recomputation; by contrast, reusing pre-built strata from `this.table[coFacteur]` is legitimized by a **structural invariant** of $\mathcal{S}_\mu$ and the well-founded order of construction. Rather than an opportunistic programming trick added after the fact, this reuse directly reflects the principle that an integer's multiplicative anatomy faithfully inherits the stratified exponents of its preceding co-factors.
+
+### 4. Anchoring on $R^k$, Root Confrontation, and Coherent Block Emergence
+
+By extracting the common minimal exponent across active roots at each pass (`depuisExposants`), the model anchors the principal block $R^k$ and contrasts the roots of $n$ against those of the surplus $s$. This process cleanly extracts structurally meaningful composite blocks—such as $10^5 = 100\,000$ when roots $2$ and $5$ share a minimal exponent—instead of flattening the number into an unstructured sequence of prime factors. While the resulting runtime behavior may appear "intelligent" in how it identifies coherent blocks and avoids redundant arithmetic, this emergence is not accidental: it is the direct consequence of the formal representation chosen for $\mathcal{S}_\mu$.
+
+***********************************************
+
+## Discussion (Version française)
+
+### 1. Le nombre comme donnée structurée et la dualité de composition par blocs
+
+Dans l'arithmétique computationnelle classique, l'entier naturel est traité comme une grandeur scalaire opaque : sa structure multiplicative demeure implicite et doit être reconstituée à la demande par des divisions euclidiennes successives. Le modèle $\mathcal{S}_\mu$ renverse cette perspective en érigeant le nombre en **donnée structurée** (`NombreSmu`). Plutôt que d'aplatir un entier en une simple liste de facteurs premiers, $\mathcal{S}_\mu$ regroupe les racines premières partageant un même exposant au sein de **strates** ordonnées (`Strate`). Cette organisation permet aux entiers — ainsi qu'aux rationnels qui en dérivent (`FractionSmu`) — de conserver leur anatomie interne tout au long des transformations arithmétiques.
+
+Cette représentation met en lumière une symétrie fondamentale entre l'**anatomie interne** d'un entier et sa **genèse additive** :
+
+* **Sur le plan structurel (ancrage sur $R^k$ et récurrence sur le surplus $s$) :** Tout entier composé se décompose en ancrant son bloc de tête $R^k$ — rassemblant les racines d'exposant maximal $k$ — sur un **surplus** $s$ constitué des strates d'exposants strictement inférieurs. La condition $s \lt n$ fonde une récurrence bien fondée sur la hiérarchie des strates : l'analyse d'un nombre s'appuie toujours sur un sous-bloc $s$ déjà stabilisé.
+* **Sur le plan génératif (greffe sur le co-facteur) :** Symétriquement, lors de la construction du réseau, un entier composé n'est pas factorisé par fragmentation descendante, mais assemblé en greffant un premier créateur sur un bloc **co-facteur** déjà résolu en amont.
+
+Dans les deux dimensions, $\mathcal{S}_\mu$ opère par composition de blocs déjà stabilisés plutôt que par décomposition destructive.
+
+---
+
+### 2. Complétude informationnelle du réseau additif équipé du co-facteur
+
+La matérialisation du modèle s'inscrit dans un **horizon de référence borné** $[1, N_{\max}]$. Sur cet intervalle, le moteur génératif repose exclusivement sur la relation binaire `MultiplesStricts(n, p)`, déployée par projection purement additive : chaque nombre premier $p$ engendre ses multiples stricts par incréments successifs ($n \leftarrow n + p$ à partir de $p + p$), sans qu'aucune multiplication ni division euclidienne n'intervienne dans la boucle générative. La primalité n'y est ni postulée a priori ni vérifiée par des tests de divisibilité : elle procède d'une **émergence négative**, un entier $p \ge 2$ étant identifié comme premier par le seul fait que son ensemble de liens entrants dans `MultiplesStricts` demeure vide lorsque le balayage additif l'atteint.
+
+Un résultat central de cette architecture réside dans la **complétude informationnelle** du réseau additif dès lors qu'il est équipé du compteur de pas `coFacteur`. La projection additive seule suffirait à révéler la topologie des divisibilités premières, mais ne distinguerait pas à elle seule les multiplicités (par exemple entre $6$, $12$ et $18$, tous deux uniquement liés à $2$ et $3$ dans le graphe). En enregistrant simplement le rang du saut additif (`mult`) lors du premier contact, le `coFacteur` capture la **métrique interne** de la trajectoire générative :
+
+* **Le réseau `MultiplesStricts(n, p)` porte la topologie :** il détermine l'émergence négative des nombres premiers et l'incidence des créateurs sur chaque composé.
+* **Le `coFacteur` porte la profondeur multiplicative :** il conserve le lien direct vers le sous-bloc déjà cristallisé, permettant de retrouver toutes les puissances par simple héritage.
+
+Ainsi, la structure arithmétique complète des entiers jusqu'à $N_{\max}$ n'est pas recalculée *par-dessus* le réseau à l'aide d'un algorithme externe : elle est **déjà intégralement encodée** dans la trajectoire même de sa construction additive. Au-delà de la borne $N_{\max}$, le référentiel bascule vers une résolution à la demande afin d'assurer la continuité des calculs hors horizon tout en préservant l'accès en temps constant $O(1)$ sur le domaine matérialisé.
+
+---
+
+### 3. Séparation architecturale et invariant inductif sur le co-facteur
+
+Sur le plan logiciel (`ReseauSmuStoreImpl`, structurée selon les principes de séparation des rôles de Clprolf), un enjeu majeur consiste à exploiter cette complétude informationnelle tout en préservant la pureté conceptuelle du modèle théorique. Le réseau `MultiplesStricts(n, p)` ne conserve que la relation pure entre un multiple strict $n$ et chacun de ses créateurs premiers $p$, sans introduire d'entité hybride ni de boucle externe sur les puissances.
+
+Pour cristalliser la table des nombres structurés sans recourir à la division, la construction s'appuie sur un échafaudage interne temporaire — écarté sitôt la table établie — qui verrouille, lors de la toute première atteinte d'un entier $n$ (`premierCreateur[n] == 0`), son plus petit premier créateur (`premierCreateur[n]`) et le co-facteur associé (`coFacteur[n]`). La décomposition en facteurs premiers $\mathcal{F}(n)$ obéit alors à un **invariant inductif** en trois clauses :
+
+1. **Cas de base (émergence négative) :**
+
+$$\text{reseau}[n] = \emptyset \implies \mathcal{F}(n) = \{n^1\}$$
+
+
+2. **Pas inductif (greffe de la première racine sur le bloc co-facteur) :**
+
+$$\mathcal{F}(n) = \{\text{premierCreateur}[n]^1\} \oplus \mathcal{F}(\text{coFacteur}[n])$$
+
+
+
+où l'opérateur $\oplus$ incrémente de $+1$ l'exposant de `premierCreateur[n]` au sein du multi-ensemble déjà établi pour son co-facteur.
+3. **Condition de bonne fondation :**
+
+$$1 \lt \text{coFacteur}[n] \lt n$$
+
+
+
+garantie automatiquement par $\text{premierCreateur}[n] \ge 2$.
+
+Par récurrence ascendante de $2$ à $N_{\max}$, chaque entier hérite directement de la structure déjà cristallisée de son co-facteur, puis regroupe ses exposants en strates pour instancier `NombreSmu`. Le verrouillage dès le premier contact assure à la fois l'exhaustivité sur les puissances pures de nombres premiers et l'absence de recalcul sur les composés à facteurs multiples, confirmant qu'une arithmétique structurelle complète émerge de manière autonome d'un processus strictement additif.
+
+---
+
+## Discussion (English Version)
+
+### 1. Numbers as Structured Data and Block-Composition Duality
+
+In standard computational arithmetic, natural numbers are treated as opaque scalar magnitudes: their multiplicative anatomy remains implicit and must be reconstructed on demand via repeated Euclidean division. The $\mathcal{S}_\mu$ model inverts this paradigm by establishing the integer as a **structured data entity** (`NombreSmu`). Rather than flattening an integer into a raw list of prime factors, $\mathcal{S}_\mu$ groups prime roots sharing the same exponent into ordered **strata** (`Strate`). This organization enables integers—as well as the rational numbers built upon them (`FractionSmu`)—to preserve their internal structural anatomy across arithmetic operations.
+
+This representation highlights a fundamental symmetry between the **internal anatomy** of an integer and its **additive genesis**:
+
+* **Structural perspective (anchoring on $R^k$ and recurrence on the surplus $s$):** Every composite integer decomposes by anchoring its leading block $R^k$—gathering all prime roots of maximal exponent $k$—onto a **surplus** $s$ formed by the strata of strictly lower exponents. The inequality $s \lt n$ establishes a well-founded recurrence across the stratum hierarchy: analyzing a number always relies on an already-stabilized lower block $s$.
+* **Generative perspective (grafting onto the co-factor):** Symmetrically, during network construction, a composite integer is not factored through top-down fragmentation, but assembled by grafting a prime creator onto an already-resolved **co-factor** block.
+
+Across both dimensions, $\mathcal{S}_\mu$ operates by composing stabilized structural blocks rather than pulverizing numbers into independent trial divisions.
+
+---
+
+### 2. Informational Completeness of the Co-Factor-Equipped Additive Network
+
+The operational realization of the model is anchored within a **bounded reference horizon** $[1, N_{\max}]$. Within this interval, the generative engine relies solely on the binary relation `MultiplesStricts(n, p)`, unfolded through strictly additive projection: each prime $p$ generates its strict multiples via successive additive steps ($n \leftarrow n + p$ starting from $p + p$), without invoking multiplication or Euclidean division in the generative pass. Primality is neither presupposed nor verified through divisibility tests; instead, it arises via **negative emergence**, where an integer $p \ge 2$ is recognized as prime purely because its set of incoming links in `MultiplesStricts` remains empty when the additive sweep reaches it.
+
+A core theoretical takeaway of this architecture is the **informational completeness** of the additive network once equipped with the `coFacteur` step counter. Additive projection alone captures the topology of prime divisibility, yet cannot by itself distinguish exponent multiplicities (for instance, between $6$, $12$, and $18$, all linked exclusively to $2$ and $3$ in the graph). By simply recording the additive step count (`mult`) upon first generative contact, the `coFacteur` captures the **internal metric** of the generative trajectory:
+
+* **The `MultiplesStricts(n, p)` network encodes the topology:** governing the negative emergence of primes and the incidence of prime creators on every composite.
+* **The `coFacteur` encodes the multiplicative depth:** preserving a direct pointer to the already-crystallized sub-block so that all prime powers are recovered by direct inheritance.
+
+Consequently, the complete arithmetic structure of integers up to $N_{\max}$ is not reconstructed *on top* of the network by an external factorization algorithm: it is **already natively encoded** within the very trajectory of its additive construction. Beyond the $N_{\max}$ boundary, the store seamlessly delegates to on-demand resolution, preserving computational continuity outside the horizon while maintaining $O(1)$ lookup across the materialized domain.
+
+---
+
+### 3. Architectural Separation and the Co-Factor Inductive Invariant
+
+From a software engineering standpoint (`ReseauSmuStoreImpl`, structured according to Clprolf's separation-of-concerns discipline), a key challenge is harnessing this informational completeness while preserving the conceptual purity of the theoretical model. The `MultiplesStricts(n, p)` network stores strictly the pure generative relation between a strict multiple $n$ and each of its prime creators $p$, avoiding auxiliary hybrid entities or external power loops.
+
+To crystallize the structured-number table without division, construction relies on a temporary internal scaffold—discarded once the table is populated—that locks onto an integer $n$'s smallest prime creator (`premierCreateur[n]`) and corresponding additive step count (`coFacteur[n]`) upon the very first contact (`premierCreateur[n] == 0`). The prime factorization multiset $\mathcal{F}(n)$ is governed by a three-clause **inductive invariant**:
+
+1. **Base case (negative emergence):**
+
+$$\text{reseau}[n] = \emptyset \implies \mathcal{F}(n) = \{n^1\}$$
+
+
+2. **Inductive step (grafting the first root onto the co-factor block):**
+
+$$\mathcal{F}(n) = \{\text{premierCreateur}[n]^1\} \oplus \mathcal{F}(\text{coFacteur}[n])$$
+
+
+
+where $\oplus$ increments the exponent of `premierCreateur[n]` by $+1$ within the multiset already established for its co-factor.
+3. **Well-foundedness condition:**
+
+$$1 \lt \text{coFacteur}[n] \lt n$$
+
+
+
+automatically guaranteed since $\text{premierCreateur}[n] \ge 2$.
+
+Proceeding by bottom-up recurrence from $2$ to $N_{\max}$, each integer directly inherits the already-crystallized structure of its co-factor and groups equal exponents into strata to instantiate `NombreSmu`. Locking onto the very first generative contact ensures both completeness across pure prime powers and zero redundant computation on multi-root composites, confirming that a full structural arithmetic emerges autonomously from a strictly additive process.

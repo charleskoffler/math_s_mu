@@ -141,7 +141,7 @@ public class MoteurSmuImpl implements MoteurSmu {
                 exposants.merge(racine, strate.exposant(), Integer::sum);
             }
         }
-        return NombreSmu.depuisExposants(exposants);
+        return NombreSmu.depuisDecompoFactPremiers(exposants);
     }
 
     private long produitRacines(Set<Long> racines) {

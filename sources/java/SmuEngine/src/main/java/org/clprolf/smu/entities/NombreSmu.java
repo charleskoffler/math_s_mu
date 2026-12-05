@@ -15,7 +15,7 @@ public record NombreSmu(List<Strate> strates) {
     }
 
     /** Condense une carte d'exposants en strates canoniques R_1^k_1 ... R_m^k_m. */
-    public static NombreSmu depuisExposants(Map<Long, Integer> exposants) {
+    public static NombreSmu depuisDecompoFactPremiers(Map<Long, Integer> exposants) {
         if (exposants.isEmpty()) {
             return new NombreSmu(List.of());
         }
@@ -94,7 +94,7 @@ public record NombreSmu(List<Strate> strates) {
                 .collect(Collectors.joining(" · "));
     }
 
-    /** Valeur entière du premier surplus s_1 dans l'écriture n = s_1 * R_1^k_1. */
+    /** Valeur entière du racine surplus s_1 dans l'écriture n = s_1 * R_1^k_1. */
     public long surplusPrincipal() {
         long resultat = 1L;
         for (Strate strate : stratesSurplus()) {
