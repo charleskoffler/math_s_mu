@@ -14,12 +14,12 @@ public class ReseauSmuStoreImpl implements ReseauSmuStore {
     public record MultipleStrict(int n, int premier) {}
 
     private final int max;
-    private final NombreSmu[] table;
+    private final NombreSmu[] tableNombresSmus;
 
     public ReseauSmuStoreImpl(int max) {
         if (max < 1) throw new IllegalArgumentException("La borne max doit être >= 1");
         this.max = max;
-        this.table = new NombreSmu[max + 1];
+        this.tableNombresSmus = new NombreSmu[max + 1];
         genererReseau();
     }
 
@@ -50,7 +50,7 @@ public class ReseauSmuStoreImpl implements ReseauSmuStore {
         @SuppressWarnings("unchecked")
         Map<Long, Integer>[] dicoDecompoFactPrem = new TreeMap[max + 1];
         dicoDecompoFactPrem[1] = new TreeMap<>();
-        this.table[1] = new NombreSmu(List.of());
+        this.tableNombresSmus[1] = new NombreSmu(List.of());
 
         for (int n = 2; n <= max; n++) {
             Map<Long, Integer> decompoFactPremCour = new TreeMap<>();
@@ -61,14 +61,14 @@ public class ReseauSmuStoreImpl implements ReseauSmuStore {
                 decompoFactPremCour.merge((long) premierCreateur[n], 1, Integer::sum);
             }
             dicoDecompoFactPrem[n] = decompoFactPremCour;
-            this.table[n] = NombreSmu.depuisDecompoFactPremiers(decompoFactPremCour);
+            this.tableNombresSmus[n] = NombreSmu.depuisDecompoFactPremiers(decompoFactPremCour);
         }
     }
 
     @Override
     public NombreSmu obtenir(long n) {
         if (n <= 0) throw new IllegalArgumentException("Entier strictement positif requis");
-        if (n <= max) return this.table[(int) n];
+        if (n <= max) return this.tableNombresSmus[(int) n];
         return decomposerHorsReseau(n);
     }
 

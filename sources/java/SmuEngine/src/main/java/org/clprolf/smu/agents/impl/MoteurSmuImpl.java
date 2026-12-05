@@ -5,6 +5,7 @@ import org.clprolf.smu.agents.MoteurSmu;
 import org.clprolf.smu.entities.FractionSmu;
 import org.clprolf.smu.entities.NombreSmu;
 import org.clprolf.smu.entities.Strate;
+import org.clprolf.smu.workers.NormaliseurSmuWorker;
 import org.clprolf.smu.workers.ReseauSmuStore;
 
 import java.util.*;
@@ -14,14 +15,16 @@ import java.util.stream.Collectors;
 public class MoteurSmuImpl implements MoteurSmu {
 
     private final ReseauSmuStore store;
+    private final NormaliseurSmuWorker normaliseur;
     private boolean modeTrace;
 
-    public MoteurSmuImpl(ReseauSmuStore store) {
-        this(store, false);
+    public MoteurSmuImpl(ReseauSmuStore store, NormaliseurSmuWorker normaliseur) {
+        this(store, normaliseur, false);
     }
 
-    public MoteurSmuImpl(ReseauSmuStore store, boolean modeTrace) {
+    public MoteurSmuImpl(ReseauSmuStore store, NormaliseurSmuWorker normaliseur, boolean modeTrace) {
         this.store = Objects.requireNonNull(store, "Le store S_mu ne peut pas être nul");
+        this.normaliseur = normaliseur;
         this.modeTrace = modeTrace;
     }
 
@@ -104,8 +107,8 @@ public class MoteurSmuImpl implements MoteurSmu {
         denFusionne.addAll(b.denominateur().strates());
 
         return simplifier(new FractionSmu(
-                new NombreSmu(numFusionne),
-                new NombreSmu(denFusionne)
+                normaliseur.normaliser(new NombreSmu(numFusionne)),
+                normaliseur.normaliser(new NombreSmu(denFusionne))
         ));
     }
 

@@ -14,7 +14,7 @@ public record NombreSmu(List<Strate> strates) {
         strates = List.copyOf(strates);
     }
 
-    /** Condense une carte d'exposants en strates canoniques R_1^k_1 ... R_m^k_m. */
+    /** Condense une décomposition en facteurs premiers en strates canoniques R_1^k_1 ... R_m^k_m. */
     public static NombreSmu depuisDecompoFactPremiers(Map<Long, Integer> exposants) {
         if (exposants.isEmpty()) {
             return new NombreSmu(List.of());
