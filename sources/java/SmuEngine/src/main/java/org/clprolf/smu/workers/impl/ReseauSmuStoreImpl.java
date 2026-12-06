@@ -26,8 +26,8 @@ public class ReseauSmuStoreImpl implements ReseauSmuStore {
     private void genererReseau() {
         @SuppressWarnings("unchecked")
         List<MultipleStrict>[] reseau = new ArrayList[max + 1];
-        int[] premierCreateur = new int[max + 1];
-        int[] premierCoFacteur = new int[max + 1];
+        int[] premierDiviseur = new int[max + 1];
+        int[] premierQuotient = new int[max + 1];
 
         for (int i = 0; i <= max; i++) {
             reseau[i] = new ArrayList<>();
@@ -38,15 +38,16 @@ public class ReseauSmuStoreImpl implements ReseauSmuStore {
             if (reseau[p].isEmpty()) { // Émergence négative : p est premier
                 for (int mult = 2, n = p + p; n <= max; mult++, n += p) {
                     reseau[n].add(new MultipleStrict(n, p));
-                    if (premierCreateur[n] == 0) {
-                        premierCreateur[n] = p;
-                        premierCoFacteur[n] = mult;
+                    if (premierDiviseur[n] == 0) {
+                        premierDiviseur[n] = p;
+                        premierQuotient[n] = mult;
                     }
                 }
             }
         }
 
-        // 2. Construction directe de chaque n dans la table sans division
+        // 2. Construction de chaque n dans la table des nombres Smus, sans division. Le passage à la notation "décomposition en facteurs premiers" est utilisé en format transitoire.
+        // Et il est obtenu à partir du réseau multiplicatif Smu.
         @SuppressWarnings("unchecked")
         Map<Long, Integer>[] dicoDecompoFactPrem = new TreeMap[max + 1];
         dicoDecompoFactPrem[1] = new TreeMap<>();
@@ -57,8 +58,8 @@ public class ReseauSmuStoreImpl implements ReseauSmuStore {
             if (reseau[n].isEmpty()) { // cas nombre premier
                 decompoFactPremCour.put((long) n, 1); // ce premier puissance 1
             } else {
-                decompoFactPremCour.putAll(dicoDecompoFactPrem[premierCoFacteur[n]]);
-                decompoFactPremCour.merge((long) premierCreateur[n], 1, Integer::sum);
+                decompoFactPremCour.putAll(dicoDecompoFactPrem[premierQuotient[n]]);
+                decompoFactPremCour.merge((long) premierDiviseur[n], 1, Integer::sum);
             }
             dicoDecompoFactPrem[n] = decompoFactPremCour;
             this.tableNombresSmus[n] = NombreSmu.depuisDecompoFactPremiers(decompoFactPremCour);

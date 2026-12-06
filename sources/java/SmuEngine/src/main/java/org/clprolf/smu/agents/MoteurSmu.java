@@ -10,5 +10,4 @@ public interface MoteurSmu {
     FractionSmu simplifier(FractionSmu fraction);
     FractionSmu simplifier(long numerateur, long denominateur);
     FractionSmu multiplier(FractionSmu a, FractionSmu b);
-    FractionSmu diviser(FractionSmu a, FractionSmu b);
 }

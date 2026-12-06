@@ -23,6 +23,7 @@ public record NombreSmu(List<Strate> strates) {
         List<Strate> resultat = new ArrayList<>();
         Map<Long, Integer> restants = new TreeMap<>(exposants);
 
+        // Boucle des strates
         while (!restants.isEmpty()) {
             long repere = 1L;
             int exposantMin = Integer.MAX_VALUE;

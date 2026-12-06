@@ -5,15 +5,14 @@ import org.clprolf.smu.agents.MoteurSmu;
 import org.clprolf.smu.agents.impl.MoteurSmuImpl;
 import org.clprolf.smu.entities.FractionSmu;
 import org.clprolf.smu.entities.NombreSmu;
-import org.clprolf.smu.workers.NormaliseurSmuWorker;
 import org.clprolf.smu.workers.ReseauSmuStore;
 
 @ClWorker
 public class Main {
     public static void main(String[] args) {
         ReseauSmuStore store = new ReseauSmuStoreImpl(10_000);
-        NormaliseurSmuWorker normaliseur = new NormaliseurSmuWorkerImpl(store);
-        MoteurSmu moteur = new MoteurSmuImpl(store, normaliseur, true);
+
+        MoteurSmu moteur = new MoteurSmuImpl(store, true);
 
         NombreSmu n360 = store.obtenir(360);
         System.out.println("360 -> fondamentale=" + n360.toFormeFondamentale()

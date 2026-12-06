@@ -5,7 +5,6 @@ import org.clprolf.smu.agents.MoteurSmu;
 import org.clprolf.smu.entities.FractionSmu;
 import org.clprolf.smu.entities.NombreSmu;
 import org.clprolf.smu.entities.Strate;
-import org.clprolf.smu.workers.NormaliseurSmuWorker;
 import org.clprolf.smu.workers.ReseauSmuStore;
 
 import java.util.*;
@@ -15,16 +14,15 @@ import java.util.stream.Collectors;
 public class MoteurSmuImpl implements MoteurSmu {
 
     private final ReseauSmuStore store;
-    private final NormaliseurSmuWorker normaliseur;
+
     private boolean modeTrace;
 
-    public MoteurSmuImpl(ReseauSmuStore store, NormaliseurSmuWorker normaliseur) {
-        this(store, normaliseur, false);
+    public MoteurSmuImpl(ReseauSmuStore store) {
+        this(store, false);
     }
 
-    public MoteurSmuImpl(ReseauSmuStore store, NormaliseurSmuWorker normaliseur, boolean modeTrace) {
+    public MoteurSmuImpl(ReseauSmuStore store, boolean modeTrace) {
         this.store = Objects.requireNonNull(store, "Le store S_mu ne peut pas être nul");
-        this.normaliseur = normaliseur;
         this.modeTrace = modeTrace;
     }
 
@@ -39,6 +37,8 @@ public class MoteurSmuImpl implements MoteurSmu {
 
     @Override
     public FractionSmu simplifier(FractionSmu fraction) {
+        Objects.requireNonNull(fraction, "La fraction ne peut pas être nulle");
+
         List<Strate> num = new ArrayList<>(fraction.numerateur().strates());
         List<Strate> den = new ArrayList<>(fraction.denominateur().strates());
 
@@ -107,15 +107,11 @@ public class MoteurSmuImpl implements MoteurSmu {
         denFusionne.addAll(b.denominateur().strates());
 
         return simplifier(new FractionSmu(
-                normaliseur.normaliser(new NombreSmu(numFusionne)),
-                normaliseur.normaliser(new NombreSmu(denFusionne))
+                canoniser(new NombreSmu(numFusionne)),
+                canoniser(new NombreSmu(denFusionne))
         ));
     }
 
-    @Override
-    public FractionSmu diviser(FractionSmu a, FractionSmu b) {
-        return multiplier(a, new FractionSmu(b.denominateur(), b.numerateur()));
-    }
 
     /** Scinde une strate après annulation d'un sous-ensemble de racines à l'exposant kAnnule. */
     private List<Strate> scinderStrate(Strate strate, Set<Long> racinesAnnulees, int exposantAnnule) {
@@ -135,8 +131,21 @@ public class MoteurSmuImpl implements MoteurSmu {
         return residus;
     }
 
-    /** Re-condense une liste de strates résiduelles en écriture canonique emboîtée. */
+    private NombreSmu canoniser(NombreSmu nbSmuIn) {
+        return canoniser(nbSmuIn.strates());
+    }
+
+    /**
+     * Condense et réorganise une liste de strates brutes selon la forme canonique Smu
+     * (bases R sans facteur carré et strictement emboîtées), sans interrogation du réseau.
+     *
+     * @param stratesBrutes Chaque strate doit contenir
+     *                      exclusivement des racines déjà premières.
+     * @return Le {@code NombreSmu} canonique représentant le produit des strates fournies,
+     *         ou un nombre vide (représentant 1) si la liste est vide.
+     */
     private NombreSmu canoniser(List<Strate> stratesBrutes) {
+
         if (stratesBrutes.isEmpty()) return new NombreSmu(List.of());
         Map<Long, Integer> exposants = new TreeMap<>();
         for (Strate strate : stratesBrutes) {
