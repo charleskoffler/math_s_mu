@@ -1,55 +1,56 @@
 package org.clprolf.smu.workers.impl;
 
 import org.clprolf.framework.ClWorker;
-import org.clprolf.smu.agents.MoteurSmu;
-import org.clprolf.smu.agents.impl.MoteurSmuImpl;
-import org.clprolf.smu.entities.FractionSmu;
-import org.clprolf.smu.entities.NombreSmu;
-import org.clprolf.smu.workers.MoteurSmuWorker;
-import org.clprolf.smu.workers.ReseauSmuStore;
+import org.clprolf.smu.agents.SmuEngine;
+import org.clprolf.smu.agents.impl.SmuEngineImpl;
+import org.clprolf.smu.entities.SmuFraction;
+import org.clprolf.smu.entities.SmuNumber;
+import org.clprolf.smu.workers.SmuEngineWorker;
+import org.clprolf.smu.workers.SmuNetworkStore;
 
 @ClWorker
 public class Main {
     public static void main(String[] args) {
-        ReseauSmuStore store = new ReseauSmuStoreImpl(1_500_000);
+        SmuNetworkStore store = new SmuNetworkStoreImpl(1_500_000);
 
-        MoteurSmuWorker worker = new MoteurSmuWorkerImpl(store);
-        MoteurSmu moteur = new MoteurSmuImpl(worker, false);
+        SmuEngineWorker worker = new SmuEngineWorkerImpl(store);
+        SmuEngine engine = new SmuEngineImpl(worker, false);
 
-        NombreSmu n360 = store.obtenir(360);
-        worker.afficherNombreSmuFormeFondamentale(n360);
-        worker.afficherNombreSmuStrates(n360);
-        worker.afficherNombreSmuParentheses(n360);
-        worker.afficherNombreSmuSurplusPrincipal(n360);
+        SmuNumber n360 = store.get(360);
+        worker.displaySmuNumberFundamentalForm(n360);
+        worker.displaySmuNumberStrata(n360);
+        worker.displaySmuNumberParenthesized(n360);
+        worker.displaySmuNumberPrincipalSurplus(n360);
 
-        NombreSmu n72 = store.obtenir(72);
-        worker.afficherNombreSmuFormeFondamentale(n72);
-        worker.afficherNombreSmuStrates(n72);
-        worker.afficherNombreSmuParentheses(n72);
-        worker.afficherNombreSmuSurplusPrincipal(n72);
+        SmuNumber n72 = store.get(72);
+        worker.displaySmuNumberFundamentalForm(n72);
+        worker.displaySmuNumberStrata(n72);
+        worker.displaySmuNumberParenthesized(n72);
+        worker.displaySmuNumberPrincipalSurplus(n72);
 
-        FractionSmu f1 = store.fraction(18, 25);
-        worker.afficherFractionEnValeur(f1);
-        FractionSmu f2 = store.fraction(10, 21);
-        worker.afficherFractionEnValeur(f2);
-        FractionSmu produit = moteur.multiplier(f1, f2);
+        SmuFraction f1 = store.fraction(18, 25);
+        worker.displayFractionAsValue(f1);
+        SmuFraction f2 = store.fraction(10, 21);
+        worker.displayFractionAsValue(f2);
+        SmuFraction product = engine.multiply(f1, f2);
 
-        System.out.println("Produit : " + f1 + " * " + f2);
-        worker.afficherFractionStratifie(produit);
-        worker.afficherFractionParenthese(produit);
-        worker.afficherFractionEnValeur(produit);
+        System.out.println("Product: " + f1 + " * " + f2);
+        worker.displayStratifiedFraction(product);
+        worker.displayParenthesizedFraction(product);
+        worker.displayFractionAsValue(product);
 
-        FractionSmu f3 = store.fraction(1157625 /* (3*5*7)^3*/, 35);
-        FractionSmu f3simplifiee = moteur.simplifier(f3);
-        worker.afficherFractionParenthese(f3);
-        worker.afficherFractionEnValeur(f3);
-        worker.afficherFractionParenthese(f3simplifiee);
-        worker.afficherFractionEnValeur(f3simplifiee);
-        FractionSmu f4 = store.fraction(1157625 /* (3*5*7)^3*/, 1225 /* 35^2 */);
-        FractionSmu f4Simplifiee = moteur.simplifier(f4);
-        worker.afficherFractionParenthese(f4);
-        worker.afficherFractionEnValeur(f4);
-        worker.afficherFractionParenthese(f4Simplifiee);
-        worker.afficherFractionEnValeur(f4Simplifiee);
+        SmuFraction f3 = store.fraction(1157625 /* (3*5*7)^3 */, 35);
+        SmuFraction f3Simplified = engine.simplify(f3);
+        worker.displayParenthesizedFraction(f3);
+        worker.displayFractionAsValue(f3);
+        worker.displayParenthesizedFraction(f3Simplified);
+        worker.displayFractionAsValue(f3Simplified);
+
+        SmuFraction f4 = store.fraction(1157625 /* (3*5*7)^3 */, 1225 /* 35^2 */);
+        SmuFraction f4Simplified = engine.simplify(f4);
+        worker.displayParenthesizedFraction(f4);
+        worker.displayFractionAsValue(f4);
+        worker.displayParenthesizedFraction(f4Simplified);
+        worker.displayFractionAsValue(f4Simplified);
     }
 }
