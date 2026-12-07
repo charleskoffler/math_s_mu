@@ -5,6 +5,7 @@ import org.clprolf.smu.agents.MoteurSmu;
 import org.clprolf.smu.entities.FractionSmu;
 import org.clprolf.smu.entities.NombreSmu;
 import org.clprolf.smu.entities.Strate;
+import org.clprolf.smu.workers.MoteurSmuWorker;
 import org.clprolf.smu.workers.ReseauSmuStore;
 
 import java.util.*;
@@ -13,16 +14,17 @@ import java.util.stream.Collectors;
 @ClAgent
 public class MoteurSmuImpl implements MoteurSmu {
 
-    private final ReseauSmuStore store;
+    private final MoteurSmuWorker smuWorker;
 
     private boolean modeTrace;
 
-    public MoteurSmuImpl(ReseauSmuStore store) {
-        this(store, false);
+    public MoteurSmuImpl(MoteurSmuWorker smuWorker) {
+        this(smuWorker, false);
     }
 
-    public MoteurSmuImpl(ReseauSmuStore store, boolean modeTrace) {
-        this.store = Objects.requireNonNull(store, "Le store S_mu ne peut pas être nul");
+    public MoteurSmuImpl(MoteurSmuWorker smuWorker, boolean modeTrace) {
+        this.smuWorker = smuWorker;
+        Objects.requireNonNull(smuWorker.getStore(), "Le store S_mu ne peut pas être nul");
         this.modeTrace = modeTrace;
     }
 
@@ -32,7 +34,7 @@ public class MoteurSmuImpl implements MoteurSmu {
 
     @Override
     public FractionSmu simplifier(long numerateur, long denominateur) {
-        return simplifier(store.fraction(numerateur, denominateur));
+        return simplifier(smuWorker.getStore().fraction(numerateur, denominateur));
     }
 
     @Override

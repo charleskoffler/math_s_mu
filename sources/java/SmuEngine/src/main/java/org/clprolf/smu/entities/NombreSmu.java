@@ -87,14 +87,6 @@ public record NombreSmu(List<Strate> strates) {
         return resultat;
     }
 
-    /** Affiche l'écriture stratifiée uniquement avec les facteurs premiers parenthésés. */
-    public String toFormeParenthesee() {
-        if (estNeutre()) return "1";
-        return strates.stream()
-                .map(Strate::toFormeParenthesee)
-                .collect(Collectors.joining(" · "));
-    }
-
     /** Valeur entière du racine surplus s_1 dans l'écriture n = s_1 * R_1^k_1. */
     public long surplusPrincipal() {
         long resultat = 1L;
@@ -111,6 +103,14 @@ public record NombreSmu(List<Strate> strates) {
         return blocPrincipal()
                 .map(bloc -> surplusPrincipal() + " · " + bloc)
                 .orElse("1");
+    }
+
+    /** Affiche l'écriture stratifiée uniquement avec les facteurs premiers parenthésés. */
+    public String toFormeParenthesee() {
+        if (estNeutre()) return "1";
+        return strates.stream()
+                .map(Strate::toFormeParenthesee)
+                .collect(Collectors.joining(" · "));
     }
 
     @Override
