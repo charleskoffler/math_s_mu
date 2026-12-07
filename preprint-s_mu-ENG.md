@@ -365,7 +365,140 @@ In theoretical computer science and software engineering, transitioning from pro
 
 * **Data structures and generative memory in symbolic computation:** Where binary or decimal encoding compresses a product into an opaque scalar—forcing one to pay the algorithmic cost of factorization to recover its constituents—representing an integer by the pair $(\text{Roots}(N), \text{residue})$ preserves its **structural memory**. In a symbolic or incremental computation engine, this structure facilitates direct algebraic operations (family invariance tests, extraction of the reference frame $R$, detection of common factors between composites via finite set intersection) without falling back on costly arbitrary-precision arithmetic.
 
-## 6. Timelessness, Structural Memory, and Conclusion
+## 6. From $\mathcal{S}_\mu$ Theory to Software Architecture: Morphological Arithmetic Without Euclidean Division
+
+## Functional Scope: What the Application Does
+
+The application presented in this paper is an **exact rational arithmetic engine** grounded in $\mathcal{S}_\mu$ theory and implemented in Java using the **Clprolf** architecture. It manipulates strictly positive integers ($\mathbb{N}^*$) and reduced fractions starting from raw integer inputs, without ever invoking Euclidean division operators (`/` and `%`) or evaluating large intermediate products.
+
+Specifically, the system provides four core capabilities:
+
+1. **Generative Anchoring of Raw Integers (`SmuNetworkStore`):** Starting from plain integers (`long`), the network identifies through multiplicative propagation each number's first generative root $r_1$ and first co-factor $c_1$, crystallizing its decomposition into **nested canonical strata** (`SmuNumber`).
+2. **Morphological Fraction Simplification (`simplify`):** Whether supplied with two raw integers or an already structured fraction (`SmuFraction`), the application reduces the fraction to lowest terms by intersecting the root sets of its strata and performing orthogonal splits—cancelling entire multi-factor blocks in a single step.
+3. **Overflow-Free Rational Composition (`multiply`, `add`, `subtract`):** Multiplication is carried out purely by juxtaposing and re-nesting strata lists, without computing intermediate numerical products for numerators or denominators. Additive operations and discrete partitioning (`divideBatch`, `divideParts`) build upon the same division-free foundation.
+4. **Step-by-Step Structural Tracing (`traceMode`):** The application can emit a trace of every internal transformation (strata splits, cancelled common roots, residual exponents, and re-canonicalization), making the morphological mechanics visible in place of traditional arithmetic evaluation.
+
+The goal of this implementation is not to compete on raw clock speed with hardware-wired processor arithmetic, but to demonstrate how the **intrinsic structural typing** of numbers in $\mathcal{S}_\mu$ maps directly onto a statically typed language to yield an exact, expressive, division-free arithmetic.
+
+## Architectural Structuring with Clprolf
+
+The Java implementation relies on **Clprolf** (*Clear PROgramming Language and Framework*), a lightweight architectural Embedded DSL (EDSL) acting as a middle layer between standard Object-Oriented Programming and macro-architectures. Clprolf extends the host language with declarative annotations statically checked via ArchUnit while keeping the resulting codebase 100% pure Java.
+
+This framework enforces two core rules—strict separation between conceptual/domain logic (`@ClAgent` / `@ClSystem`) and technical execution (`@ClWorker`), and domain preservation across inheritance—which are well suited to scientific modeling and contract-driven design:
+
+- **Unannotated immutable data objects:** Mathematical entities (`Stratum`, `SmuNumber`, `SmuFraction`) are modeled as behaviorless immutable value objects whose invariants are enforced upon construction.
+- **Mirror family contract (`@ClAgent @ClFamily`):** The `SmuEngine` interface defines the conceptual contract of the arithmetic engine as a structural mirror of its implementation.
+- **Conceptual agent (`@ClAgent`):** The `SmuEngineImpl` class encapsulates solely the morphological rules of $\mathcal{S}_\mu$ (juxtaposition, orthogonal splitting, canonical nesting), decoupled from technical infrastructure or I/O concerns.
+
+---
+
+## Software Architecture and Structural Translation of the $\mathcal{S}_\mu$ Model
+
+The reference implementation of the $\mathcal{S}_\mu$ engine is not an optimization of classical arithmetic, but a direct translation of the theory's structural invariants into data structures and combinatorial operations. By replacing the manipulation of opaque numerical magnitudes with a mechanics of generative forms, the architecture completely eliminates Euclidean division operators (`/` and `%`) as well as intermediate product evaluations.
+
+### 1. Recursive Genesis via First Root and First Co-Factor
+
+Theoretically, every composite integer $n \in \mathbb{N}^*$ emerges through multiplicative propagation from its first generative root $r_1$—proven identical to its smallest prime divisor—and its first co-factor $c_1$ (strictly less than $n$), already reached earlier in the generative process.
+
+Within the storage component (`SmuNetworkStore`), this theorem yields a dual memory and computational advantage:
+
+- **Minimal indexing via the pair $(r_1, c_1)$:** The network does not store explicit factor arrays for each integer. Every composite node is fully determined by referencing its first root $r_1$ and its immediate co-factor $c_1$.
+- **$O(1)$ structural inheritance:** Because the canonical form of $c_1$ is already crystallized in the network, the decomposition of $n$ is obtained instantaneously by inheriting the structure of $c_1$ and inserting one occurrence of $r_1$, without trial division or factorization loops.
+
+### 2. Nested Canonical Strata as an In-Memory Representation
+
+$\mathcal{S}_\mu$ theory characterizes every integer by a unique sequence of square-free bases $R_1, R_2, \dots, R_m$ strictly nested ($R_{i+1} \subset R_i$), each paired with an exponent level $k_i$.
+
+Unlike classical prime factorization, which atomizes an integer into independent `(prime, exponent)` pairs, the `SmuNumber` entity models each stratum as a **two-dimensional geometric block** (width: the root set $R_i$; height: the exponent $k_i$):
+
+- **Compression by structural richness:** The memory footprint of an integer depends solely on the number of *distinct exponents* rather than the total count of prime factors. A product such as $(2 \cdot 3 \cdot 5)^{10}$ occupies a single stratum ($30^{10}$).
+- **Canonical invariant enforced by construction:** Strict nesting is maintained internally upon every assembly (`canonicalize`), preventing degenerate or fragmented representations from ever entering the engine.
+
+### 3. Multiplication by Juxtaposition and Simplification by Orthogonal Splitting
+
+Once integers enter the network as canonical strata, rational operations in `SmuEngineImpl` become purely morphological:
+
+| $\mathcal{S}_\mu$ Theoretical Result | Software Translation | Algorithmic Gain |
+| --- | --- | --- |
+| **Generative propagation** ($n = r_1 \cdot c_1$) | $(r_1, c_1)$ chaining in `SmuNetworkStore` | Complete elimination of `/` and `%` operators; minimal memory footprint |
+| **Canonical nesting** ($R_{i+1} \subset R_i$) | `Stratum` object binding roots of equal multiplicity | Complexity bounded by stratum count rather than prime factor count |
+| **Associativity of strata** | Multiplication via list concatenation and re-condensation | Zero intermediate product evaluation; immunity to integer overflow |
+| **Orthogonality of bases** | Simplification via set intersection (`retainAll`) and splitting (`splitStratum`) | Single-pass cancellation of multi-factor blocks $(r_a \cdots r_b)^k$ |
+
+When multiplying two fractions, the engine merely juxtaposes the strata lists of their numerators and denominators before re-nesting them. During simplification, intersecting root sets (`commonRoots`) and computing the shared height $k_{\text{cancelled}} = \min(e_{\text{num}}, e_{\text{den}})$ removes an entire multi-factor block in a single step, leaving only orthogonal residuals (spared roots and excess exponents).
+
+## Algorithmic Illustration: Morphological Reduction in `SmuEngineImpl`
+
+The excerpt below illustrates the direct Java translation of orthogonal strata splitting. No numerical magnitude is ever evaluated: the engine solely intersects the root sets of numerator and denominator strata until no common factor remains, then restores canonical nesting via `canonicalize`.
+
+```java
+
+    @Override
+    public SmuFraction simplify(SmuFraction fraction) {
+        Objects.requireNonNull(fraction, "The fraction cannot be null");
+
+        List<Stratum> num = new ArrayList<>(fraction.numerator().strata());
+        List<Stratum> den = new ArrayList<>(fraction.denominator().strata());
+
+        int step = 0;
+        if (traceMode) {
+            System.out.println("[S_mu Trace] Start : (" + formatStrata(num) + ") / (" + formatStrata(den) + ")");
+        }
+
+        boolean modified;
+        do {
+            modified = false;
+            outerLoop:
+            for (int i = 0; i < num.size(); i++) {
+                Stratum sNum = num.get(i);
+                for (int j = 0; j < den.size(); j++) {
+                    Stratum sDen = den.get(j);
+
+                    Set<Long> commonRoots = new TreeSet<>(sNum.roots());
+                    commonRoots.retainAll(sDen.roots());
+
+                    if (!commonRoots.isEmpty()) {
+                        int kCancelled = Math.min(sNum.exponent(), sDen.exponent());
+
+                        List<Stratum> numResidues = splitStratum(sNum, commonRoots, kCancelled);
+                        List<Stratum> denResidues = splitStratum(sDen, commonRoots, kCancelled);
+
+                        step++;
+                        if (traceMode) {
+                            System.out.println("[S_mu Trace] Step " + step + " : "
+                                    + sNum + " vs " + sDen
+                                    + " | common=" + commonRoots + " (k=" + kCancelled + ")"
+                                    + " -> residues num=" + (numResidues.isEmpty() ? "Ø" : numResidues)
+                                    + ", den=" + (denResidues.isEmpty() ? "Ø" : denResidues));
+                        }
+
+                        num.remove(i);
+                        num.addAll(i, numResidues);
+
+                        den.remove(j);
+                        den.addAll(j, denResidues);
+
+                        if (traceMode) {
+                            System.out.println("             State  : (" + formatStrata(num) + ") / (" + formatStrata(den) + ")");
+                        }
+
+                        modified = true;
+                        break outerLoop;
+                    }
+                }
+            }
+        } while (modified);
+
+        SmuFraction result = new SmuFraction(canonicalize(num), canonicalize(den));
+        if (traceMode) {
+            System.out.println("[S_mu Trace] Canonical (" + step + " split(s)) : " + result);
+        }
+        return result;
+    }
+
+```
+
+## 7. Timelessness, Structural Memory, and Conclusion
 
 ### Static declarative approach versus sequential constructions
 
@@ -379,9 +512,16 @@ In $\mathcal{S}_{\mu}$, the multiplicative network is strictly flat: each root $
 
 By detaching multiplication from its purely computational scope to bring out its relational architecture over $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ directly formalizes the grammar of the multiplicative network. The function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ associates every integer with a finite and exact object: the empty set when $N$ is prime (being produced by no multiplication in $\mathbb{N}_{\ge 2}$), and the complete set of its distinct roots when $N$ is composite.
 
+## Code Availability
+
+The complete Java source code and JUnit 5 test suite of **SmuEngine** are publicly available on GitHub:  
+[charleskoffler/math_s_mu — SmuEngine](https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine)
+
 ## Bibliographical References
 
 * **Cousot, P., & Cousot, R. (1977).** Abstract interpretation: a unified lattice model for static analysis of programs by construction or approximation of fixpoints. *Proceedings of the 4th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL)*, 238–252.
 * **Euclid (~300 BCE).** *Elements*, Books VII–IX (Arithmetic and theory of prime numbers).
 * **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6th ed.). Oxford University Press.
 * **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
+  
+*  **Koffler, S. (2026).** *SmuEngine: Java Reference Implementation of the $S_\mu$ Stratified Arithmetic Model* [Computer software]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>

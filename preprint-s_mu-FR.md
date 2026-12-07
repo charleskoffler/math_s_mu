@@ -367,7 +367,148 @@ En informatique théorique et en génie logiciel, le passage d'une arithmétique
 
 * **Structures de données et mémoire générative en calcul symbolique :** Là où l'encodage binaire ou décimal compresse un produit en un scalaire opaque — obligeant à payer le coût algorithmique de la factorisation pour en retrouver les constituants —, la représentation d'un entier par le couple $(\text{Racines}(N), \text{résidu})$ préserve sa **mémoire structurelle**. Dans un moteur de calcul symbolique ou incrémental, cette structure favorise les opérations algébriques directes (tests d'invariance de famille, extraction du repère $R$, détection de facteurs communs entre composés par intersection d'ensembles finis) sans basculer vers une arithmétique multiprécision coûteuse.
 
-## 6. Intemporalité, Mémoire Structurelle et Conclusion
+
+## 6. De la théorie $\mathcal{S}_\mu$ à l'architecture logicielle : arithmétique morphologique sans division euclidienne
+
+## Périmètre fonctionnel : ce que fait l'application
+
+L'application présentée est un **moteur d'arithmétique rationnelle exacte** fondé sur la théorie $\mathcal{S}_\mu$ et implémenté en Java selon l'architecture **Clprolf**. Elle permet de manipuler des entiers strictement positifs ($\mathbb{N}^*$) et des fractions irréductibles à partir d'entiers bruts, sans jamais recourir aux opérateurs de division euclidienne (`/` et `%`) ni évaluer de grands produits intermédiaires.
+
+Concrètement, le système assure quatre fonctions principales :
+
+1. **Ancrage génératif d'entiers bruts (`ReseauSmuStore`) :** À partir de simples entiers (`long`), le réseau découvre par propagation multiplicative leur première racine générative $r_1$ et leur premier co-facteur $c_1$, puis cristallise leur décomposition sous forme de **strates canoniques emboîtées** (`NombreSmu`).
+2. **Simplification morphologique de fractions (`simplifier`) :** Qu'elle reçoive deux entiers bruts ou une fraction déjà structurée (`FractionSmu`), l'application réduit la fraction à sa forme irréductible en croisant les ensembles de racines de ses strates et en opérant des scissions orthogonales — annulant d'un seul geste des blocs entiers de facteurs communs.
+3. **Composition rationnelle sans débordement intermédiaire (`multiplier`, `ajouter`, `soustraire`) :** La multiplication s'effectue par simple juxtaposition et re-condensation des strates, sans calculer les produits numériques des numérateurs ou dénominateurs. Les opérations additives et les partages discrets (`diviseLot`, `diviseParts`) s'appuient sur cette même structure sans division euclidienne.
+4. **Traçabilité structurelle pas à pas (`modeTrace`) :** L'application expose chaque transformation interne (scissions de strates, racines communes annulées, exposants résiduels et re-canonisation), rendant observable la mécanique morphologique qui remplace le calcul arithmétique classique.
+
+L'enjeu de cette réalisation n'est pas de rivaliser en vitesse brute avec les instructions arithmétiques câblées des processeurs, mais de démontrer comment le **typage structurel intrinsèque** des nombres dans $\mathcal{S}_\mu$ se projette naturellement dans un langage à typage statique pour produire une arithmétique exacte, expressive et exempte de division.
+
+---
+
+## Structuration architecturale avec Clprolf
+
+L'implémentation Java s'appuie sur **Clprolf** (*Clear PROgramming Language and Framework*), un DSL embarqué (EDSL) architectural léger qui agit comme une couche intermédiaire entre la programmation orientée objet classique et les macro-architectures. Clprolf étend le langage hôte au moyen d'annotations déclaratives vérifiées statiquement par ArchUnit, tout en conservant un code 100 % pur Java.
+
+Ce cadre impose deux principes directeurs — la séparation stricte entre la logique conceptuelle ou métier (`@ClAgent` / `@ClSystem`) et l'exécution technique (`@ClWorker`), ainsi que la préservation du domaine conceptuel lors de l'héritage — particulièrement adaptés aux applications scientifiques et à la conception guidée par le contrat :
+
+* **Objets de données immuables non annotés :** Les entités mathématiques (`Strate`, `NombreSmu`, `FractionSmu`) sont modélisées comme des objets de données immuables sans comportement externe, verrouillant leurs invariants à la construction.
+* **Contrat miroir (`@ClAgent @ClFamily`) :** L'interface `MoteurSmu` formalise le contrat conceptuel du moteur arithmétique en miroir de son implémentation.
+* **Agent conceptuel (`@ClAgent`) :** La classe `MoteurSmuImpl` porte exclusivement les règles morphologiques de $\mathcal{S}_\mu$ (juxtaposition, scission orthogonale, emboîtement canonique), isolées de toute préoccupation technique d'infrastructure ou d'entrée-sortie.
+
+---
+
+## Architecture logicielle et traduction structurelle du modèle $\mathcal{S}_\mu$
+
+L'implémentation de référence du moteur $\mathcal{S}_\mu$ ne repose pas sur une optimisation de l'arithmétique classique, mais sur une traduction directe des invariants structurels de la théorie en structures de données et en opérations combinatoires. En substituant à la manipulation de grandeurs numériques opaques une mécanique des formes génératives, l'architecture élimine intégralement le recours aux opérateurs de division euclidienne (`/` et `%`) ainsi que le calcul de produits intermédiaires.
+
+### 1. Genèse récursive par première racine et premier co-facteur
+
+Sur le plan théorique, tout entier composé $n \in \mathbb{N}^*$ émerge de la propagation multiplicative à partir de sa première racine générative $r_1$ — identifiée à son plus petit diviseur premier — et de son premier co-facteur $c_1$ (strictement inférieur à $n$), déjà atteint plus tôt dans le processus génératif.
+
+Dans le composant de mémorisation (`ReseauSmuStore`), ce théorème se traduit par une double économie mémoire et calculatoire :
+
+* **Indexation minimale par couple $(r_1, c_1)$ :** Le réseau ne stocke pas de listes explicites de facteurs pour chaque entier. Chaque nœud composé est entièrement déterminé par la référence à sa première racine $r_1$ et à son co-facteur immédiat $c_1$.
+* **Héritage structurel en $O(1)$ :** La forme canonique de $c_1$ étant déjà cristallisée dans le réseau, celle de $n$ s'obtient instantanément par héritage de la structure de $c_1$ et insertion d'une occurrence de $r_1$, sans boucle de factorisation ni division d'essai.
+
+### 2. Strates canoniques emboîtées comme représentation mémoire
+
+La théorie $\mathcal{S}_\mu$ caractérise tout entier par une suite unique de bases sans facteur carré $R_1, R_2, \dots, R_m$ strictement emboîtées ($R_{i+1} \subset R_i$), chacune associée à un niveau d'exposant $k_i$.
+
+Contrairement à une décomposition classique en facteurs premiers qui atomise l'entier en couples indépendants `(premier, exposant)`, l'entité `NombreSmu` modélise chaque strate comme un **bloc bidimensionnel** (largeur : l'ensemble des racines $R_i$ ; hauteur : l'exposant $k_i$) :
+
+* **Compression selon la richesse structurelle :** La taille mémoire d'un entier dépend uniquement du nombre d'*exposants distincts* et non du nombre total de facteurs premiers. Un produit tel que $(2 \cdot 3 \cdot 5)^{10}$ occupe une unique strate ($30^{10}$).
+* **Invariant canonique garanti par construction :** L'emboîtement strict est maintenu en interne lors de chaque assemblage (`canoniser`), interdisant toute représentation dégénérée ou redondante dans le moteur.
+
+### 3. Multiplication par juxtaposition et simplification par scission orthogonale
+
+Une fois les entiers inscrits dans le réseau sous forme de strates canoniques, les opérations rationnelles dans `MoteurSmuImpl` deviennent purement morphologiques :
+
+| Résultat théorique $\mathcal{S}_\mu$ | Traduction logicielle | Gain algorithmique |
+| --- | --- | --- |
+| **Genèse par propagation** ($n = r_1 \cdot c_1$) | Chaînage $(r_1, c_1)$ dans `ReseauSmuStore` | Suppression totale des opérateurs `/` et `%` ; empreinte mémoire minimale |
+| **Emboîtement canonique** ($R_{i+1} \subset R_i$) | Objet `Strate` soudant les racines de même multiplicité | Complexité bornée par le nombre de strates et non par le nombre de facteurs |
+| **Associativité des strates** | Multiplication par simple concaténation et re-condensation | Aucun produit intermédiaire évalué ; immunité contre les débordements d'entiers |
+| **Orthogonalité des bases** | Simplification par intersection (`retainAll`) et scission (`scinderStrate`) | Annulation par blocs entiers $(r_a \cdots r_b)^k$ en une seule passe |
+
+Lors de la multiplication de deux fractions, le moteur se borne à juxtaposer les listes de strates des numérateurs et des dénominateurs avant de les ré-emboîter. Lors de la simplification, l'intersection des ensembles de racines (`communes`) et le calcul de la hauteur commune $k_{\text{annulé}} = \min(e_{\text{num}}, e_{\text{den}})$ permettent d'extraire d'un seul geste un bloc multifactoriel complet, ne laissant subsister que les résidus orthogonaux (racines épargnées et exposant excédentaire).
+
+---
+
+## Illustration algorithmique : réduction morphologique dans `MoteurSmuImpl`
+
+L'extrait ci-dessous illustre la traduction directe de la scission orthogonale en Java. Aucune valeur numérique n'est calculée : le moteur croise uniquement les ensembles de racines des strates du numérateur et du dénominateur jusqu'à épuisement des facteurs communs, puis rétablit l'emboîtement canonique via `canoniser`.
+
+```java
+
+    @Override
+    public SmuFraction simplify(SmuFraction fraction) {
+        Objects.requireNonNull(fraction, "The fraction cannot be null");
+
+        List<Stratum> num = new ArrayList<>(fraction.numerator().strata());
+        List<Stratum> den = new ArrayList<>(fraction.denominator().strata());
+
+        int step = 0;
+        if (traceMode) {
+            System.out.println("[S_mu Trace] Start : (" + formatStrata(num) + ") / (" + formatStrata(den) + ")");
+        }
+
+        boolean modified;
+        do {
+            modified = false;
+            outerLoop:
+            for (int i = 0; i < num.size(); i++) {
+                Stratum sNum = num.get(i);
+                for (int j = 0; j < den.size(); j++) {
+                    Stratum sDen = den.get(j);
+
+                    Set<Long> commonRoots = new TreeSet<>(sNum.roots());
+                    commonRoots.retainAll(sDen.roots());
+
+                    if (!commonRoots.isEmpty()) {
+                        int kCancelled = Math.min(sNum.exponent(), sDen.exponent());
+
+                        List<Stratum> numResidues = splitStratum(sNum, commonRoots, kCancelled);
+                        List<Stratum> denResidues = splitStratum(sDen, commonRoots, kCancelled);
+
+                        step++;
+                        if (traceMode) {
+                            System.out.println("[S_mu Trace] Step " + step + " : "
+                                    + sNum + " vs " + sDen
+                                    + " | common=" + commonRoots + " (k=" + kCancelled + ")"
+                                    + " -> residues num=" + (numResidues.isEmpty() ? "Ø" : numResidues)
+                                    + ", den=" + (denResidues.isEmpty() ? "Ø" : denResidues));
+                        }
+
+                        num.remove(i);
+                        num.addAll(i, numResidues);
+
+                        den.remove(j);
+                        den.addAll(j, denResidues);
+
+                        if (traceMode) {
+                            System.out.println("             State  : (" + formatStrata(num) + ") / (" + formatStrata(den) + ")");
+                        }
+
+                        modified = true;
+                        break outerLoop;
+                    }
+                }
+            }
+        } while (modified);
+
+        SmuFraction result = new SmuFraction(canonicalize(num), canonicalize(den));
+        if (traceMode) {
+            System.out.println("[S_mu Trace] Canonical (" + step + " split(s)) : " + result);
+        }
+        return result;
+    }
+
+```
+
+---
+
+
+## 7. Intemporalité, Mémoire Structurelle et Conclusion
 
 ### Approche déclarative statique face aux constructions séquentielles
 
@@ -381,9 +522,17 @@ Dans $\mathcal{S}_{\mu}$, le réseau multiplicatif est strictement plat : chaque
 
 En détachant la multiplication de sa seule portée calculatoire pour en dégager l'architecture relationnelle sur $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ formalise directement la grammaire du réseau multiplicatif. La fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ y associe à tout entier un objet fini et exact : l'ensemble vide lorsque $N$ est premier (n'étant produit par aucune multiplication dans $\mathbb{N}_{\ge 2}$), et l'ensemble complet de ses racines distinctes lorsque $N$ est composé.
 
+## Disponibilité du code
+
+Le code source complet en Java ainsi que la suite de tests JUnit 5 de **SmuEngine** sont accessibles librement sur GitHub :  
+[charleskoffler/math_s_mu — SmuEngine](https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine)
+
 ## Références Bibliographiques
 
 * **Cousot, P., & Cousot, R. (1977).** Abstract interpretation: a unified lattice model for static analysis of programs by construction or approximation of fixpoints. *Proceedings of the 4th ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL)*, 238–252.
 * **Euclide (~300 av. J.-C.).** *Les Éléments*, Livres VII à IX (Arithmétique et théorie des nombres premiers).
 * **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6e éd.). Oxford University Press.
 * **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
+
+* **Koffler, S.** *Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model*. Zenodo Preprint, [https://doi.org/10.5281/zenodo.24652696](https://doi.org/10.5281/zenodo.24652696).
+* **Koffler, S. (2026).** *SmuEngine : Implémentation de référence en Java du modèle arithmétique stratifié $S_\mu$* [Logiciel]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>
