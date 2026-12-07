@@ -2,11 +2,11 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.2
+**Version du document :** v2.3
 
-* **Discipline principale:** Metamathematics *(arXiv: math.LO)*
+* **Discipline principale:** Metamathematics
 
-* **Discipline secondaire:** Logic in Computer Science *(arXiv: cs.LO)*
+* **Discipline secondaire:** Logic in Computer Science
 
 **Keywords:** Metamathematics, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
@@ -387,12 +387,6 @@ L'enjeu de cette réalisation n'est pas de rivaliser en vitesse brute avec les i
 ## Structuration architecturale avec Clprolf
 
 L'implémentation Java s'appuie sur **Clprolf** (*Clear PROgramming Language and Framework*), un DSL embarqué (EDSL) architectural léger qui agit comme une couche intermédiaire entre la programmation orientée objet classique et les macro-architectures. Clprolf étend le langage hôte au moyen d'annotations déclaratives vérifiées statiquement par ArchUnit, tout en conservant un code 100 % pur Java.
-
-Ce cadre impose deux principes directeurs — la séparation stricte entre la logique conceptuelle ou métier (`@ClAgent` / `@ClSystem`) et l'exécution technique (`@ClWorker`), ainsi que la préservation du domaine conceptuel lors de l'héritage — particulièrement adaptés aux applications scientifiques et à la conception guidée par le contrat :
-
-* **Objets de données immuables non annotés :** Les entités mathématiques (`Strate`, `NombreSmu`, `FractionSmu`) sont modélisées comme des objets de données immuables sans comportement externe, verrouillant leurs invariants à la construction.
-* **Contrat miroir (`@ClAgent @ClFamily`) :** L'interface `MoteurSmu` formalise le contrat conceptuel du moteur arithmétique en miroir de son implémentation.
-* **Agent conceptuel (`@ClAgent`) :** La classe `MoteurSmuImpl` porte exclusivement les règles morphologiques de $\mathcal{S}_\mu$ (juxtaposition, scission orthogonale, emboîtement canonique), isolées de toute préoccupation technique d'infrastructure ou d'entrée-sortie.
 
 ---
 

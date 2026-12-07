@@ -2,11 +2,11 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.2
+**Document Version:** v2.3
 
-* **Primary Discipline:** Metamathematics *(arXiv: math.LO)*
+* **Primary Discipline:** Metamathematics
 
-* **Secondary Discipline:** Logic in Computer Science *(arXiv: cs.LO)*
+* **Secondary Discipline:** Logic in Computer Science
 
 **Keywords:** Metamathematics, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
@@ -382,12 +382,6 @@ The goal of this implementation is not to compete on raw clock speed with hardwa
 
 The Java implementation relies on **Clprolf** (*Clear PROgramming Language and Framework*), a lightweight architectural Embedded DSL (EDSL) acting as a middle layer between standard Object-Oriented Programming and macro-architectures. Clprolf extends the host language with declarative annotations statically checked via ArchUnit while keeping the resulting codebase 100% pure Java.
 
-This framework enforces two core rules—strict separation between conceptual/domain logic (`@ClAgent` / `@ClSystem`) and technical execution (`@ClWorker`), and domain preservation across inheritance—which are well suited to scientific modeling and contract-driven design:
-
-- **Unannotated immutable data objects:** Mathematical entities (`Stratum`, `SmuNumber`, `SmuFraction`) are modeled as behaviorless immutable value objects whose invariants are enforced upon construction.
-- **Mirror family contract (`@ClAgent @ClFamily`):** The `SmuEngine` interface defines the conceptual contract of the arithmetic engine as a structural mirror of its implementation.
-- **Conceptual agent (`@ClAgent`):** The `SmuEngineImpl` class encapsulates solely the morphological rules of $\mathcal{S}_\mu$ (juxtaposition, orthogonal splitting, canonical nesting), decoupled from technical infrastructure or I/O concerns.
-
 ---
 
 ## Software Architecture and Structural Translation of the $\mathcal{S}_\mu$ Model
@@ -522,4 +516,5 @@ The complete Java source code and JUnit 5 test suite of **SmuEngine** are public
 * **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6th ed.). Oxford University Press.
 * **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
   
+* **Koffler, S.** *Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model*. Zenodo Preprint, [https://doi.org/10.5281/zenodo.24652696](https://doi.org/10.5281/zenodo.24652696).
 *  **Koffler, S. (2026).** *SmuEngine: Java Reference Implementation of the $S_\mu$ Stratified Arithmetic Model* [Computer software]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>
