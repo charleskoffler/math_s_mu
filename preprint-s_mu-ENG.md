@@ -2,15 +2,13 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.1
+**Document Version:** v2.2
 
-* **Primary Discipline:** Metamathematics
+* **Primary Discipline:** Metamathematics *(arXiv: math.LO)*
 
-* **Secondary Discipline:** Logic in Computer Science
+* **Secondary Discipline:** Logic in Computer Science *(arXiv: cs.LO)*
 
-**Mots-clés (FR) :** Métamathématiques, S_mu, Indéductibilité multiplicative, Réseau multiplicatif, Émergence négative des nombres premiers, Décomposition racinaire, Système formel relationnel, Logique du premier ordre, Logique déclarative, Typage statique, Arithmétique de Skolem, Invariants structurels
-
-**Keywords (EN) :** Metamathematics, S_mu, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
+**Keywords:** Metamathematics, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
 ## Abstract
 
@@ -375,7 +373,7 @@ Specifically, the system provides four core capabilities:
 
 1. **Generative Anchoring of Raw Integers (`SmuNetworkStore`):** Starting from plain integers (`long`), the network identifies through multiplicative propagation each number's first generative root $r_1$ and first co-factor $c_1$, crystallizing its decomposition into **nested canonical strata** (`SmuNumber`).
 2. **Morphological Fraction Simplification (`simplify`):** Whether supplied with two raw integers or an already structured fraction (`SmuFraction`), the application reduces the fraction to lowest terms by intersecting the root sets of its strata and performing orthogonal splits—cancelling entire multi-factor blocks in a single step.
-3. **Overflow-Free Rational Composition (`multiply`, `add`, `subtract`):** Multiplication is carried out purely by juxtaposing and re-nesting strata lists, without computing intermediate numerical products for numerators or denominators. Additive operations and discrete partitioning (`divideBatch`, `divideParts`) build upon the same division-free foundation.
+3. **Overflow-Free Rational Composition (`multiply`):** Multiplication is carried out purely by juxtaposing and re-nesting strata lists, without computing intermediate numerical products for numerators or denominators. 
 4. **Step-by-Step Structural Tracing (`traceMode`):** The application can emit a trace of every internal transformation (strata splits, cancelled common roots, residual exponents, and re-canonicalization), making the morphological mechanics visible in place of traditional arithmetic evaluation.
 
 The goal of this implementation is not to compete on raw clock speed with hardware-wired processor arithmetic, but to demonstrate how the **intrinsic structural typing** of numbers in $\mathcal{S}_\mu$ maps directly onto a statically typed language to yield an exact, expressive, division-free arithmetic.

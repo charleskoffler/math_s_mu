@@ -2,15 +2,14 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.1
+**Version du document :** v2.2
 
-* **Discipline principale :** Métamathématiques
+* **Discipline principale:** Metamathematics *(arXiv: math.LO)*
 
-* **Discipline secondaire :** Logique en informatique
+* **Discipline secondaire:** Logic in Computer Science *(arXiv: cs.LO)*
 
-**Mots-clés (FR) :** Métamathématiques, S_mu, Indéductibilité multiplicative, Réseau multiplicatif, Émergence négative des nombres premiers, Décomposition racinaire, Système formel relationnel, Logique du premier ordre, Logique déclarative, Typage statique, Arithmétique de Skolem, Invariants structurels
+**Keywords:** Metamathematics, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
-**Keywords (EN) :** Metamathematics, S_mu, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
 ## Résumé (Abstract)
 
@@ -378,7 +377,7 @@ Concrètement, le système assure quatre fonctions principales :
 
 1. **Ancrage génératif d'entiers bruts (`ReseauSmuStore`) :** À partir de simples entiers (`long`), le réseau découvre par propagation multiplicative leur première racine générative $r_1$ et leur premier co-facteur $c_1$, puis cristallise leur décomposition sous forme de **strates canoniques emboîtées** (`NombreSmu`).
 2. **Simplification morphologique de fractions (`simplifier`) :** Qu'elle reçoive deux entiers bruts ou une fraction déjà structurée (`FractionSmu`), l'application réduit la fraction à sa forme irréductible en croisant les ensembles de racines de ses strates et en opérant des scissions orthogonales — annulant d'un seul geste des blocs entiers de facteurs communs.
-3. **Composition rationnelle sans débordement intermédiaire (`multiplier`, `ajouter`, `soustraire`) :** La multiplication s'effectue par simple juxtaposition et re-condensation des strates, sans calculer les produits numériques des numérateurs ou dénominateurs. Les opérations additives et les partages discrets (`diviseLot`, `diviseParts`) s'appuient sur cette même structure sans division euclidienne.
+3. **Composition rationnelle sans débordement intermédiaire (`multiplier`) :** La multiplication s'effectue par simple juxtaposition et re-condensation des strates, sans calculer les produits numériques des numérateurs ou dénominateurs.
 4. **Traçabilité structurelle pas à pas (`modeTrace`) :** L'application expose chaque transformation interne (scissions de strates, racines communes annulées, exposants résiduels et re-canonisation), rendant observable la mécanique morphologique qui remplace le calcul arithmétique classique.
 
 L'enjeu de cette réalisation n'est pas de rivaliser en vitesse brute avec les instructions arithmétiques câblées des processeurs, mais de démontrer comment le **typage structurel intrinsèque** des nombres dans $\mathcal{S}_\mu$ se projette naturellement dans un langage à typage statique pour produire une arithmétique exacte, expressive et exempte de division.
