@@ -3,6 +3,7 @@ package org.clprolf.smu.workers.impl;
 import org.clprolf.framework.ClWorker;
 import org.clprolf.smu.entities.SmuFraction;
 import org.clprolf.smu.entities.SmuNumber;
+import org.clprolf.smu.entities.Stratum;
 import org.clprolf.smu.workers.SmuNetworkStore;
 
 import java.util.*;

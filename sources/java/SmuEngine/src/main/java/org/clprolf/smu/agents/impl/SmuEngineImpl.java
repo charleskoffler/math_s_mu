@@ -6,6 +6,7 @@ import org.clprolf.smu.entities.SmuFraction;
 import org.clprolf.smu.entities.SmuNumber;
 import org.clprolf.smu.entities.Stratum;
 import org.clprolf.smu.workers.SmuEngineWorker;
+import org.clprolf.smu.workers.SmuNetworkStore;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -14,6 +15,7 @@ import java.util.stream.Collectors;
 public class SmuEngineImpl implements SmuEngine {
 
     private final SmuEngineWorker smuWorker;
+    private final SmuNetworkStore store;
 
     private boolean traceMode;
 
@@ -24,6 +26,7 @@ public class SmuEngineImpl implements SmuEngine {
     public SmuEngineImpl(SmuEngineWorker smuWorker, boolean traceMode) {
         this.smuWorker = smuWorker;
         Objects.requireNonNull(smuWorker.getStore(), "The S_mu store cannot be null");
+        store = smuWorker.getStore();
         this.traceMode = traceMode;
     }
 
@@ -33,7 +36,7 @@ public class SmuEngineImpl implements SmuEngine {
 
     @Override
     public SmuFraction simplify(long numerator, long denominator) {
-        return simplify(smuWorker.getStore().fraction(numerator, denominator));
+        return simplify(store.fraction(numerator, denominator));
     }
 
     @Override
@@ -101,17 +104,81 @@ public class SmuEngineImpl implements SmuEngine {
 
     @Override
     public SmuFraction multiply(SmuFraction a, SmuFraction b) {
-        List<Stratum> mergedNum = new ArrayList<>(a.numerator().strata());
-        mergedNum.addAll(b.numerator().strata());
-
-        List<Stratum> mergedDen = new ArrayList<>(a.denominator().strata());
-        mergedDen.addAll(b.denominator().strata());
+        Objects.requireNonNull(a, "a must not be null");
+        Objects.requireNonNull(b, "b must not be null");
 
         return simplify(new SmuFraction(
-                canonicalize(new SmuNumber(mergedNum)),
-                canonicalize(new SmuNumber(mergedDen))
+                multiply(a.numerator(), b.numerator()),
+                multiply(a.denominator(), b.denominator())
         ));
     }
+
+    @Override
+    public SmuNumber multiply(SmuNumber a, SmuNumber b) {
+        Objects.requireNonNull(a, "a must not be null");
+        Objects.requireNonNull(b, "b must not be null");
+        if (a.isOne()) {
+            return b;
+        }
+        if (b.isOne()) {
+            return a;
+        }
+
+        List<Stratum> merged = new ArrayList<>(a.strata().size() + b.strata().size());
+        merged.addAll(a.strata());
+        merged.addAll(b.strata());
+
+        return canonicalize(new SmuNumber(merged));
+    }
+
+    @Override
+    public SmuFraction divide(SmuNumber dividend, SmuNumber divisor) {
+        Objects.requireNonNull(dividend, "dividend must not be null");
+        Objects.requireNonNull(divisor, "divisor must not be null");
+        return simplify(new SmuFraction(dividend, divisor));
+    }
+
+    @Override
+    public SmuFraction divide(SmuFraction dividend, SmuFraction divisor) {
+        Objects.requireNonNull(dividend, "dividend must not be null");
+        Objects.requireNonNull(divisor, "divisor must not be null");
+        SmuFraction reciprocal = new SmuFraction(divisor.denominator(), divisor.numerator());
+        return multiply(dividend, reciprocal);
+    }
+
+    @Override
+    public SmuNumber pow(SmuNumber base, int exponent) {
+        Objects.requireNonNull(base, "base must not be null");
+        if (exponent < 0) {
+            throw new IllegalArgumentException("Exponent must be >= 0");
+        }
+        if (exponent == 0 || base.isOne()) {
+            return new SmuNumber(List.of());
+        }
+        if (exponent == 1) {
+            return base;
+        }
+
+        List<Stratum> scaled = base.strata().stream()
+                .map(s -> new Stratum(
+                        s.reference(),
+                        Math.multiplyExact(s.exponent(), exponent),
+                        s.roots()
+                ))
+                .toList();
+
+        return new SmuNumber(scaled);
+    }
+
+    @Override
+    public SmuNumber factorial(int n) {
+        SmuNumber acc = store.get(1);
+        for (int i = 2; i <= n; i++) {
+            acc = multiply(acc, store.get(i));
+        }
+        return acc;
+    }
+
 
     /** Splits a stratum after cancelling a subset of roots at exponent kCancelled. */
     private List<Stratum> splitStratum(Stratum stratum, Set<Long> cancelledRoots, int cancelledExponent) {

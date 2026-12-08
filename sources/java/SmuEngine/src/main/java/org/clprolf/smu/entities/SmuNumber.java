@@ -98,6 +98,10 @@ public record SmuNumber(List<Stratum> strata) {
         return result;
     }
 
+    public boolean isOne() {
+        return strata.isEmpty();
+    }
+
     /** Formats the fundamental representation n = s_1 · R_1^k_1, e.g., 12 · 30^1. */
     public String toFundamentalForm() {
         return principalBlock()

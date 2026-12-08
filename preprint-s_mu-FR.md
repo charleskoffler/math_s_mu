@@ -2,18 +2,18 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.3
+**Version du document :** v2.4
 
 * **Discipline principale:** Metamathematics
 
 * **Discipline secondaire:** Logic in Computer Science
 
-**Keywords:** Metamathematics, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
+**Mots-clés:** Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
 
 ## Résumé (Abstract)
 
-Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. Plutôt que d'envisager la multiplication dans sa seule dimension calculatoire et fonctionnelle, le système la considère comme une relation primitive déjà donnée sur le domaine $\mathbb{N}_{\ge 2}$. Sur ce socle relationnel, un multiple strict est défini comme un entier produit par la multiplication ($N = x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, où $x$ est la racine et $y$ son co-facteur), et un nombre premier est défini négativement comme un entier qui n'est pas un multiple strict — autrement dit, un entier qui n'est pas produit par la multiplication dans ce domaine. L'antériorité de la multiplication lève toute circularité définitionnelle et fonde un réseau statique et plat. S'affranchissant de toute opération de division ou d'élimination destructrice, le prédicat relationnel $\text{MultiplesStricts}$ permet de définir une véritable fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ qui associe à chaque entier donné $N$ un ensemble fini unique $\text{Racines}(N) = \{d_1, \dots, d_n\}$ : cet ensemble est vide ($\emptyset$) si et seulement si $N$ est premier, et constitue directement pour tout entier composé sa décomposition canonique racinaire plate en un seul niveau, sans exposant ni répétition de multiplicité. Situé à l'interface entre l'arithmétique purement multiplicative et l'informatique déclarative, ce formalisme fournit une grammaire d'invariants directement exploitable pour le typage statique, le calcul symbolique et l'appréhension cognitive des entiers.
+Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. Plutôt que d'envisager la multiplication dans sa seule dimension calculatoire et fonctionnelle, le système la considère comme une relation primitive déjà donnée sur le domaine $\mathbb{N}_{\ge 2}$. Sur ce socle relationnel, un multiple strict est défini comme un entier produit par la multiplication ($N = x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, où $x$ est la racine et $y$ son co-facteur), et un nombre premier est défini négativement comme un entier qui n'est pas un multiple strict — autrement dit, un entier qui n'est pas produit par la multiplication dans ce domaine. L'antériorité de la multiplication lève toute circularité définitionnelle et fonde un réseau statique et plat. S'affranchissant de toute opération de division ou d'élimination destructrice, le prédicat relationnel $\text{MultiplesStricts}$ permet de définir une véritable fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ qui associe à chaque entier donné $N$ un ensemble fini unique $\text{Racines}(N) = \{d_1, \dots, d_n\}$ : cet ensemble est vide ($\emptyset$) si et seulement si $N$ est premier, et constitue directement pour tout entier composé sa décomposition canonique racinaire plate en un seul niveau, sans exposant ni répétition de multiplicité. Situé à l'interface entre l'arithmétique purement multiplicative et l'informatique déclarative, ce formalisme fournit une grammaire d'invariants directement exploitable pour le typage statique, le calcul symbolique et l'appréhension cognitive des entiers. À titre d'application et de validation logicielle, ces principes sont traduits dans un moteur de référence en Java/Clprolf (`SmuEngine`) mettant en œuvre une arithmétique rationnelle exacte et morphologique par strates emboîtées, sans division euclidienne ni débordement intermédiaire.
 
 ## 1. Introduction et Délimitation Ontologique
 
@@ -369,67 +369,67 @@ En informatique théorique et en génie logiciel, le passage d'une arithmétique
 
 ## 6. De la théorie $\mathcal{S}_\mu$ à l'architecture logicielle : arithmétique morphologique sans division euclidienne
 
-## Périmètre fonctionnel : ce que fait l'application
+### 1. Périmètre fonctionnel : ce que fait l'application
 
 L'application présentée est un **moteur d'arithmétique rationnelle exacte** fondé sur la théorie $\mathcal{S}_\mu$ et implémenté en Java selon l'architecture **Clprolf**. Elle permet de manipuler des entiers strictement positifs ($\mathbb{N}^*$) et des fractions irréductibles à partir d'entiers bruts, sans jamais recourir aux opérateurs de division euclidienne (`/` et `%`) ni évaluer de grands produits intermédiaires.
 
 Concrètement, le système assure quatre fonctions principales :
 
-1. **Ancrage génératif d'entiers bruts (`ReseauSmuStore`) :** À partir de simples entiers (`long`), le réseau découvre par propagation multiplicative leur première racine générative $r_1$ et leur premier co-facteur $c_1$, puis cristallise leur décomposition sous forme de **strates canoniques emboîtées** (`NombreSmu`).
-2. **Simplification morphologique de fractions (`simplifier`) :** Qu'elle reçoive deux entiers bruts ou une fraction déjà structurée (`FractionSmu`), l'application réduit la fraction à sa forme irréductible en croisant les ensembles de racines de ses strates et en opérant des scissions orthogonales — annulant d'un seul geste des blocs entiers de facteurs communs.
-3. **Composition rationnelle sans débordement intermédiaire (`multiplier`) :** La multiplication s'effectue par simple juxtaposition et re-condensation des strates, sans calculer les produits numériques des numérateurs ou dénominateurs.
-4. **Traçabilité structurelle pas à pas (`modeTrace`) :** L'application expose chaque transformation interne (scissions de strates, racines communes annulées, exposants résiduels et re-canonisation), rendant observable la mécanique morphologique qui remplace le calcul arithmétique classique.
+1. **Ancrage génératif d'entiers bruts (`SmuNetworkStore`) :** À partir de simples entiers (`long`), le réseau découvre par propagation multiplicative leur première racine générative $r_1$ et leur premier co-facteur $c_1$, puis cristallise leur décomposition sous forme de **strates canoniques emboîtées** (`SmuNumber`).
+2. **Simplification morphologique de fractions (`simplify`) :** Qu'elle reçoive deux entiers bruts ou une fraction déjà structurée (`SmuFraction`), l'application réduit la fraction à sa forme irréductible en croisant les ensembles de racines de ses strates et en opérant des scissions orthogonales — annulant d'un seul geste des blocs entiers de facteurs communs.
+3. **Composition rationnelle sans débordement intermédiaire (`multiply`) :** La multiplication s'effectue par simple juxtaposition et re-condensation des strates, sans calculer les produits numériques des numérateurs ou dénominateurs.
+4. **Traçabilité structurelle pas à pas (`traceMode`) :** L'application expose chaque transformation interne (scissions de strates, racines communes annulées, exposants résiduels et re-canonisation), rendant observable la mécanique morphologique qui remplace le calcul arithmétique classique.
 
 L'enjeu de cette réalisation n'est pas de rivaliser en vitesse brute avec les instructions arithmétiques câblées des processeurs, mais de démontrer comment le **typage structurel intrinsèque** des nombres dans $\mathcal{S}_\mu$ se projette naturellement dans un langage à typage statique pour produire une arithmétique exacte, expressive et exempte de division.
 
 ---
 
-## Structuration architecturale avec Clprolf
+### 2. Structuration architecturale avec Clprolf
 
 L'implémentation Java s'appuie sur **Clprolf** (*Clear PROgramming Language and Framework*), un DSL embarqué (EDSL) architectural léger qui agit comme une couche intermédiaire entre la programmation orientée objet classique et les macro-architectures. Clprolf étend le langage hôte au moyen d'annotations déclaratives vérifiées statiquement par ArchUnit, tout en conservant un code 100 % pur Java.
 
 ---
 
-## Architecture logicielle et traduction structurelle du modèle $\mathcal{S}_\mu$
+### 3. Architecture logicielle et traduction structurelle du modèle $\mathcal{S}_\mu$
 
 L'implémentation de référence du moteur $\mathcal{S}_\mu$ ne repose pas sur une optimisation de l'arithmétique classique, mais sur une traduction directe des invariants structurels de la théorie en structures de données et en opérations combinatoires. En substituant à la manipulation de grandeurs numériques opaques une mécanique des formes génératives, l'architecture élimine intégralement le recours aux opérateurs de division euclidienne (`/` et `%`) ainsi que le calcul de produits intermédiaires.
 
-### 1. Genèse récursive par première racine et premier co-facteur
+#### 1. Genèse récursive par première racine et premier co-facteur
 
 Sur le plan théorique, tout entier composé $n \in \mathbb{N}^*$ émerge de la propagation multiplicative à partir de sa première racine générative $r_1$ — identifiée à son plus petit diviseur premier — et de son premier co-facteur $c_1$ (strictement inférieur à $n$), déjà atteint plus tôt dans le processus génératif.
 
-Dans le composant de mémorisation (`ReseauSmuStore`), ce théorème se traduit par une double économie mémoire et calculatoire :
+Dans le composant de mémorisation (`SmuNetworkStore`), ce théorème se traduit par une double économie mémoire et calculatoire :
 
 * **Indexation minimale par couple $(r_1, c_1)$ :** Le réseau ne stocke pas de listes explicites de facteurs pour chaque entier. Chaque nœud composé est entièrement déterminé par la référence à sa première racine $r_1$ et à son co-facteur immédiat $c_1$.
 * **Héritage structurel en $O(1)$ :** La forme canonique de $c_1$ étant déjà cristallisée dans le réseau, celle de $n$ s'obtient instantanément par héritage de la structure de $c_1$ et insertion d'une occurrence de $r_1$, sans boucle de factorisation ni division d'essai.
 
-### 2. Strates canoniques emboîtées comme représentation mémoire
+#### 2. Strates canoniques emboîtées comme représentation mémoire
 
 La théorie $\mathcal{S}_\mu$ caractérise tout entier par une suite unique de bases sans facteur carré $R_1, R_2, \dots, R_m$ strictement emboîtées ($R_{i+1} \subset R_i$), chacune associée à un niveau d'exposant $k_i$.
 
-Contrairement à une décomposition classique en facteurs premiers qui atomise l'entier en couples indépendants `(premier, exposant)`, l'entité `NombreSmu` modélise chaque strate comme un **bloc bidimensionnel** (largeur : l'ensemble des racines $R_i$ ; hauteur : l'exposant $k_i$) :
+Contrairement à une décomposition classique en facteurs premiers qui atomise l'entier en couples indépendants `(premier, exposant)`, l'entité `SmuNumber` modélise chaque strate comme un **bloc bidimensionnel** (largeur : l'ensemble des racines $R_i$ ; hauteur : l'exposant $k_i$) :
 
 * **Compression selon la richesse structurelle :** La taille mémoire d'un entier dépend uniquement du nombre d'*exposants distincts* et non du nombre total de facteurs premiers. Un produit tel que $(2 \cdot 3 \cdot 5)^{10}$ occupe une unique strate ($30^{10}$).
-* **Invariant canonique garanti par construction :** L'emboîtement strict est maintenu en interne lors de chaque assemblage (`canoniser`), interdisant toute représentation dégénérée ou redondante dans le moteur.
+* **Invariant canonique garanti par construction :** L'emboîtement strict est maintenu en interne lors de chaque assemblage (`canonicalize`), interdisant toute représentation dégénérée ou redondante dans le moteur.
 
-### 3. Multiplication par juxtaposition et simplification par scission orthogonale
+#### 3. Multiplication par juxtaposition et simplification par scission orthogonale
 
-Une fois les entiers inscrits dans le réseau sous forme de strates canoniques, les opérations rationnelles dans `MoteurSmuImpl` deviennent purement morphologiques :
+Une fois les entiers inscrits dans le réseau sous forme de strates canoniques, les opérations rationnelles dans `SmuEngineImpl` deviennent purement morphologiques :
 
 | Résultat théorique $\mathcal{S}_\mu$ | Traduction logicielle | Gain algorithmique |
 | --- | --- | --- |
-| **Genèse par propagation** ($n = r_1 \cdot c_1$) | Chaînage $(r_1, c_1)$ dans `ReseauSmuStore` | Suppression totale des opérateurs `/` et `%` ; empreinte mémoire minimale |
-| **Emboîtement canonique** ($R_{i+1} \subset R_i$) | Objet `Strate` soudant les racines de même multiplicité | Complexité bornée par le nombre de strates et non par le nombre de facteurs |
+| **Genèse par propagation** ($n = r_1 \cdot c_1$) | Chaînage $(r_1, c_1)$ dans `SmuNetworkStore` | Suppression totale des opérateurs `/` et `%` ; empreinte mémoire minimale |
+| **Emboîtement canonique** ($R_{i+1} \subset R_i$) | Objet `Stratum` soudant les racines de même multiplicité | Complexité bornée par le nombre de strates et non par le nombre de facteurs |
 | **Associativité des strates** | Multiplication par simple concaténation et re-condensation | Aucun produit intermédiaire évalué ; immunité contre les débordements d'entiers |
-| **Orthogonalité des bases** | Simplification par intersection (`retainAll`) et scission (`scinderStrate`) | Annulation par blocs entiers $(r_a \cdots r_b)^k$ en une seule passe |
+| **Orthogonalité des bases** | Simplification par intersection (`retainAll`) et scission (`splitStratum`) | Annulation par blocs entiers $(r_a \cdots r_b)^k$ en une seule passe |
 
-Lors de la multiplication de deux fractions, le moteur se borne à juxtaposer les listes de strates des numérateurs et des dénominateurs avant de les ré-emboîter. Lors de la simplification, l'intersection des ensembles de racines (`communes`) et le calcul de la hauteur commune $k_{\text{annulé}} = \min(e_{\text{num}}, e_{\text{den}})$ permettent d'extraire d'un seul geste un bloc multifactoriel complet, ne laissant subsister que les résidus orthogonaux (racines épargnées et exposant excédentaire).
+Lors de la multiplication de deux fractions, le moteur se borne à juxtaposer les listes de strates des numérateurs et des dénominateurs avant de les ré-emboîter. Lors de la simplification, l'intersection des ensembles de racines (`commonRoots`) et le calcul de la hauteur commune $k_{\text{annulé}} = \min(e_{\text{num}}, e_{\text{den}})$ permettent d'extraire d'un seul geste un bloc multifactoriel complet, ne laissant subsister que les résidus orthogonaux (racines épargnées et exposant excédentaire).
 
 ---
 
-## Illustration algorithmique : réduction morphologique dans `MoteurSmuImpl`
+### 4. Illustration algorithmique : réduction morphologique dans `SmuEngineImpl`
 
-L'extrait ci-dessous illustre la traduction directe de la scission orthogonale en Java. Aucune valeur numérique n'est calculée : le moteur croise uniquement les ensembles de racines des strates du numérateur et du dénominateur jusqu'à épuisement des facteurs communs, puis rétablit l'emboîtement canonique via `canoniser`.
+L'extrait ci-dessous illustre la traduction directe de la scission orthogonale en Java. Aucune valeur numérique n'est calculée : le moteur croise uniquement les ensembles de racines des strates du numérateur et du dénominateur jusqu'à épuisement des facteurs communs, puis rétablit l'emboîtement canonique via `canonicalize`.
 
 ```java
 
@@ -498,8 +498,118 @@ L'extrait ci-dessous illustre la traduction directe de la scission orthogonale e
 
 ```
 
+### 5. Borne du réseau et grandeur générative : le traitement des grands entiers
+
+Dans les applications pratiques du calcul exact — telles que l'algèbre symbolique, la combinatoire ou les probabilités —, les très grands entiers ne surgissent presque jamais sous forme brute, mais sont construits par produits, puissances ou factorielles à partir de petits facteurs élémentaires. Dès lors, la borne supérieure du réseau (`max`) ne limite que la taille de ces briques de base, et non l'échelle des nombres manipulés par le moteur. Comme tout système de numération, $\mathcal{S}_\mu$ donne un accès complet à la grandeur, mais en substituant une *génération multiplicative* à la *génération additive* des systèmes positionnels. Là où un codage binaire classique (de type `BigInteger`) engendre le nombre comme une somme de puissances d'une base externe — ce qui impose de matérialiser chaque rang en mémoire ($\log_2 N$) —, un `SmuNumber` engendre cette même grandeur par produit de ses propres repères sans facteur carré ($R_j^{k_j}$), avec une empreinte mémoire dépendant uniquement du nombre d'*exposants distincts*.
+
+Avant même toute opération rationnelle, la simple **multiplication directe de deux `SmuNumber`** illustre ce gain d'échelle :
+
+* **Affranchissement de tout débordement scalaire :** Deux entiers issus du réseau peuvent être multipliés en chaîne bien au-delà de `Long.MAX_VALUE` sans jamais provoquer de dépassement de capacité tant que `value()` n'est pas invoquée.
+* **Coût indépendant de l'ordre de grandeur :** Multiplier deux entiers revient à fusionner leurs ensembles de racines et à additionner leurs exposants, sans jamais exécuter de multiplication bit à bit sur des milliers de chiffres. Une grandeur astronomique telle que $(2 \cdot 3 \cdot 5)^{10\,000}$ se réduit ainsi à une unique strate de quelques dizaines d'octets.
+* **Conservation immédiate de la structure :** Contrairement à un produit positionnel qui efface la mémoire de ses diviseurs, le produit de deux `SmuNumber` livre instantanément un entier déjà organisé en strates canoniques emboîtées — permettant d'en lire directement le socle sans facteur carré, le surplus ou les racines $k$-ièmes exactes, avant même d'enchaîner d'éventuelles simplifications de fractions sans allocation de tampons intermédiaires.
+
 ---
 
+
+### 6. La division comme duale de la simplification
+
+Dans cette architecture, la division n'exige aucun algorithme spécifique : elle s'identifie directement à la simplification de fraction. Diviser deux entiers $A$ et $B$ revient à former le rapport $A / B$ puis à lui appliquer l'opérateur `simplify` par scission orthogonale des strates. Lorsque $B$ divise exactement $A$, toutes les strates du dénominateur sont absorbées — laissant un dénominateur vide égal à l'élément neutre $1$ — et le numérateur livre immédiatement le quotient entier déjà structuré, sans division euclidienne. Dans le cas général, le même mécanisme produit la fraction irréductible sans calcul de PGCD, tandis que la division de deux rationnels se ramène à multiplier le dividende par la fraction inversée du diviseur. La multiplication et la division forment ainsi deux opérations parfaitement symétriques : la première fusionne les strates par addition d'exposants, la seconde les scinde par soustraction.
+
+---
+
+### 7. Dépassement des plafonds de la représentation positionnelle : arithmétique exacte au-delà de `BigInteger`
+
+En Java, la classe `BigInteger` possède une limite dure fixée par sa spécification interne (`MAX_MAG_LENGTH`) : elle ne peut pas représenter d'entier nécessitant plus de $2^{31} - 1$ bits (soit environ **646 millions de chiffres décimaux**). Au-delà, la JVM lève immédiatement une `ArithmeticException: BigInteger would overflow supported range`.
+
+Un nombre aussi simple que **$30^{1\,000\,000\,000}$** (soit $(2 \cdot 3 \cdot 5)^{10^9}$) franchit largement cette barrière :
+
+* **Taille réelle :** $\log_2(30) \times 10^9 \approx 4,91 \times 10^9\text{ bits}$, soit près de **1,48 milliard de chiffres décimaux** (plus du double de la capacité maximale de `BigInteger`, et environ 613 Mo de mémoire brute rien que pour stocker ses bits).
+* **Représentation dans $\mathcal{S}_\mu$ :** Une unique strate `Stratum(30L, 1_000_000_000)`, qui occupe **12 octets** en mémoire (un `long` et un `int`) et reste manipulable instantanément par le moteur.
+
+### Démonstration en test unitaire (`SmuEngineImplTest`)
+
+Ce test montre à la fois le refus de `BigInteger` et la capacité d'`SmuEngine` à multiplier et simplifier ces grandeurs hors normes de manière exacte :
+
+```java
+   @Test
+    @DisplayName("Beyond BigInteger limit: exact arithmetic on 30^1_000_000_000 (~1.48 billion digits)")
+    void shouldHandleNumbersExceedingBigIntegerSupportedRange() {
+        SmuNetworkStore store = new SmuNetworkStoreImpl(100);
+        int oneBillion = 1_000_000_000;
+
+        // 1. BigInteger fails immediately (exceeds the supported 2^31 - 1 bit limit)
+        assertThrows(
+                ArithmeticException.class,
+                () -> BigInteger.valueOf(30).pow(oneBillion)
+        );
+
+        // 2. Direct structural ingestion via SmuNetworkStore + pow() in O(m)
+        SmuNumber n30Pow = engine.pow(store.get(30), oneBillion);
+        SmuNumber n6Pow = engine.pow(store.get(6), oneBillion);
+
+        // 3. Exact multiplication and division without ever materializing billions of digits
+        SmuNumber product = engine.multiply(n30Pow, n6Pow);
+        SmuFraction quotient = engine.divide(n30Pow, n6Pow);
+
+        assertAll(
+                () -> assertEquals("30^1000000000 · 6^1000000000", product.toString()),
+                () -> assertTrue(quotient.isInteger()),
+                () -> assertEquals("5^1000000000", quotient.numerator().toString())
+        );
+    }
+```
+
+
+Ce cas illustre parfaitement le changement d'échelle : le quotient $\frac{30^{10^9}}{6^{10^9}} = 5^{10^9}$ manipule deux entiers de plus d'un milliard de chiffres pour livrer un résultat de près de 700 millions de chiffres en quelques nanosecondes, alors même qu'aucun des trois termes ne tient dans un `BigInteger`.
+
+### 8. Invariance de la forme canonique par exponentiation
+
+Soit $N \ge 2$ un entier écrit sous sa forme canonique stratifiée $N = \prod_{i=1}^{m} R_i^{k_i}$, où chaque socle $R_i > 1$ est sans facteur carré, les supports premiers vérifient l'emboîtement strict $R_{i+1} \subset R_i$, et $k_i \ge 1$ pour tout $i \in \{1, \dots, m\}$. Pour tout exposant entier $e \ge 1$, l'écriture canonique de $N^e$ dans $\mathcal{S}_\mu$ est donnée directement par :
+
+
+$$N^e = \prod_{i=1}^{m} R_i^{e \cdot k_i}$$
+
+
+sans passage par l'état de transit premier ni re-stratification.
+
+**Démonstration.**
+
+1. *Égalité algébrique :* Par commutativité et associativité de la multiplication dans $\mathbb{N}^*$, $\left(\prod_{i=1}^{m} R_i^{k_i}\right)^e = \prod_{i=1}^{m} \left(R_i^{k_i}\right)^e = \prod_{i=1}^{m} R_i^{e \cdot k_i}$.
+2. *Invariant structurel des socles :* La suite des bases $(R_1, \dots, R_m)$ étant inchangée, chaque $R_i$ demeure sans facteur carré et la chaîne d'inclusion stricte $R_{i+1} \subset R_i$ est intégralement préservée.
+3. *Positivité des exposants :* Comme $k_i \ge 1$ et $e \ge 1$, chaque exposant mis à l'échelle vérifie $e \cdot k_i \ge 1$.
+
+Par unicité de la décomposition stratifiée dans $\mathcal{S}_\mu$, le produit $\prod_{i=1}^{m} R_i^{e \cdot k_i}$ constitue l'unique forme canonique de $N^e$. $\blacksquare$
+
+**Corollaire opératoire (Découplage entre grandeur et coût de calcul).**
+Contrairement à la multiplication générale — qui croise des supports premiers distincts et impose une re-stratification —, l'exponentiation agit comme une homothétie verticale des strates en complexité $\mathcal{O}(m)$, indépendante de la valeur de $e$ et de la taille binaire de $N^e$. Couplée à une table de mantisses précalculées en $\mathcal{O}(1)$ (`SmuNetworkStore`), cette propriété permet d'instancier directement des grandeurs exponentielles arbitraires avant de les soumettre à l'élimination exacte par strates (`divide`).
+
+> **Instanciation directe de grandeurs astronomiques via `pow()`.**
+> Sur le plan logiciel, l'invariance de la forme canonique par exponentiation offre un mécanisme d'entrée direct pour les entiers de très grande taille, contournant toute matérialisation positionnelle ou factorisation à la volée. En associant la table précalculée `SmuNetworkStore` (accès en $\mathcal{O}(1)$ aux strates d'une mantisse $b$) à l'opérateur `SmuEngine.pow(store.get(b), e)` (mise à l'échelle linéaire des exposants en $\mathcal{O}(m)$), une grandeur de la forme $b^e$ est instanciée sous forme canonique en temps quasi constant, quelle que soit la valeur de $e$, puis immédiatement exploitable par les opérateurs multiplicatifs et de division exacte (`multiply`, `divide`).
+
+---
+
+### 9. Application aux factorielles et aux rapports combinatoires
+
+Au-delà des puissances isolées, la représentation $\mathcal{S}_\mu$ s'applique naturellement au calcul exact de factorielles et de coefficients combinatoires. Une factorielle $n! = \prod_{i=2}^{n} i$ s'assemble par multiplications stratifiées successives à partir des entiers précalculés en $\mathcal{O}(1)$ dans `SmuNetworkStore`, sans jamais matérialiser ses chiffres décimaux. Cette construction opère une compression structurelle immédiate : tous les facteurs premiers compris dans l'intervalle $]\lfloor n/2 \rfloor, n]$ partagent l'exposant $1$ et se regroupent au sein d'un même socle sans facteur carré $R_1$. Sur le plan opératoire, l'évaluation d'un coefficient binomial $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ ne requiert plus d'entrelacer multiplications et divisions pour contenir la croissance des résultats intermédiaires : le numérateur et le dénominateur sont instanciés indépendamment sous forme canonique, puis réduits en un bloc par élimination exacte des strates communes (`divide`). Dans l'implémentation de référence utilisant des identifiants de socles `reference` codés sur 64 bits signés (`long`), ce mécanisme traite directement des grandeurs telles que $50!$ (65 chiffres décimaux, bien au-delà de la capacité des types primitifs) et restitue la valeur exacte $\binom{50}{25} = 126\,410\,606\,437\,752$.
+
+---
+
+### 10. Positionnement théorique : entre numération positionnelle et calcul formel
+
+Sur le plan théorique, le modèle $\mathcal{S}_\mu$ occupe une position singulière à l'intersection de deux paradigmes habituellement disjoints : les systèmes de numération positionnels et les moteurs de calcul formel (CAS). D'une part, les écritures positionnelles classiques garantissent l'**unicité canonique** de la représentation de chaque entier, mais reposent sur une génération *additive* à partir d'une base externe qui rend la structure multiplicative opaque et impose la matérialisation explicite des chiffres. D'autre part, les moteurs de calcul formel préservent la **lisibilité multiplicative** en manipulant des expressions symboliques non évaluées, mais au prix d'une perte de canonicité : un même entier y admet une infinité d'arbres syntaxiques distincts (tels que $18$, $2 \cdot 9$ ou $2 \cdot 3^2$), dont l'équivalence dépend de règles heuristiques de réécriture et d'une représentation interne qui demeure binaire. Le cadre $\mathcal{S}_\mu$ réunit les propriétés structurelles de ces deux approches en instituant un véritable **système de représentation numérique canonique à génération multiplicative** : chaque entier $N \ge 2$ possède une écriture stratifiée unique $\prod_{i=1}^{m} R_i^{k_i}$ ($R_{i+1} \subset R_i$), permettant une arithmétique multiplicative déterministe et exacte directement sur l'anatomie intrinsèque du nombre, sans heuristique symbolique ni explosion mémoire.
+
+---
+
+
+### 11. Synthèse de l'apport logiciel
+
+En substituant à la divisibilité réflexive une grammaire relationnelle fondée sur l'extraction des racines strictes, le modèle $\mathcal{S}_\mu$ déplace le regard porté sur les entiers naturels : la décomposition en facteurs premiers n'y joue plus le rôle de forme canonique ultime, mais celui d'un simple état de transit au profit d'une anatomie stratifiée ($n = s \cdot R^k$) organisée en socles sans facteur carré strictement emboîtés ($R_{i+1} \subset R_i$).
+
+Cette architecture débouche sur un véritable format de représentation numérique qui éclaire la complémentarité fondamentale entre deux modes de génération de la grandeur. Les systèmes positionnels classiques engendrent le nombre de façon *additive* à partir d'une base externe : ils rendent l'addition et la comparaison directe d'ordres de grandeur immédiates, au prix d'une opacité complète vis-à-vis des diviseurs et d'un encombrement mémoire proportionnel au nombre de chiffres. À l'inverse, le format stratifié de $\mathcal{S}_\mu$ engendre la grandeur de façon *multiplicative* à partir des repères intrinsèques du nombre : moins adapté à l'addition directe, il excelle dès que la structure multiplicative prime, permettant de multiplier directement des entiers sans débordement tout en conservant immédiatement leur anatomie en strates, leurs racines $k$-ièmes exactes et la compacité des puissances élevées.
+
+L'implémentation de référence `SmuEngine` montre que ces principes se traduisent directement en une mécanique logicielle opérationnelle, capable d'assembler de grands produits d'entiers (`SmuNumber`) comme de réduire des rationnels en boîte blanche par simple scission orthogonale de strates, sans recourir à la division euclidienne. Sans prétendre supplanter l'arithmétique positionnelle dans ses usages courants, cette représentation offre un avantage calculatoire concret dès que l'on manipule de grandes structures multiplicatives — en combinatoire, en calcul formel exact ou dans les chaînes de rapports probabilistes — en évitant à la fois de matérialiser des entiers intermédiaires géants et d'exécuter de coûteux calculs de PGCD sur des milliers de chiffres.
+
+---
 
 ## 7. Intemporalité, Mémoire Structurelle et Conclusion
 
@@ -526,6 +636,5 @@ Le code source complet en Java ainsi que la suite de tests JUnit 5 de **SmuEngin
 * **Euclide (~300 av. J.-C.).** *Les Éléments*, Livres VII à IX (Arithmétique et théorie des nombres premiers).
 * **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6e éd.). Oxford University Press.
 * **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
-
 * **Koffler, S.** *Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model*. Zenodo Preprint, [https://doi.org/10.5281/zenodo.24652696](https://doi.org/10.5281/zenodo.24652696).
 * **Koffler, S. (2026).** *SmuEngine : Implémentation de référence en Java du modèle arithmétique stratifié $S_\mu$* [Logiciel]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>

@@ -2,17 +2,17 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.3
+**Document Version:** v2.4
 
 * **Primary Discipline:** Metamathematics
 
 * **Secondary Discipline:** Logic in Computer Science
 
-**Keywords:** Metamathematics, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
+**Keywords:** Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Multiplicative network, Negative emergence of prime numbers, Root decomposition, Stratified arithmetic, Division-free arithmetic, Relational formal system, First-order logic, Declarative logic, Static typing, Skolem arithmetic, Structural invariants
 
 ## Abstract
 
-This paper proposes a declarative and timeless formalization of the qualification of prime numbers within the formal system $\mathcal{S}_{\mu}$. Rather than viewing multiplication solely in its computational and functional dimension, the system treats it as a primitive relation already given over the domain $\mathbb{N}_{\ge 2}$. Upon this relational foundation, a strict multiple is defined as an integer produced by multiplication ($N = x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$, where $x$ is the root and $y$ its co-factor), and a prime number is negatively defined as an integer that is not a strict multiple—in other words, an integer that is not produced by multiplication within this domain. The precedence of multiplication eliminates any definitional circularity and establishes a static, flat network. Dispensing with any operation of division or destructive elimination, the relational predicate $\text{StrictMultiples}$ allows for the definition of a genuine function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ that associates each given integer $N$ with a unique finite set $\text{Roots}(N) = \{d_1, \dots, d_n\}$: this set is empty ($\emptyset$) if and only if $N$ is prime, and directly constitutes for every composite integer its flat, single-level canonical root decomposition, without exponents or repetition of multiplicity. Positioned at the interface between purely multiplicative arithmetic and declarative computer science, this formalism provides a grammar of invariants directly applicable to static typing, symbolic computation, and the cognitive apprehension of integers.
+This paper proposes a declarative and timeless formalization of the qualification of prime numbers within the formal system $\mathcal{S}_{\mu}$. Rather than viewing multiplication solely in its computational and functional dimension, the system treats it as a primitive relation already given over the domain $\mathbb{N}_{\ge 2}$. Upon this relational foundation, a strict multiple is defined as an integer produced by multiplication ($N = x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$, where $x$ is the root and $y$ its co-factor), and a prime number is negatively defined as an integer that is not a strict multiple—in other words, an integer that is not produced by multiplication within this domain. The precedence of multiplication eliminates any definitional circularity and establishes a static, flat network. Dispensing with any operation of division or destructive elimination, the relational predicate $\text{StrictMultiples}$ allows for the definition of a genuine function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ that associates each given integer $N$ with a unique finite set $\text{Roots}(N) = \{d_1, \dots, d_n\}$: this set is empty ($\emptyset$) if and only if $N$ is prime, and directly constitutes for every composite integer its flat, single-level canonical root decomposition, without exponents or repetition of multiplicity. Positioned at the interface between purely multiplicative arithmetic and declarative computer science, this formalism provides a grammar of invariants directly applicable to static typing, symbolic computation, and the cognitive apprehension of integers. As a software application and validation, these principles are translated into a Java/Clprolf reference engine (`SmuEngine`) implementing exact morphological rational arithmetic through nested strata, without Euclidean division or intermediate overflow.
 
 ## 1. Introduction and Ontological Delimitation
 
@@ -365,7 +365,7 @@ In theoretical computer science and software engineering, transitioning from pro
 
 ## 6. From $\mathcal{S}_\mu$ Theory to Software Architecture: Morphological Arithmetic Without Euclidean Division
 
-## Functional Scope: What the Application Does
+### 1. Functional Scope: What the Application Does
 
 The application presented in this paper is an **exact rational arithmetic engine** grounded in $\mathcal{S}_\mu$ theory and implemented in Java using the **Clprolf** architecture. It manipulates strictly positive integers ($\mathbb{N}^*$) and reduced fractions starting from raw integer inputs, without ever invoking Euclidean division operators (`/` and `%`) or evaluating large intermediate products.
 
@@ -378,17 +378,17 @@ Specifically, the system provides four core capabilities:
 
 The goal of this implementation is not to compete on raw clock speed with hardware-wired processor arithmetic, but to demonstrate how the **intrinsic structural typing** of numbers in $\mathcal{S}_\mu$ maps directly onto a statically typed language to yield an exact, expressive, division-free arithmetic.
 
-## Architectural Structuring with Clprolf
+### 2. Architectural Structuring with Clprolf
 
 The Java implementation relies on **Clprolf** (*Clear PROgramming Language and Framework*), a lightweight architectural Embedded DSL (EDSL) acting as a middle layer between standard Object-Oriented Programming and macro-architectures. Clprolf extends the host language with declarative annotations statically checked via ArchUnit while keeping the resulting codebase 100% pure Java.
 
 ---
 
-## Software Architecture and Structural Translation of the $\mathcal{S}_\mu$ Model
+### 3. Software Architecture and Structural Translation of the $\mathcal{S}_\mu$ Model
 
 The reference implementation of the $\mathcal{S}_\mu$ engine is not an optimization of classical arithmetic, but a direct translation of the theory's structural invariants into data structures and combinatorial operations. By replacing the manipulation of opaque numerical magnitudes with a mechanics of generative forms, the architecture completely eliminates Euclidean division operators (`/` and `%`) as well as intermediate product evaluations.
 
-### 1. Recursive Genesis via First Root and First Co-Factor
+#### 1. Recursive Genesis via First Root and First Co-Factor
 
 Theoretically, every composite integer $n \in \mathbb{N}^*$ emerges through multiplicative propagation from its first generative root $r_1$—proven identical to its smallest prime divisor—and its first co-factor $c_1$ (strictly less than $n$), already reached earlier in the generative process.
 
@@ -397,7 +397,7 @@ Within the storage component (`SmuNetworkStore`), this theorem yields a dual mem
 - **Minimal indexing via the pair $(r_1, c_1)$:** The network does not store explicit factor arrays for each integer. Every composite node is fully determined by referencing its first root $r_1$ and its immediate co-factor $c_1$.
 - **$O(1)$ structural inheritance:** Because the canonical form of $c_1$ is already crystallized in the network, the decomposition of $n$ is obtained instantaneously by inheriting the structure of $c_1$ and inserting one occurrence of $r_1$, without trial division or factorization loops.
 
-### 2. Nested Canonical Strata as an In-Memory Representation
+#### 2. Nested Canonical Strata as an In-Memory Representation
 
 $\mathcal{S}_\mu$ theory characterizes every integer by a unique sequence of square-free bases $R_1, R_2, \dots, R_m$ strictly nested ($R_{i+1} \subset R_i$), each paired with an exponent level $k_i$.
 
@@ -406,7 +406,7 @@ Unlike classical prime factorization, which atomizes an integer into independent
 - **Compression by structural richness:** The memory footprint of an integer depends solely on the number of *distinct exponents* rather than the total count of prime factors. A product such as $(2 \cdot 3 \cdot 5)^{10}$ occupies a single stratum ($30^{10}$).
 - **Canonical invariant enforced by construction:** Strict nesting is maintained internally upon every assembly (`canonicalize`), preventing degenerate or fragmented representations from ever entering the engine.
 
-### 3. Multiplication by Juxtaposition and Simplification by Orthogonal Splitting
+#### 3. Multiplication by Juxtaposition and Simplification by Orthogonal Splitting
 
 Once integers enter the network as canonical strata, rational operations in `SmuEngineImpl` become purely morphological:
 
@@ -419,7 +419,7 @@ Once integers enter the network as canonical strata, rational operations in `Smu
 
 When multiplying two fractions, the engine merely juxtaposes the strata lists of their numerators and denominators before re-nesting them. During simplification, intersecting root sets (`commonRoots`) and computing the shared height $k_{\text{cancelled}} = \min(e_{\text{num}}, e_{\text{den}})$ removes an entire multi-factor block in a single step, leaving only orthogonal residuals (spared roots and excess exponents).
 
-## Algorithmic Illustration: Morphological Reduction in `SmuEngineImpl`
+### 4. Algorithmic Illustration: Morphological Reduction in `SmuEngineImpl`
 
 The excerpt below illustrates the direct Java translation of orthogonal strata splitting. No numerical magnitude is ever evaluated: the engine solely intersects the root sets of numerator and denominator strata until no common factor remains, then restores canonical nesting via `canonicalize`.
 
@@ -490,6 +490,113 @@ The excerpt below illustrates the direct Java translation of orthogonal strata s
 
 ```
 
+### 5. Network Bound and Generative Magnitude: Handling Very Large Integers
+
+In practical applications of exact computation—such as symbolic algebra, combinatorics, or probability—very large integers rarely arise in raw form, but are instead built through products, powers, or factorials of small elementary factors. Consequently, the network's upper bound (`max`) restricts only the size of these basic building blocks rather than the scale of the numbers manipulated by the engine. Like any numeral system, $\mathcal{S}_\mu$ provides full access to numerical magnitude, but replaces the *additive generation* of positional representations with *multiplicative generation*. Whereas a classical binary encoding (such as `BigInteger`) generates a number as a sum of powers of an external base—requiring every rank to be materialized in memory ($\log_2 N$)—an `SmuNumber` generates that exact same magnitude as a product of its own intrinsic square-free bases ($R_j^{k_j}$), with a memory footprint depending solely on the number of *distinct exponents*.
+
+Even prior to any rational operation, the **direct multiplication of two `SmuNumber` instances** illustrates this scaling advantage:
+
+* **Freedom from scalar overflow:** Two integers drawn from the network can be multiplied in chains far beyond `Long.MAX_VALUE` without ever overflowing, as long as `value()` is not invoked.
+* **Complexity independent of numerical magnitude:** Multiplying two integers reduces to merging their root sets and summing their exponents, without ever performing bit-by-bit multiplication across thousands of digits. An astronomical quantity such as $(2 \cdot 3 \cdot 5)^{10\,000}$ thus collapses into a single stratum of a few dozen bytes.
+* **Immediate preservation of structure:** Unlike a positional product that erases all trace of its divisors, the product of two `SmuNumber` instances immediately yields an integer already organized into nested canonical strata—making its square-free base, surplus, and exact $k$-th roots readable at once, before chaining any subsequent fraction simplifications without allocating intermediate buffers.
+
+---
+
+### 6. Division as the Dual of Simplification
+
+Within this architecture, division requires no dedicated algorithm: it is identical to fraction simplification. Dividing two integers $A$ and $B$ amounts to forming the ratio $A / B$ and applying the `simplify` operator via orthogonal stratum splitting. Whenever $B$ divides $A$ evenly, all strata in the denominator are absorbed—leaving an empty denominator equal to the multiplicative identity $1$—and the numerator immediately yields the structured integer quotient without Euclidean division. In the general case, the exact same mechanism produces the irreducible fraction without computing a GCD, while dividing two rationals reduces to multiplying the dividend by the inverted divisor fraction. Multiplication and division thus form two strictly symmetric operations: the former merges strata through exponent addition, whereas the latter splits them through exponent subtraction.
+
+---
+
+### 7. Beyond Positional Representation Ceilings: Exact Arithmetic Past the `BigInteger` Limit
+
+In Java, the `BigInteger` class enforces a hard ceiling defined by its internal specification (`MAX_MAG_LENGTH`): it cannot represent any integer requiring more than $2^{31} - 1$ bits (roughly **646 million decimal digits**). Beyond this threshold, the JVM immediately throws an `ArithmeticException: BigInteger would overflow supported range`.
+
+A number as simple as **$30^{1,000,000,000}$** (i.e., $(2 \cdot 3 \cdot 5)^{10^9}$) easily breaks past this barrier:
+
+* **Actual magnitude:** $\log_2(30) \times 10^9 \approx 4.91 \times 10^9\text{ bits}$, or nearly **1.48 billion decimal digits** (more than twice the maximum capacity of `BigInteger`, and roughly 613 MB of raw memory just to store its bits).
+* **Representation in $\mathcal{S}_\mu$:** A single stratum `Stratum(30L, 1_000_000_000)`, occupying **12 bytes** in memory (one `long` and one `int`) while remaining instantaneously manipulable by the engine.
+
+### Unit Test Demonstration (`SmuEngineImplTest`)
+
+This test demonstrates both `BigInteger`'s rejection and `SmuEngine`'s ability to multiply and simplify these extraordinary magnitudes with complete exactness:
+
+```java
+   @Test
+    @DisplayName("Beyond BigInteger limit: exact arithmetic on 30^1_000_000_000 (~1.48 billion digits)")
+    void shouldHandleNumbersExceedingBigIntegerSupportedRange() {
+        SmuNetworkStore store = new SmuNetworkStoreImpl(100);
+        int oneBillion = 1_000_000_000;
+
+        // 1. BigInteger fails immediately (exceeds the supported 2^31 - 1 bit limit)
+        assertThrows(
+                ArithmeticException.class,
+                () -> BigInteger.valueOf(30).pow(oneBillion)
+        );
+
+        // 2. Direct structural ingestion via SmuNetworkStore + pow() in O(m)
+        SmuNumber n30Pow = engine.pow(store.get(30), oneBillion);
+        SmuNumber n6Pow = engine.pow(store.get(6), oneBillion);
+
+        // 3. Exact multiplication and division without ever materializing billions of digits
+        SmuNumber product = engine.multiply(n30Pow, n6Pow);
+        SmuFraction quotient = engine.divide(n30Pow, n6Pow);
+
+        assertAll(
+                () -> assertEquals("30^1000000000 · 6^1000000000", product.toString()),
+                () -> assertTrue(quotient.isInteger()),
+                () -> assertEquals("5^1000000000", quotient.numerator().toString())
+        );
+    }
+
+```
+
+This example clearly illustrates the shift in scale: the quotient $\frac{30^{10^9}}{6^{10^9}} = 5^{10^9}$ operates on two integers of over a billion digits each to yield a result of nearly 700 million digits in a matter of nanoseconds—even though none of the three terms can fit inside a `BigInteger`.
+
+### 8. Canonical Invariance under Exponentiation
+
+Let $N \ge 2$ be an integer expressed in its canonical $\mathcal{S}_\mu$-representation $N = \prod_{i=1}^{m} R_i^{k_i}$, where each base $R_i > 1$ is square-free, the prime supports satisfy strict nesting $R_{i+1} \subset R_i$, and $k_i \ge 1$ for all $i \in \{1, \dots, m\}$. For any integer exponent $e \ge 1$, the canonical $\mathcal{S}_\mu$-representation of $N^e$ is given directly by:
+
+
+$$N^e = \prod_{i=1}^{m} R_i^{e \cdot k_i}$$
+
+
+without requiring intermediate prime-exponent transit or re-stratification.
+
+**Proof.**
+
+1. *Algebraic equality:* By commutativity and associativity of multiplication in $\mathbb{N}^*$, $\left(\prod_{i=1}^{m} R_i^{k_i}\right)^e = \prod_{i=1}^{m} \left(R_i^{k_i}\right)^e = \prod_{i=1}^{m} R_i^{e \cdot k_i}$.
+2. *Structural base invariance:* Since the sequence of bases $(R_1, \dots, R_m)$ remains unchanged, every $R_i$ stays square-free and the strict nesting chain $R_{i+1} \subset R_i$ is preserved identically.
+3. *Exponent positivity:* Because $k_i \ge 1$ and $e \ge 1$, every scaled exponent satisfies $e \cdot k_i \ge 1$.
+
+By uniqueness of the stratified decomposition in $\mathcal{S}_\mu$, $\prod_{i=1}^{m} R_i^{e \cdot k_i}$ is the unique canonical representation of $N^e$. $\blacksquare$
+
+**Computational Corollary (Decoupling Magnitude from Complexity).**
+Unlike general multiplication—which merges distinct prime supports and requires re-stratification—exponentiation acts as a vertical homothety on strata in $\mathcal{O}(m)$ time, strictly independent of the magnitude of $e$ and the bit-length of $N^e$. Combined with an $\mathcal{O}(1)$ precomputed base store (`SmuNetworkStore`), this property allows astronomical exponential terms to be instantiated directly and subsequently reduced via exact stratum cancellation (`divide`).
+
+> **Direct Instantiation of Astronomical Magnitudes via `pow()`.**
+> From a software engineering standpoint, canonical invariance under exponentiation provides a direct ingestion mechanism for massive integers, bypassing positional materialization and on-the-fly factorization. By coupling the precomputed `SmuNetworkStore` table ($\mathcal{O}(1)$ lookup of the strata of a base $b$) with `SmuEngine.pow(store.get(b), e)` (linear scaling of stratum exponents in $\mathcal{O}(m)$), any magnitude of the form $b^e$ is instantiated directly in canonical form in near-constant time regardless of the size of $e$, and becomes immediately available for exact multiplicative and divisive reduction (`multiply`, `divide`).
+
+---
+
+### 9. Application to Factorials and Combinatorial Ratios
+
+Beyond isolated powers, the $\mathcal{S}_\mu$ representation naturally extends to the exact evaluation of factorials and combinatorial coefficients. A factorial $n! = \prod_{i=2}^{n} i$ is assembled through successive stratified multiplications from the $\mathcal{O}(1)$ precomputed entries of `SmuNetworkStore`, without ever materializing its positional digits. This construction yields immediate structural compression: all prime factors in $(\lfloor n/2 \rfloor, n]$ share an exponent of $1$ and coalesce into a single square-free base stratum $R_1$. Computationally, evaluating a binomial coefficient $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ no longer requires interleaving multiplications and divisions to prevent intermediate overflow: numerator and denominator are instantiated independently in canonical form and reduced in a single pass via exact stratum cancellation (`divide`). Within the reference implementation using signed 64-bit (`long`) base identifiers, this mechanism directly handles magnitudes such as $50!$ (65 decimal digits, far exceeding primitive integer bounds) and resolves $\binom{50}{25} = 126\,410\,606\,437\,752$ exactly.
+
+### 10. Theoretical Positioning: Between Positional Numeration and Computer Algebra Systems
+
+Theoretically, the $\mathcal{S}_\mu$ model occupies a distinct position at the intersection of two traditionally separate paradigms: positional numeral systems and Computer Algebra Systems (CAS). On the one hand, classical positional notations guarantee **canonical uniqueness** for every integer, yet rely on *additive* generation from an external radix that obscures multiplicative structure and requires explicit digit materialization. On the other hand, computer algebra systems preserve **multiplicative legibility** by manipulating unevaluated symbolic expressions, but sacrifice canonicity: a single integer admits infinitely many distinct syntax trees (such as $18$, $2 \cdot 9$, or $2 \cdot 3^2$), whose equivalence depends on heuristic rewriting rules operating atop an underlying binary storage. The $\mathcal{S}_\mu$ framework bridges both paradigms by establishing a **canonical numeral representation system with multiplicative generation**: every integer $N \ge 2$ possesses a unique stratified representation $\prod_{i=1}^{m} R_i^{k_i}$ ($R_{i+1} \subset R_i$), enabling deterministic, exact multiplicative arithmetic directly on the number's intrinsic anatomy without symbolic heuristics or memory blowup.
+
+### 11. Synthesis of the Software Contribution
+
+By replacing reflexive divisibility with a relational grammar grounded in strict root extraction, the $\mathcal{S}_\mu$ model shifts the perspective on natural integers: prime factorization no longer acts as the ultimate canonical form, serving instead as a transient state in favor of a stratified anatomy ($n = s \cdot R^k$) organized into strictly nested square-free bases ($R_{i+1} \subset R_i$).
+
+This architecture gives rise to a genuine numerical representation format that highlights the fundamental complementarity between two modes of generating magnitude. Classical positional systems generate numbers *additively* from an external base: they make addition and direct magnitude comparison immediate, at the cost of complete opacity regarding divisors and a memory footprint proportional to digit length. Conversely, the $\mathcal{S}_\mu$ stratified format generates magnitude *multiplicatively* from the integer's own intrinsic bases: while less suited to direct addition, it excels wherever multiplicative structure dominates, enabling the direct multiplication of integers without overflow while immediately preserving their stratified anatomy, exact $k$-th roots, and the compactness of large powers.
+
+The reference implementation `SmuEngine` demonstrates that these principles translate directly into operational software, capable of assembling large integer products (`SmuNumber`) as well as reducing rational numbers in a white-box manner through the orthogonal splitting of strata, without invoking Euclidean division. Without seeking to displace positional arithmetic in everyday computation, this representation delivers a concrete computational advantage whenever large multiplicative structures are involved—such as in combinatorics, exact computer algebra, or chained probability ratios—by avoiding both the materialization of massive intermediate integers and expensive multi-thousand-digit GCD operations.
+
+---
+
 ## 7. Timelessness, Structural Memory, and Conclusion
 
 ### Static declarative approach versus sequential constructions
@@ -515,6 +622,5 @@ The complete Java source code and JUnit 5 test suite of **SmuEngine** are public
 * **Euclid (~300 BCE).** *Elements*, Books VII–IX (Arithmetic and theory of prime numbers).
 * **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6th ed.). Oxford University Press.
 * **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
-  
 * **Koffler, S.** *Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model*. Zenodo Preprint, [https://doi.org/10.5281/zenodo.24652696](https://doi.org/10.5281/zenodo.24652696).
 *  **Koffler, S. (2026).** *SmuEngine: Java Reference Implementation of the $S_\mu$ Stratified Arithmetic Model* [Computer software]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>

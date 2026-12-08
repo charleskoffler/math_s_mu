@@ -10,4 +10,5 @@ import org.clprolf.smu.entities.SmuNumber;
 public interface SmuNetworkStore {
     SmuNumber get(long n);
     SmuFraction fraction(long numerator, long denominator);
+
 }

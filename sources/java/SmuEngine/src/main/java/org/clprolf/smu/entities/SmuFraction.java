@@ -16,4 +16,12 @@ public record SmuFraction(SmuNumber numerator, SmuNumber denominator) {
     public String toString() {
         return "(" + numerator + ") / (" + denominator + ")";
     }
+
+    /**
+     * For a fraction in reduced form (such as that returned by `simplify` or `divide`), the fraction is an integer if and only if its denominator is 1
+     * @return
+     */
+    public boolean isInteger() {
+        return denominator.isOne();
+    }
 }
