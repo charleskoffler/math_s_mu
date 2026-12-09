@@ -5,6 +5,8 @@ import org.clprolf.framework.ClWorker;
 import org.clprolf.smu.entities.SmuFraction;
 import org.clprolf.smu.entities.SmuNumber;
 
+import java.util.Set;
+
 @ClWorker
 @ClFamily
 public interface SmuEngineWorker {
@@ -23,4 +25,12 @@ public interface SmuEngineWorker {
     void displaySmuNumberParenthesized(SmuNumber smuNumber);
 
     void displaySmuNumberPrincipalSurplus(SmuNumber smuNumber);
+
+    void displayEuclidStart(int a, int b);
+
+    void displayEuclidStep(int step, int a, int b, int q, int r,
+                           SmuNumber sa, SmuNumber sb,
+                           Set<Long> rootsA, Set<Long> rootsB, Set<Long> sharedRoots);
+
+    void displayEuclidResult(int gcdValue, SmuNumber result);
 }

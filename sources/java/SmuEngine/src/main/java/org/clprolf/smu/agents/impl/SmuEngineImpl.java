@@ -179,6 +179,97 @@ public class SmuEngineImpl implements SmuEngine {
         return acc;
     }
 
+    @Override
+    public SmuNumber gcd(SmuNumber a, SmuNumber b) {
+        if (a == null || b == null) {
+            throw new IllegalArgumentException("Operands must not be null");
+        }
+        List<Stratum> remA = new ArrayList<>(a.strata());
+        List<Stratum> remB = new ArrayList<>(b.strata());
+        List<Stratum> commonBlocks = new ArrayList<>();
+
+        boolean reduced;
+        do {
+            reduced = false;
+            for (int i = 0; i < remA.size() && !reduced; i++) {
+                Stratum sa = remA.get(i);
+                for (int j = 0; j < remB.size(); j++) {
+                    Stratum sb = remB.get(j);
+
+                    Set<Long> commonRoots = new TreeSet<>(sa.roots());
+                    commonRoots.retainAll(sb.roots());
+
+                    if (!commonRoots.isEmpty()) {
+                        int k = Math.min(sa.exponent(), sb.exponent());
+                        commonBlocks.add(Stratum.of(commonRoots, k));
+
+                        peelBlock(remA, i, commonRoots, k);
+                        peelBlock(remB, j, commonRoots, k);
+
+                        reduced = true;
+                        break;
+                    }
+                }
+            }
+        } while (reduced);
+
+        // Bonus: upon exiting the loop, remA equals a / gcd and remB equals b / gcd
+        return canonicalize(commonBlocks);
+    }
+
+    private void peelBlock(List<Stratum> strata, int index, Set<Long> commonRoots, int k) {
+        Stratum current = strata.remove(index);
+        int remExp = current.exponent() - k;
+
+        Set<Long> remRoots = new TreeSet<>(current.roots());
+        remRoots.removeAll(commonRoots);
+
+        if (!remRoots.isEmpty()) {
+            strata.add(index, Stratum.of(remRoots, current.exponent()));
+        }
+        if (remExp > 0) {
+            strata.add(index, Stratum.of(commonRoots, remExp));
+        }
+    }
+
+    @Override
+    public SmuNumber euclidWithSmuTrace(int a, int b, SmuNetworkStore store) {
+        if (a <= 0 || b <= 0) {
+            throw new IllegalArgumentException("Inputs must be strictly positive");
+        }
+        int step = 1;
+        smuWorker.displayEuclidStart(a, b);
+
+        while (b != 0) {
+            int q = a / b;
+            int r = a % b;
+
+            SmuNumber sa = (a == 1) ? new SmuNumber(List.of()) : store.get(a);
+            SmuNumber sb = (b == 1) ? new SmuNumber(List.of()) : store.get(b);
+
+            Set<Long> rootsA = extractAllRoots(sa);
+            Set<Long> rootsB = extractAllRoots(sb);
+            Set<Long> sharedRoots = new TreeSet<>(rootsA);
+            sharedRoots.retainAll(rootsB);
+
+            smuWorker.displayEuclidStep(step++, a, b, q, r, sa, sb, rootsA, rootsB, sharedRoots);
+
+            a = b;
+            b = r;
+        }
+
+        SmuNumber result = (a == 1) ? new SmuNumber(List.of()) : store.get(a);
+        smuWorker.displayEuclidResult(a, result);
+        return result;
+    }
+
+    private Set<Long> extractAllRoots(SmuNumber n) {
+        Set<Long> all = new TreeSet<>();
+        for (Stratum s : n.strata()) {
+            all.addAll(s.roots());
+        }
+        return all;
+    }
 
     /** Splits a stratum after cancelling a subset of roots at exponent kCancelled. */
     private List<Stratum> splitStratum(Stratum stratum, Set<Long> cancelledRoots, int cancelledExponent) {
@@ -187,12 +278,12 @@ public class SmuEngineImpl implements SmuEngine {
         Set<Long> sparedRoots = new TreeSet<>(stratum.roots());
         sparedRoots.removeAll(cancelledRoots);
         if (!sparedRoots.isEmpty()) {
-            residues.add(new Stratum(productOfRoots(sparedRoots), stratum.exponent(), sparedRoots));
+            residues.add(Stratum.of(sparedRoots, stratum.exponent()));
         }
 
         int remainingExponent = stratum.exponent() - cancelledExponent;
         if (remainingExponent > 0) {
-            residues.add(new Stratum(productOfRoots(cancelledRoots), remainingExponent, cancelledRoots));
+            residues.add(Stratum.of(cancelledRoots, remainingExponent));
         }
 
         return residues;
@@ -219,14 +310,6 @@ public class SmuEngineImpl implements SmuEngine {
             }
         }
         return SmuNumber.fromPrimeFactorization(exponents);
-    }
-
-    private long productOfRoots(Set<Long> roots) {
-        long product = 1L;
-        for (long r : roots) {
-            product *= r;
-        }
-        return product;
     }
 
     private String formatStrata(List<Stratum> list) {

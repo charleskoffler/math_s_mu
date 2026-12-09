@@ -6,6 +6,8 @@ import org.clprolf.smu.entities.SmuNumber;
 import org.clprolf.smu.workers.SmuEngineWorker;
 import org.clprolf.smu.workers.SmuNetworkStore;
 
+import java.util.Set;
+
 @ClWorker
 public class SmuEngineWorkerImpl implements SmuEngineWorker {
     private final SmuNetworkStore store;
@@ -36,19 +38,43 @@ public class SmuEngineWorkerImpl implements SmuEngineWorker {
                 + fract.numerator().value() + "/" + fract.denominator().value());
     }
 
+    @Override
     public void displaySmuNumberFundamentalForm(SmuNumber smuNumber) {
         System.out.println("Fundamental form: " + smuNumber.toFundamentalForm());
     }
 
+    @Override
     public void displaySmuNumberStrata(SmuNumber smuNumber) {
         System.out.println("Strata: " + smuNumber);
     }
 
+    @Override
     public void displaySmuNumberParenthesized(SmuNumber smuNumber) {
         System.out.println("Parenthesized: " + smuNumber.toParenthesizedForm());
     }
 
+    @Override
     public void displaySmuNumberPrincipalSurplus(SmuNumber smuNumber) {
         System.out.println("Principal surplus: " + smuNumber.principalSurplus());
+    }
+
+    @Override
+    public void displayEuclidStart(int a, int b) {
+        System.out.println("=== S_mu X-Ray of Euclid's Algorithm: GCD(" + a + ", " + b + ") ===");
+    }
+
+    @Override
+    public void displayEuclidStep(int step, int a, int b, int q, int r,
+                                  SmuNumber sa, SmuNumber sb,
+                                  Set<Long> rootsA, Set<Long> rootsB, Set<Long> sharedRoots) {
+        System.out.printf("Step %d: %d = %d * %d + %d%n", step, a, b, q, r);
+        System.out.printf("   a = %-18s | Roots(a) = %s%n", sa, rootsA);
+        System.out.printf("   b = %-18s | Roots(b) = %s%n", sb, rootsB);
+        System.out.printf("   Invariant core (Roots(a) ∩ Roots(b)) = %s%n", sharedRoots);
+    }
+
+    @Override
+    public void displayEuclidResult(int gcdValue, SmuNumber result) {
+        System.out.println("Final result: " + gcdValue + " -> " + result);
     }
 }

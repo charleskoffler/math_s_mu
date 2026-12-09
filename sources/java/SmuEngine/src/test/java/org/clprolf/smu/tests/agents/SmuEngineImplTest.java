@@ -5,7 +5,6 @@ import org.clprolf.smu.agents.SmuEngine;
 import org.clprolf.smu.agents.impl.SmuEngineImpl;
 import org.clprolf.smu.entities.SmuFraction;
 import org.clprolf.smu.entities.SmuNumber;
-import org.clprolf.smu.entities.Stratum;
 import org.clprolf.smu.workers.SmuEngineWorker;
 import org.clprolf.smu.workers.SmuNetworkStore;
 import org.clprolf.smu.workers.impl.SmuEngineWorkerImpl;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.Test;
 
 
 import java.math.BigInteger;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -317,6 +315,31 @@ public class SmuEngineImplTest {
                 () -> assertTrue(binomial.isInteger()),
                 () -> assertEquals(126_410_606_437_752L, binomial.numerator().value())
         );
+    }
+
+    /* */
+
+    @Test
+    void testMorphologicalGcdAndEuclidTrace() {
+        // 1. Classic pair: gcd(1071, 462) = 21 -> (21^1)
+        SmuNumber a = store.get(1071);
+        SmuNumber b = store.get(462);
+        SmuNumber expected21 = store.get(21);
+
+        assertEquals(expected21, engine.gcd(a, b));
+        assertEquals(expected21, engine.euclidWithSmuTrace(1071, 462, store));
+
+        // 2. Multi-stratum overlap: gcd(360, 2268) = 36 -> (6^2)
+        // 360 = 2^3 * 3^2 * 5^1 | 2268 = 2^2 * 3^4 * 7^1
+        assertEquals(store.get(36), engine.gcd(store.get(360), store.get(2268)));
+
+        // 3. Coprime numbers: gcd(35, 64) = 1
+        assertEquals(SmuNumber.ONE, engine.gcd(store.get(35), store.get(64)));
+
+        // 4. Astronomical scale beyond 64-bit / BigInteger comfort: gcd(30^(10^9), 6^(10^9)) = 6^(10^9)
+        SmuNumber giantA = engine.pow(store.get(30), 1_000_000_000);
+        SmuNumber giantB = engine.pow(store.get(6), 1_000_000_000);
+        assertEquals(giantB, engine.gcd(giantA, giantB));
     }
 
     /* */

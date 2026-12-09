@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
  * Index 0 holds the principal block R^k; subsequent strata qualify the surplus s.
  */
 public record SmuNumber(List<Stratum> strata) {
+    public static final SmuNumber ONE = new SmuNumber(List.of());
 
     public SmuNumber {
         Objects.requireNonNull(strata, "The list of strata cannot be null");
