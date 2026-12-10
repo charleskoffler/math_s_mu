@@ -26,4 +26,15 @@ public interface SmuEngine {
     SmuNumber gcd(SmuNumber a, SmuNumber b);
 
     SmuNumber euclidWithSmuTrace(int a, int b, SmuNetworkStore store);
+
+    SmuNumber lcm(SmuNumber a, SmuNumber b);
+
+    SmuNumber add(SmuNumber a, SmuNumber b);
+
+    SmuFraction add(SmuFraction f1, SmuFraction f2);
+
+    SmuNumber subtract(SmuNumber a, SmuNumber b);
+
+    SmuFraction subtract(SmuFraction f1, SmuFraction f2);
+
 }

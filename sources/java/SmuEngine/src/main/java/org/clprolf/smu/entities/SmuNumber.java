@@ -15,6 +15,30 @@ public record SmuNumber(List<Stratum> strata) {
         strata = List.copyOf(strata);
     }
 
+    /**
+     * Evaluates this SmuNumber into a 64-bit long with strict overflow protection.
+     *
+     * @throws ArithmeticException if the numerical value exceeds {@link Long#MAX_VALUE}.
+     */
+
+    public long toExactLong() {
+        if (isOne()) {
+            return 1L;
+        }
+        long result = 1L;
+        for (Stratum stratum : strata()) {
+            long rootProduct = stratum.reference();
+            if (rootProduct < 0L) {
+                throw new ArithmeticException("Stratum root product exceeds 64-bit capacity.");
+            }
+            int exp = stratum.exponent();
+            for (int i = 0; i < exp; i++) {
+                result = Math.multiplyExact(result, rootProduct);
+            }
+        }
+        return result;
+    }
+
     /** Condenses a prime factorization into canonical strata R_1^k_1 ... R_m^k_m. */
     public static SmuNumber fromPrimeFactorization(Map<Long, Integer> exponents) {
         if (exponents.isEmpty()) {
@@ -64,7 +88,7 @@ public record SmuNumber(List<Stratum> strata) {
     }
 
     public boolean isSquareFree() {
-        return strata.size() == 1 && strata.get(0).exponent() == 1;
+        return strata.size() == 1 && strata.getFirst().exponent() == 1;
     }
 
     /** The principal block R^k in the representation n = s * R^k. */

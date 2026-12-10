@@ -2,7 +2,7 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.4
+**Version du document :** v2.5
 
 * **Discipline principale:** Metamathematics
 
@@ -594,20 +594,54 @@ Au-delà des puissances isolées, la représentation $\mathcal{S}_\mu$ s'appliqu
 
 ---
 
-### 10. Positionnement théorique : entre numération positionnelle et calcul formel
+### 10. Dualité ensembliste : PGCD et PPCM par strates
+
+Dans $\mathcal{S}_\mu$, tout entier strictement positif s'écrit sous forme d'une suite décroissante de strates sans facteur carré $S_1 \supseteq S_2 \supseteq \dots \supseteq S_k$, où chaque strate associe un ensemble fini de racines premières à une épaisseur (exposant). Cette structure transforme le calcul du PGCD et du PPCM en deux opérations ensemblistes strictement symétriques, exécutées niveau par niveau :
+
+* **Le PGCD comme intersection :** À chaque hauteur de strate, on ne conserve que les racines communes aux deux opérandes ($S_{A, i} \cap S_{B, i}$), extrayant ainsi le noyau multiplicatif partagé.
+* **Le PPCM comme union (composition) :** À chaque hauteur de strate, on réunit les racines présentes dans l'un ou l'autre des opérandes ($S_{A, i} \cup S_{B, i}$). Les racines disjointes se composent directement au sein d'une même strate, puis deux strates consécutives devenues identiques fusionnent en additionnant leurs exposants.
+
+**Exemple comparatif sur $12$ et $18$ :**
+* Décomposition canonique : $12 = (2 \cdot 3)^1 \cdot 2^1$ et $18 = (2 \cdot 3)^1 \cdot 3^1$.
+* **$\text{PGCD}(12, 18)$ :** Intersection au niveau 1 : $\{2, 3\} \cap \{2, 3\} = \{2, 3\}$ ; au niveau 2 : $\{2\} \cap \{3\} = \emptyset$. Résultat : $6^1 = 6$.
+* **$\text{PPCM}(12, 18)$ :** Union au niveau 1 : $\{2, 3\} \cup \{2, 3\} = \{2, 3\}$ ; au niveau 2 : $\{2\} \cup \{3\} = \{2, 3\}$. Les deux strates consécutives identiques fusionnent immédiatement en $(2 \cdot 3)^2 = 6^2 = 36$, sans jamais matérialiser le produit intermédiaire $12 \times 18 = 216$.
+
+Sur le plan algorithmique, les deux opérations s'exécutent en une seule passe synchronisée à deux pointeurs sur les listes de strates, en complexité $O(m_A + m_B)$ indépendante de la grandeur numérique des opérandes (par exemple, $\text{PPCM}(30^{10^9}, 6^{10^9}) = 30^{10^9}$ en temps constant).
+
+---
+
+### 11. Addition et soustraction hybrides via le réseau
+
+Une représentation purement multiplicative ne peut pas évaluer directement une somme irréductible de deux grands entiers premiers entre eux (telle que $2^{10^9} + 3^{10^9}$), car l'addition brise la structure en facteurs et fait émerger de nouveaux nombres premiers absents des opérandes initiaux comme de leur produit. En revanche, dans les calculs rationnels courants, les termes partagent presque toujours d'importants blocs multiplicatifs.
+
+Plutôt que d'abandonner la forme stratifiée dès qu'une addition ou une soustraction apparaît, le moteur `SmuEngine` exécute un **pipeline hybride en trois étapes** qui isole l'opération additive sur le plus petit résidu possible :
+
+1. **Alignement et extraction structurelle dans $\mathcal{S}_\mu$ :** Pour calculer $\frac{A}{B} \pm \frac{C}{D}$, le moteur détermine le dénominateur commun $L = \text{PPCM}(B, D)$ par union des strates, ajuste les numérateurs sans développer leurs exposants, puis factorise leur noyau commun $G = \text{PGCD}(\text{num}_1, \text{num}_2)$ en $O(m)$.
+2. **Pont scalaire sur les résidus premiers entre eux :** Seuls les quotients réduits $u = \text{num}_1 / G$ et $v = \text{num}_2 / G$ (désormais premiers entre eux) basculent en arithmétique scalaire 64 bits pour évaluer $u + v$ (ou $u - v$, en vérifiant $u > v$ afin de rester dans $\mathbb{Q}_{>0}$).
+3. **Réingestion via le `SmuNetworkStore` :** Tant que le résidu $u \pm v$ reste dans la borne du graphe précalculé (par exemple $\le 1\,500\,000$), l'appel `store.get(u ± v)` lui restitue immédiatement sa décomposition en strates. Le moteur remultiplie ensuite ce résidu au facteur massif $G$ et simplifie la fraction obtenue face à $L$.
+
+**Exemple à l'échelle astronomique :**
+$$\frac{5 \cdot 35^{10^9}}{12} + \frac{7 \cdot 35^{10^9}}{18} = 35^{10^9} \cdot \left(\frac{3 \cdot 5 + 2 \cdot 7}{6^2}\right) = \frac{35^{10^9} \cdot 29^1}{6^2}$$
+Le facteur $35^{10^9}$ (plus d'un milliard de chiffres en écriture décimale) n'est jamais matérialisé : l'addition scalaire ne porte que sur $15 + 14 = 29$, immédiatement réinjecté dans le réseau.
+
+**Dégradation gracieuse à la frontière :** Si le résidu premier entre eux $u \pm v$ dépasse la capacité du `SmuNetworkStore` (comme dans $2^{10^9} + 3^{10^9}$, où $G = 1$ laisse les deux puissances intactes), le moteur détecte le franchissement de seuil avant tout calcul coûteux et passe proprement le relais à une représentation classique (positionnelle ou symbolique).
+
+---
+
+### 12. Positionnement théorique : entre numération positionnelle et calcul formel
 
 Sur le plan théorique, le modèle $\mathcal{S}_\mu$ occupe une position singulière à l'intersection de deux paradigmes habituellement disjoints : les systèmes de numération positionnels et les moteurs de calcul formel (CAS). D'une part, les écritures positionnelles classiques garantissent l'**unicité canonique** de la représentation de chaque entier, mais reposent sur une génération *additive* à partir d'une base externe qui rend la structure multiplicative opaque et impose la matérialisation explicite des chiffres. D'autre part, les moteurs de calcul formel préservent la **lisibilité multiplicative** en manipulant des expressions symboliques non évaluées, mais au prix d'une perte de canonicité : un même entier y admet une infinité d'arbres syntaxiques distincts (tels que $18$, $2 \cdot 9$ ou $2 \cdot 3^2$), dont l'équivalence dépend de règles heuristiques de réécriture et d'une représentation interne qui demeure binaire. Le cadre $\mathcal{S}_\mu$ réunit les propriétés structurelles de ces deux approches en instituant un véritable **système de représentation numérique canonique à génération multiplicative** : chaque entier $N \ge 2$ possède une écriture stratifiée unique $\prod_{i=1}^{m} R_i^{k_i}$ ($R_{i+1} \subset R_i$), permettant une arithmétique multiplicative déterministe et exacte directement sur l'anatomie intrinsèque du nombre, sans heuristique symbolique ni explosion mémoire.
 
 ---
 
 
-### 11. Synthèse de l'apport logiciel
+### 13. Synthèse de l'apport logiciel
 
 En substituant à la divisibilité réflexive une grammaire relationnelle fondée sur l'extraction des racines strictes, le modèle $\mathcal{S}_\mu$ déplace le regard porté sur les entiers naturels : la décomposition en facteurs premiers n'y joue plus le rôle de forme canonique ultime, mais celui d'un simple état de transit au profit d'une anatomie stratifiée ($n = s \cdot R^k$) organisée en socles sans facteur carré strictement emboîtés ($R_{i+1} \subset R_i$).
 
-Cette architecture débouche sur un véritable format de représentation numérique qui éclaire la complémentarité fondamentale entre deux modes de génération de la grandeur. Les systèmes positionnels classiques engendrent le nombre de façon *additive* à partir d'une base externe : ils rendent l'addition et la comparaison directe d'ordres de grandeur immédiates, au prix d'une opacité complète vis-à-vis des diviseurs et d'un encombrement mémoire proportionnel au nombre de chiffres. À l'inverse, le format stratifié de $\mathcal{S}_\mu$ engendre la grandeur de façon *multiplicative* à partir des repères intrinsèques du nombre : moins adapté à l'addition directe, il excelle dès que la structure multiplicative prime, permettant de multiplier directement des entiers sans débordement tout en conservant immédiatement leur anatomie en strates, leurs racines $k$-ièmes exactes et la compacité des puissances élevées.
+Cette architecture débouche sur un véritable format de représentation numérique qui éclaire la complémentarité fondamentale entre deux modes de génération de la grandeur. Les systèmes positionnels classiques engendrent le nombre de façon *additive* à partir d'une base externe : ils rendent l'addition irréductible et la comparaison directe d'ordres de grandeur immédiates, au prix d'une opacité complète vis-à-vis des diviseurs et d'un encombrement mémoire proportionnel au nombre de chiffres. À l'inverse, le format stratifié de $\mathcal{S}_\mu$ engendre la grandeur de façon *multiplicative* à partir des repères intrinsèques du nombre : s'il délègue l'addition de résidus premiers entre eux à un pont scalaire borné par le réseau, il excelle dès que la structure multiplicative prime, permettant de multiplier directement des entiers sans débordement tout en conservant immédiatement leur anatomie en strates, leurs racines $k$-ièmes exactes et la compacité des puissances élevées.
 
-L'implémentation de référence `SmuEngine` montre que ces principes se traduisent directement en une mécanique logicielle opérationnelle, capable d'assembler de grands produits d'entiers (`SmuNumber`) comme de réduire des rationnels en boîte blanche par simple scission orthogonale de strates, sans recourir à la division euclidienne. Sans prétendre supplanter l'arithmétique positionnelle dans ses usages courants, cette représentation offre un avantage calculatoire concret dès que l'on manipule de grandes structures multiplicatives — en combinatoire, en calcul formel exact ou dans les chaînes de rapports probabilistes — en évitant à la fois de matérialiser des entiers intermédiaires géants et d'exécuter de coûteux calculs de PGCD sur des milliers de chiffres.
+L'implémentation de référence `SmuEngine` montre que ces principes se traduisent directement en une mécanique logicielle opérationnelle, capable d'assembler de grands produits d'entiers (`SmuNumber`), d'en extraire le PGCD et le PPCM par simple intersection ou union ensembliste de strates, et d'opérer sur les rationnels en boîte blanche — y compris lors d'additions et de soustractions factorisées au préalable — sans recourir à la division euclidienne. Sans prétendre supplanter l'arithmétique positionnelle dans ses usages courants, cette représentation offre un avantage calculatoire concret dès que l'on manipule de grandes structures multiplicatives — en combinatoire, en calcul formel exact ou dans les chaînes de rapports probabilistes — en évitant à la fois de matérialiser des entiers intermédiaires géants et d'exécuter de coûteux calculs de PGCD sur des milliers de chiffres.
 
 ---
 

@@ -8,6 +8,9 @@ import org.clprolf.smu.entities.SmuNumber;
 import org.clprolf.smu.workers.SmuEngineWorker;
 import org.clprolf.smu.workers.SmuNetworkStore;
 
+/**
+ * SmuEngine v1.6 20261210 - Author Sabri Koffler MIT license
+ */
 @ClWorker
 public class Main {
     public static void main(String[] args) {

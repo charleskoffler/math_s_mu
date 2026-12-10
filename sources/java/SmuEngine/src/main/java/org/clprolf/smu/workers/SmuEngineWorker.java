@@ -33,4 +33,22 @@ public interface SmuEngineWorker {
                            Set<Long> rootsA, Set<Long> rootsB, Set<Long> sharedRoots);
 
     void displayEuclidResult(int gcdValue, SmuNumber result);
+
+    void logHybridAddition(
+            SmuNumber a,
+            SmuNumber b,
+            SmuNumber commonGcd,
+            long u,
+            long v,
+            SmuNumber residueSumStrata
+    );
+
+    void logHybridSubtraction(
+            SmuNumber a,
+            SmuNumber b,
+            SmuNumber commonGcd,
+            long u,
+            long v,
+            SmuNumber residueDiffStrata
+    );
 }

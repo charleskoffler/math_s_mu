@@ -180,59 +180,6 @@ public class SmuEngineImpl implements SmuEngine {
     }
 
     @Override
-    public SmuNumber gcd(SmuNumber a, SmuNumber b) {
-        if (a == null || b == null) {
-            throw new IllegalArgumentException("Operands must not be null");
-        }
-        List<Stratum> remA = new ArrayList<>(a.strata());
-        List<Stratum> remB = new ArrayList<>(b.strata());
-        List<Stratum> commonBlocks = new ArrayList<>();
-
-        boolean reduced;
-        do {
-            reduced = false;
-            for (int i = 0; i < remA.size() && !reduced; i++) {
-                Stratum sa = remA.get(i);
-                for (int j = 0; j < remB.size(); j++) {
-                    Stratum sb = remB.get(j);
-
-                    Set<Long> commonRoots = new TreeSet<>(sa.roots());
-                    commonRoots.retainAll(sb.roots());
-
-                    if (!commonRoots.isEmpty()) {
-                        int k = Math.min(sa.exponent(), sb.exponent());
-                        commonBlocks.add(Stratum.of(commonRoots, k));
-
-                        peelBlock(remA, i, commonRoots, k);
-                        peelBlock(remB, j, commonRoots, k);
-
-                        reduced = true;
-                        break;
-                    }
-                }
-            }
-        } while (reduced);
-
-        // Bonus: upon exiting the loop, remA equals a / gcd and remB equals b / gcd
-        return canonicalize(commonBlocks);
-    }
-
-    private void peelBlock(List<Stratum> strata, int index, Set<Long> commonRoots, int k) {
-        Stratum current = strata.remove(index);
-        int remExp = current.exponent() - k;
-
-        Set<Long> remRoots = new TreeSet<>(current.roots());
-        remRoots.removeAll(commonRoots);
-
-        if (!remRoots.isEmpty()) {
-            strata.add(index, Stratum.of(remRoots, current.exponent()));
-        }
-        if (remExp > 0) {
-            strata.add(index, Stratum.of(commonRoots, remExp));
-        }
-    }
-
-    @Override
     public SmuNumber euclidWithSmuTrace(int a, int b, SmuNetworkStore store) {
         if (a <= 0 || b <= 0) {
             throw new IllegalArgumentException("Inputs must be strictly positive");
@@ -261,6 +208,292 @@ public class SmuEngineImpl implements SmuEngine {
         SmuNumber result = (a == 1) ? new SmuNumber(List.of()) : store.get(a);
         smuWorker.displayEuclidResult(a, result);
         return result;
+    }
+
+    @Override
+    public SmuNumber lcm(SmuNumber a, SmuNumber b) {
+        if (a.isOne()) return b;
+        if (b.isOne()) return a;
+        if (a.equals(b)) return a;
+
+        List<Stratum> strataA = a.strata();
+        List<Stratum> strataB = b.strata();
+        List<Stratum> merged = new ArrayList<>(strataA.size() + strataB.size());
+
+        int i = 0;
+        int j = 0;
+        int remA = strataA.getFirst().exponent();
+        int remB = strataB.getFirst().exponent();
+
+        // 1. Level-by-level set union across overlapping stratum heights
+        while (i < strataA.size() && j < strataB.size()) {
+            int slice = Math.min(remA, remB);
+            Set<Long> combinedRoots = unionRoots(
+                    strataA.get(i).roots(),
+                    strataB.get(j).roots()
+            );
+
+            appendOrMergeStratum(merged, combinedRoots, slice);
+
+            remA -= slice;
+            remB -= slice;
+
+            if (remA == 0) {
+                i++;
+                if (i < strataA.size()) {
+                    remA = strataA.get(i).exponent();
+                }
+            }
+            if (remB == 0) {
+                j++;
+                if (j < strataB.size()) {
+                    remB = strataB.get(j).exponent();
+                }
+            }
+        }
+
+        // 2. Append remaining strata from the taller operand (R U emptySet = R)
+        if (i < strataA.size()) {
+            appendOrMergeStratum(merged, strataA.get(i).roots(), remA);
+            for (int k = i + 1; k < strataA.size(); k++) {
+                Stratum tail = strataA.get(k);
+                appendOrMergeStratum(merged, tail.roots(), tail.exponent());
+            }
+        }
+
+        if (j < strataB.size()) {
+            appendOrMergeStratum(merged, strataB.get(j).roots(), remB);
+            for (int k = j + 1; k < strataB.size(); k++) {
+                Stratum tail = strataB.get(k);
+                appendOrMergeStratum(merged, tail.roots(), tail.exponent());
+            }
+        }
+
+        return new SmuNumber(List.copyOf(merged));
+    }
+
+    @Override
+    public SmuNumber gcd(SmuNumber a, SmuNumber b) {
+        if (a.isOne() || b.isOne()) return SmuNumber.ONE;
+        if (a.equals(b)) return a;
+
+        List<Stratum> strataA = a.strata();
+        List<Stratum> strataB = b.strata();
+        List<Stratum> common = new ArrayList<>(Math.min(strataA.size(), strataB.size()));
+
+        int i = 0;
+        int j = 0;
+        int remA = strataA.getFirst().exponent();
+        int remB = strataB.getFirst().exponent();
+
+        // Level-by-level set intersection across overlapping stratum heights
+        while (i < strataA.size() && j < strataB.size()) {
+            int slice = Math.min(remA, remB);
+            Set<Long> sharedRoots = intersectRoots(
+                    strataA.get(i).roots(),
+                    strataB.get(j).roots()
+            );
+
+            // Nested strata guarantee that an empty intersection implies all deeper slices are empty
+            if (sharedRoots.isEmpty()) {
+                break;
+            }
+
+            appendOrMergeStratum(common, sharedRoots, slice);
+
+            remA -= slice;
+            remB -= slice;
+
+            if (remA == 0) {
+                i++;
+                if (i < strataA.size()) {
+                    remA = strataA.get(i).exponent();
+                }
+            }
+            if (remB == 0) {
+                j++;
+                if (j < strataB.size()) {
+                    remB = strataB.get(j).exponent();
+                }
+            }
+        }
+
+        return common.isEmpty() ? SmuNumber.ONE : new SmuNumber(List.copyOf(common));
+    }
+
+    private void appendOrMergeStratum(
+            List<Stratum> target,
+            Set<Long> roots,
+            int exponent) {
+        if (exponent <= 0 || roots.isEmpty()) {
+            return;
+        }
+        if (!target.isEmpty()) {
+            Stratum last = target.getLast();
+            if (last.roots().equals(roots)) {
+                int combinedExp = Math.addExact(last.exponent(), exponent);
+                target.set(target.size() - 1, Stratum.of(last.roots(), combinedExp));
+                return;
+            }
+        }
+        target.add(Stratum.of(roots, exponent));
+    }
+
+    private long toExactLong(SmuNumber number) {
+        if (number.isOne()) {
+            return 1L;
+        }
+        long result = 1L;
+        for (Stratum stratum : number.strata()) {
+            long rootProduct = stratum.reference();
+            if (rootProduct < 0L) {
+                throw new ArithmeticException("Stratum root product exceeds 64-bit capacity.");
+            }
+            int exp = stratum.exponent();
+            for (int i = 0; i < exp; i++) {
+                result = Math.multiplyExact(result, rootProduct);
+            }
+        }
+        return result;
+    }
+
+    private Set<Long> unionRoots(Set<Long> rootsA, Set<Long> rootsB) {
+        Set<Long> union = new TreeSet<>(rootsA);
+        union.addAll(rootsB);
+        return union;
+    }
+
+    private Set<Long> intersectRoots(Set<Long> rootsA, Set<Long> rootsB) {
+        Set<Long> intersection = new TreeSet<>(rootsA);
+        intersection.retainAll(rootsB);
+        return intersection;
+    }
+
+    @Override
+    public SmuNumber add(SmuNumber a, SmuNumber b) {
+        // 1. Extract the common multiplicative core G = gcd(a, b) in O(m)
+        SmuNumber common = gcd(a, b);
+
+        // 2. Compute coprime residues: u = a / G, v = b / G
+        SmuNumber uSmu = divide(a, common).numerator();
+        SmuNumber vSmu = divide(b, common).numerator();
+
+        // 3. Cross the scalar additive bridge with strict 64-bit overflow checks
+        long u = toExactLong(uSmu);
+        long v = toExactLong(vSmu);
+        long residueSum;
+        try {
+            residueSum = Math.addExact(u, v);
+        } catch (ArithmeticException e) {
+            throw new ArithmeticException(
+                    "Irreducible coprime residue (u + v) overflows 64-bit scalar capacity."
+            );
+        }
+
+        // 4. Re-ingest the scalar sum into the S_mu network store
+        SmuNumber sumStrata;
+        try {
+            sumStrata = store.get(residueSum);
+        } catch (RuntimeException e) {
+            throw new ArithmeticException(
+                    "Irreducible coprime residue (" + residueSum + ") exceeds SmuNetworkStore boundary."
+            );
+        }
+
+        smuWorker.logHybridAddition(a, b, common, u, v, sumStrata);
+
+        // 5. Structural re-multiplication: G * (u + v)
+        return multiply(common, sumStrata);
+    }
+
+    @Override
+    public SmuFraction add(SmuFraction f1, SmuFraction f2) {
+        SmuFraction s1 = simplify(f1);
+        SmuFraction s2 = simplify(f2);
+
+        // 1. Structural common denominator: L = lcm(B, D)
+        SmuNumber commonDenom = lcm(s1.denominator(), s2.denominator());
+
+        // 2. Align numerators without positional expansion
+        SmuNumber factor1 = divide(commonDenom, s1.denominator()).numerator();
+        SmuNumber factor2 = divide(commonDenom, s2.denominator()).numerator();
+
+        SmuNumber adjustedNum1 = multiply(s1.numerator(), factor1);
+        SmuNumber adjustedNum2 = multiply(s2.numerator(), factor2);
+
+        // 3. Hybrid addition of aligned numerators (automatically factors out their GCD)
+        SmuNumber rawNumeratorSum = add(adjustedNum1, adjustedNum2);
+
+        // 4. Final reduction in case (u + v) shares prime roots with L
+        return simplify(new SmuFraction(rawNumeratorSum, commonDenom));
+    }
+
+    @Override
+    public SmuNumber subtract(SmuNumber a, SmuNumber b) {
+        // 1. Fast O(m) short-circuit when a == b (zero is outside the strictly positive domain)
+        if (a.equals(b)) {
+            throw new ArithmeticException(
+                    "Difference is zero (a == b): S_mu domain is restricted to strictly positive values."
+            );
+        }
+
+        // 2. Extract the common multiplicative core G = gcd(a, b)
+        SmuNumber common = gcd(a, b);
+
+        // 3. Compute coprime residues: u = a / G, v = b / G
+        SmuNumber uSmu = divide(a, common).numerator();
+        SmuNumber vSmu = divide(b, common).numerator();
+
+        // 4. Scalar evaluation and strict positivity check (u > v)
+        long u = toExactLong(uSmu);
+        long v = toExactLong(vSmu);
+
+        if (u <= v) {
+            throw new ArithmeticException(
+                    "Non-positive difference (u <= v: " + u + " <= " + v + "): " +
+                            "S_mu domain is restricted to strictly positive values."
+            );
+        }
+
+        // Guaranteed overflow-free since 1 <= (u - v) < u <= Long.MAX_VALUE
+        long residueDiff = u - v;
+
+        // 5. Re-ingest the scalar difference into the S_mu network store
+        SmuNumber diffStrata;
+        try {
+            diffStrata = store.get(residueDiff);
+        } catch (RuntimeException e) {
+            throw new ArithmeticException(
+                    "Irreducible coprime residue (" + residueDiff + ") exceeds SmuNetworkStore boundary."
+            );
+        }
+
+        smuWorker.logHybridSubtraction(a, b, common, u, v, diffStrata);
+
+        // 6. Structural re-multiplication: G * (u - v)
+        return multiply(common, diffStrata);
+    }
+
+    @Override
+    public SmuFraction subtract(SmuFraction f1, SmuFraction f2) {
+        SmuFraction s1 = simplify(f1);
+        SmuFraction s2 = simplify(f2);
+
+        // 1. Structural common denominator: L = lcm(B, D)
+        SmuNumber commonDenom = lcm(s1.denominator(), s2.denominator());
+
+        // 2. Align numerators without positional expansion
+        SmuNumber factor1 = divide(commonDenom, s1.denominator()).numerator();
+        SmuNumber factor2 = divide(commonDenom, s2.denominator()).numerator();
+
+        SmuNumber adjustedNum1 = multiply(s1.numerator(), factor1);
+        SmuNumber adjustedNum2 = multiply(s2.numerator(), factor2);
+
+        // 3. Hybrid subtraction (enforces u > v and extracts the GCD of aligned numerators)
+        SmuNumber rawNumeratorDiff = subtract(adjustedNum1, adjustedNum2);
+
+        // 4. Final reduction to absorb any new shared factors between (u - v) and L
+        return simplify(new SmuFraction(rawNumeratorDiff, commonDenom));
     }
 
     private Set<Long> extractAllRoots(SmuNumber n) {

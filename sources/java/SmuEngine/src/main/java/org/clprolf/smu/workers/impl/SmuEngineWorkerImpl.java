@@ -77,4 +77,32 @@ public class SmuEngineWorkerImpl implements SmuEngineWorker {
     public void displayEuclidResult(int gcdValue, SmuNumber result) {
         System.out.println("Final result: " + gcdValue + " -> " + result);
     }
+
+    @Override
+    public void logHybridAddition(
+            SmuNumber a,
+            SmuNumber b,
+            SmuNumber commonGcd,
+            long u,
+            long v,
+            SmuNumber residueSumStrata) {
+        System.out.println("[S_mu Hybrid Addition]");
+        System.out.println("  Operands      : " + a + "  +  " + b);
+        System.out.println("  Extracted GCD : " + commonGcd + " (" + commonGcd.toParenthesizedForm() + ")");
+        System.out.println("  Scalar Bridge : " + u + " + " + v + " = " + (u + v) + " -> " + residueSumStrata);
+    }
+
+    @Override
+    public void logHybridSubtraction(
+            SmuNumber a,
+            SmuNumber b,
+            SmuNumber commonGcd,
+            long u,
+            long v,
+            SmuNumber residueDiffStrata) {
+        System.out.println("[S_mu Hybrid Subtraction]");
+        System.out.println("  Operands      : " + a + "  -  " + b);
+        System.out.println("  Extracted GCD : " + commonGcd + " (" + commonGcd.toParenthesizedForm() + ")");
+        System.out.println("  Scalar Bridge : " + u + " - " + v + " = " + (u - v) + " -> " + residueDiffStrata);
+    }
 }

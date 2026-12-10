@@ -303,7 +303,6 @@ public class SmuEngineImplTest {
     @Test
     @DisplayName("Exact binomial coefficient C(50, 25) from 65-digit factorials without positional materialization")
     void shouldComputeExactCentralBinomialCoefficient() {
-        SmuNetworkStore store = new SmuNetworkStoreImpl(100);
 
         SmuNumber fact50 = engine.factorial(50); // ~3.04 * 10^64 (65 digits)
         SmuNumber fact25 = engine.factorial(25); // ~1.55 * 10^25 (26 digits)
@@ -340,6 +339,158 @@ public class SmuEngineImplTest {
         SmuNumber giantA = engine.pow(store.get(30), 1_000_000_000);
         SmuNumber giantB = engine.pow(store.get(6), 1_000_000_000);
         assertEquals(giantB, engine.gcd(giantA, giantB));
+    }
+
+    @Test
+    @DisplayName("GCD merges consecutive identical intersection slices: gcd(12, 4) -> 2^2")
+    void shouldMergeConsecutiveIdenticalSlicesInGcd() {
+        SmuNumber n12 = store.get(12); // (2*3)^1 · 2^1
+        SmuNumber n4 = store.get(4);   // 2^2
+
+        SmuNumber result = engine.gcd(n12, n4);
+
+        assertEquals("2^2", result.toString());
+    }
+
+    @Test
+    @DisplayName("Native LCM via stratum union merges composite bases: lcm(12, 18) -> 6^2")
+    void shouldComputeLcmByFusingDisjointRootsIntoCompositeStrata() {
+        SmuNumber n12 = store.get(12); // (2*3)^1 · 2^1
+        SmuNumber n18 = store.get(18); // (2*3)^1 · 3^1
+
+        SmuNumber result = engine.lcm(n12, n18);
+
+        assertEquals("6^2", result.toString());
+    }
+
+    @Test
+    @DisplayName("Native LCM with asymmetric heights: lcm(2^5, 6^2) -> 6^2 · 2^3")
+    void shouldPreserveTallerTailStrataInLcm() {
+        SmuNumber pow2 = engine.pow(store.get(2), 5);
+        SmuNumber pow6 = engine.pow(store.get(6), 2);
+
+        SmuNumber result = engine.lcm(pow2, pow6);
+
+        assertEquals("6^2 · 2^3", result.toString());
+    }
+
+    @Test
+    @DisplayName("Native LCM at astronomical scale in O(1) stratum pass: lcm(30^10^9, 6^10^9) -> 30^10^9")
+    void shouldComputeAstronomicalLcmWithoutDivision() {
+        SmuNumber giant30 = engine.pow(store.get(30), 1_000_000_000);
+        SmuNumber giant6 = engine.pow(store.get(6), 1_000_000_000);
+
+        SmuNumber result = engine.lcm(giant30, giant6);
+
+        assertEquals(giant30, result);
+    }
+
+
+    /* */
+
+    @Test
+    @DisplayName("Hybrid addition at astronomical scale: (5 * 35^10^9)/12 + (7 * 35^10^9)/18 -> (35^10^9 · 29^1) / (6^2)")
+    void shouldAddAstronomicalFractionsByExtractingCommonStrata() {
+        SmuNetworkStore smallStore = new SmuNetworkStoreImpl(100);
+        SmuEngine localEngine = new SmuEngineImpl(new SmuEngineWorkerImpl(smallStore), false);
+
+        // 35 = 5 * 7 is coprime to 12 and 18, so 6^2 remains irreducible in the denominator
+        SmuNumber giantFactor = localEngine.pow(smallStore.get(35), 1_000_000_000);
+
+        SmuFraction f1 = new SmuFraction(
+                localEngine.multiply(smallStore.get(5), giantFactor),
+                smallStore.get(12)
+        );
+        SmuFraction f2 = new SmuFraction(
+                localEngine.multiply(smallStore.get(7), giantFactor),
+                smallStore.get(18)
+        );
+
+        SmuFraction sum = localEngine.add(f1, f2);
+
+        SmuNumber expectedNum = localEngine.multiply(giantFactor, smallStore.get(29));
+        assertAll(
+                () -> assertEquals(expectedNum, sum.numerator()),
+                () -> assertEquals("6^2", sum.denominator().toString())
+        );
+    }
+
+    @Test
+    @DisplayName("Hybrid addition with post-sum simplification: 1/6 + 1/3 -> 1/2")
+    void shouldSimplifyFractionWhenResidueSumSharesFactorsWithCommonDenominator() {
+        SmuFraction f1 = store.fraction(1, 6);
+        SmuFraction f2 = store.fraction(1, 3);
+
+        SmuFraction sum = engine.add(f1, f2);
+
+        assertAll(
+                () -> assertTrue(sum.numerator().isOne()),
+                () -> assertEquals("2^1", sum.denominator().toString())
+        );
+    }
+
+    @Test
+    @DisplayName("Graceful boundary failure on irreducible coprime giants: 2^10^9 + 3^10^9")
+    void shouldFailFastWhenCoprimeResidueExceedsNetworkBoundary() {
+        SmuNumber giant2 = engine.pow(store.get(2), 1_000_000_000);
+        SmuNumber giant3 = engine.pow(store.get(3), 1_000_000_000);
+
+        assertThrows(
+                ArithmeticException.class,
+                () -> engine.add(giant2, giant3)
+        );
+    }
+
+    @Test
+    @DisplayName("Hybrid subtraction at astronomical scale: (5 * 35^10^9)/12 - (7 * 35^10^9)/18 -> 35^10^9 / 6^2")
+    void shouldSubtractAstronomicalFractionsWithUnitResidue() {
+        SmuNetworkStore smallStore = new SmuNetworkStoreImpl(100);
+        SmuEngine localEngine = new SmuEngineImpl(new SmuEngineWorkerImpl(smallStore), false);
+
+        SmuNumber giantFactor = localEngine.pow(smallStore.get(35), 1_000_000_000);
+
+        SmuFraction f1 = new SmuFraction(
+                localEngine.multiply(smallStore.get(5), giantFactor),
+                smallStore.get(12)
+        );
+        SmuFraction f2 = new SmuFraction(
+                localEngine.multiply(smallStore.get(7), giantFactor),
+                smallStore.get(18)
+        );
+
+        SmuFraction diff = localEngine.subtract(f1, f2);
+
+        assertAll(
+                () -> assertEquals(giantFactor, diff.numerator()),
+                () -> assertEquals("6^2", diff.denominator().toString())
+        );
+    }
+
+    @Test
+    @DisplayName("Hybrid subtraction with post-difference fraction simplification: 5/6 - 1/6 -> 2/3")
+    void shouldSimplifyFractionAfterHybridSubtraction() {
+        SmuFraction f1 = store.fraction(5, 6);
+        SmuFraction f2 = store.fraction(1, 6);
+
+        SmuFraction diff = engine.subtract(f1, f2);
+
+        assertAll(
+                () -> assertEquals("2^1", diff.numerator().toString()),
+                () -> assertEquals("3^1", diff.denominator().toString())
+        );
+    }
+
+    @Test
+    @DisplayName("Domain boundary: reject zero or negative difference (u <= v)")
+    void shouldRejectNonPositiveSubtractionResults() {
+        SmuNumber giant = engine.pow(store.get(30), 1_000_000_000);
+        SmuFraction smaller = store.fraction(1, 3);
+        SmuFraction larger = store.fraction(1, 2);
+
+        assertAll(
+                () -> assertThrows(ArithmeticException.class, () -> engine.subtract(giant, giant)),
+                () -> assertThrows(ArithmeticException.class, () -> engine.subtract(smaller, larger))
+        );
     }
 
     /* */

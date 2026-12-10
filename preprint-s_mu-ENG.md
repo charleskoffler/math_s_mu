@@ -2,7 +2,7 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.4
+**Document Version:** v2.5
 
 * **Primary Discipline:** Metamathematics
 
@@ -583,17 +583,47 @@ Unlike general multiplication—which merges distinct prime supports and require
 
 Beyond isolated powers, the $\mathcal{S}_\mu$ representation naturally extends to the exact evaluation of factorials and combinatorial coefficients. A factorial $n! = \prod_{i=2}^{n} i$ is assembled through successive stratified multiplications from the $\mathcal{O}(1)$ precomputed entries of `SmuNetworkStore`, without ever materializing its positional digits. This construction yields immediate structural compression: all prime factors in $(\lfloor n/2 \rfloor, n]$ share an exponent of $1$ and coalesce into a single square-free base stratum $R_1$. Computationally, evaluating a binomial coefficient $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ no longer requires interleaving multiplications and divisions to prevent intermediate overflow: numerator and denominator are instantiated independently in canonical form and reduced in a single pass via exact stratum cancellation (`divide`). Within the reference implementation using signed 64-bit (`long`) base identifiers, this mechanism directly handles magnitudes such as $50!$ (65 decimal digits, far exceeding primitive integer bounds) and resolves $\binom{50}{25} = 126\,410\,606\,437\,752$ exactly.
 
-### 10. Theoretical Positioning: Between Positional Numeration and Computer Algebra Systems
+### 10. Set-Theoretic Duality: GCD and LCM via Strata
+
+In $\mathcal{S}_\mu$, every positive integer is represented as a nested sequence of square-free prime-root sets $S_1 \supseteq S_2 \supseteq \dots \supseteq S_k$, each paired with a multiplicity exponent. This representation turns GCD and LCM into two strictly symmetric, level-by-level set operations:
+
+* **GCD as Set Intersection:** At each stratum slice, the engine retains only prime roots present in both operands ($S_{A, i} \cap S_{B, i}$), isolating their shared multiplicative core.
+* **LCM as Set Union (Composition):** At each stratum slice, the engine takes the union of prime roots present in either operand ($S_{A, i} \cup S_{B, i}$). Disjoint roots naturally compose into a single composite stratum, and any adjacent strata sharing identical root sets immediately coalesce by summing their exponents.
+
+**Worked Example on $12$ and $18$:**
+* Canonical forms: $12 = (2 \cdot 3)^1 \cdot 2^1$ and $18 = (2 \cdot 3)^1 \cdot 3^1$.
+* **$\gcd(12, 18)$:** Level 1 intersection $\{2, 3\} \cap \{2, 3\} = \{2, 3\}$; level 2 intersection $\{2\} \cap \{3\} = \emptyset$. Result: $6^1 = 6$.
+* **$\operatorname{lcm}(12, 18)$:** Level 1 union $\{2, 3\} \cup \{2, 3\} = \{2, 3\}$; level 2 union $\{2\} \cup \{3\} = \{2, 3\}$. Both consecutive identical strata merge into $(2 \cdot 3)^2 = 6^2 = 36$, avoiding any intermediate expansion such as $12 \times 18 = 216$.
+
+Algorithmically, both operations run in a single synchronized two-pointer pass over the stratum lists in $O(m_A + m_B)$ time, completely independent of the operands' numerical magnitude (e.g., $\operatorname{lcm}(30^{10^9}, 6^{10^9}) = 30^{10^9}$ in $O(1)$ stratum steps).
+
+## 11. Hybrid Addition and Subtraction via Network Re-Ingestion
+
+A purely multiplicative representation cannot directly evaluate an irreducible sum of two large coprime integers (such as $2^{10^9} + 3^{10^9}$), because addition breaks factor structure and introduces new prime factors absent from both operands and their product. In practical rational arithmetic, however, terms almost always share substantial multiplicative cores.
+
+Rather than abandoning stratified representation whenever addition or subtraction occurs, `SmuEngine` executes a **three-stage hybrid pipeline** that isolates the additive step on the smallest possible coprime residue:
+
+1. **Structural Alignment and Factor Extraction in $\mathcal{S}_\mu$:** To compute $\frac{A}{B} \pm \frac{C}{D}$, the engine finds the common denominator $L = \operatorname{lcm}(B, D)$ via stratum union, aligns the numerators without expanding exponents, and factors out their shared core $G = \gcd(\text{num}_1, \text{num}_2)$ in $O(m)$ time.
+2. **Scalar Bridge on Coprime Residues:** Only the reduced, coprime quotients $u = \text{num}_1 / G$ and $v = \text{num}_2 / G$ cross into standard 64-bit scalar arithmetic to compute $u + v$ (or $u - v$, enforcing $u > v$ to stay within $\mathbb{Q}_{>0}$).
+3. **Network Re-Ingestion via `SmuNetworkStore`:** As long as the scalar residue $u \pm v$ lies within the precomputed graph boundary (e.g., $\le 1\,500\,000$), `store.get(u ± v)` maps it back into canonical strata in $O(1)$ lookup time. The engine then re-multiplies this stratum block by $G$ and reduces the resulting fraction against $L$.
+
+**Astronomical-Scale Example:**
+$$\frac{5 \cdot 35^{10^9}}{12} + \frac{7 \cdot 35^{10^9}}{18} = 35^{10^9} \cdot \left(\frac{3 \cdot 5 + 2 \cdot 7}{6^2}\right) = \frac{35^{10^9} \cdot 29^1}{6^2}$$
+The astronomical core $35^{10^9}$ (over one billion decimal digits) is never expanded; scalar addition operates solely on $15 + 14 = 29$, which is immediately re-ingested from the network store.
+
+**Graceful Boundary Degradation:** Whenever the irreducible residue $u \pm v$ exceeds the `SmuNetworkStore` capacity (as in $2^{10^9} + 3^{10^9}$, where $G = 1$ leaves both powers unreduced), the engine detects the boundary condition immediately and delegates cleanly to classical positional or symbolic fallbacks.
+
+### 12. Theoretical Positioning: Between Positional Numeration and Computer Algebra Systems
 
 Theoretically, the $\mathcal{S}_\mu$ model occupies a distinct position at the intersection of two traditionally separate paradigms: positional numeral systems and Computer Algebra Systems (CAS). On the one hand, classical positional notations guarantee **canonical uniqueness** for every integer, yet rely on *additive* generation from an external radix that obscures multiplicative structure and requires explicit digit materialization. On the other hand, computer algebra systems preserve **multiplicative legibility** by manipulating unevaluated symbolic expressions, but sacrifice canonicity: a single integer admits infinitely many distinct syntax trees (such as $18$, $2 \cdot 9$, or $2 \cdot 3^2$), whose equivalence depends on heuristic rewriting rules operating atop an underlying binary storage. The $\mathcal{S}_\mu$ framework bridges both paradigms by establishing a **canonical numeral representation system with multiplicative generation**: every integer $N \ge 2$ possesses a unique stratified representation $\prod_{i=1}^{m} R_i^{k_i}$ ($R_{i+1} \subset R_i$), enabling deterministic, exact multiplicative arithmetic directly on the number's intrinsic anatomy without symbolic heuristics or memory blowup.
 
-### 11. Synthesis of the Software Contribution
+### 13. Synthesis of the Software Contribution
 
-By replacing reflexive divisibility with a relational grammar grounded in strict root extraction, the $\mathcal{S}_\mu$ model shifts the perspective on natural integers: prime factorization no longer acts as the ultimate canonical form, serving instead as a transient state in favor of a stratified anatomy ($n = s \cdot R^k$) organized into strictly nested square-free bases ($R_{i+1} \subset R_i$).
+By replacing reflexive divisibility with a relational grammar grounded in strict root extraction, the $\mathcal{S}_\mu$ model shifts the perspective on natural numbers: prime factorization no longer serves as the ultimate canonical form, but rather as a transient state toward a stratified anatomy ($n = s \cdot R^k$) organized into strictly nested square-free bases ($R_{i+1} \subset R_i$).
 
-This architecture gives rise to a genuine numerical representation format that highlights the fundamental complementarity between two modes of generating magnitude. Classical positional systems generate numbers *additively* from an external base: they make addition and direct magnitude comparison immediate, at the cost of complete opacity regarding divisors and a memory footprint proportional to digit length. Conversely, the $\mathcal{S}_\mu$ stratified format generates magnitude *multiplicatively* from the integer's own intrinsic bases: while less suited to direct addition, it excels wherever multiplicative structure dominates, enabling the direct multiplication of integers without overflow while immediately preserving their stratified anatomy, exact $k$-th roots, and the compactness of large powers.
+This architecture yields a genuine numerical representation format that illuminates the fundamental complementarity between two modes of magnitude generation. Classical positional systems generate numbers *additively* from an external base: they make irreducible addition and direct order-of-magnitude comparison immediate, at the cost of complete opacity regarding divisors and a memory footprint proportional to digit count. Conversely, the stratified format of $\mathcal{S}_\mu$ generates magnitude *multiplicatively* from the number's intrinsic landmarks: while it delegates the addition of coprime residues to a network-bounded scalar bridge, it excels wherever multiplicative structure dominates, enabling overflow-free integer multiplication while immediately preserving stratified anatomy, exact $k$-th roots, and the compactness of high powers.
 
-The reference implementation `SmuEngine` demonstrates that these principles translate directly into operational software, capable of assembling large integer products (`SmuNumber`) as well as reducing rational numbers in a white-box manner through the orthogonal splitting of strata, without invoking Euclidean division. Without seeking to displace positional arithmetic in everyday computation, this representation delivers a concrete computational advantage whenever large multiplicative structures are involved—such as in combinatorics, exact computer algebra, or chained probability ratios—by avoiding both the materialization of massive intermediate integers and expensive multi-thousand-digit GCD operations.
+The reference implementation `SmuEngine` demonstrates that these principles translate directly into operational software mechanics, capable of assembling large integer products (`SmuNumber`), extracting their GCD and LCM via straightforward set intersection or union across strata, and operating on rationals in a white-box manner—including pre-factored additions and subtractions—without resorting to Euclidean division. Without claiming to replace positional arithmetic in everyday tasks, this representation provides a tangible computational advantage whenever large multiplicative structures are manipulated—such as in combinatorics, exact computer algebra, or chains of probabilistic ratios—by avoiding both the materialization of giant intermediate integers and costly multi-thousand-digit GCD computations.
 
 ---
 
