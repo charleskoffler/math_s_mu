@@ -2,7 +2,7 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.6
+**Document Version:** v2.7
 
 * **Primary Discipline:** Metamathematics
 
@@ -12,7 +12,8 @@
 
 ## Abstract
 
-This paper proposes a declarative and timeless formalization of the qualification of prime numbers within the formal system $\mathcal{S}_{\mu}$. Rather than viewing multiplication solely in its computational and functional dimension, the system treats it as a primitive relation already given over the domain $\mathbb{N}_{\ge 2}$. Upon this relational foundation, a strict multiple is defined as an integer produced by multiplication ($N = x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$, where $x$ is the root and $y$ its co-factor), and a prime number is negatively defined as an integer that is not a strict multiple—in other words, an integer that is not produced by multiplication within this domain. The precedence of multiplication eliminates any definitional circularity and establishes a static, flat network. Dispensing with any operation of division or destructive elimination, the relational predicate $\text{StrictMultiples}$ allows for the definition of a genuine function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ that associates each given integer $N$ with a unique finite set $\text{Roots}(N) = \{d_1, \dots, d_n\}$: this set is empty ($\emptyset$) if and only if $N$ is prime, and directly constitutes for every composite integer its flat, single-level canonical root decomposition, without exponents or repetition of multiplicity. By descent on the quantitative surplus, this decomposition extends to the **Multiplicative Stratification Theorem**, establishing that every integer $N \ge 2$ admits a unique representation as nested strata $N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}$ with strictly nested square-free bases. Positioned at the interface between purely multiplicative arithmetic and declarative computer science, this formalism provides a grammar of invariants directly applicable to static typing, symbolic computation, and the cognitive apprehension of integers. As a software application and validation, these principles are translated into a Java/Clprolf reference engine (`SmuEngine`) implementing exact morphological rational arithmetic through nested strata, without Euclidean division or intermediate overflow.
+This paper proposes a declarative and timeless formalization of the qualification of prime numbers within the formal system $\mathcal{S}_{\mu}$. Rather than viewing multiplication solely in its computational and functional dimension, the system treats it as a primitive relation already given over the domain $\mathbb{N}_{\ge 2}$. Upon this relational foundation, a strict multiple is defined as an integer produced by multiplication ($N = x \cdot y$ with $x, y \in \mathbb{N}_{\ge 2}$, where $x$ is the root and $y$ its co-factor), and a prime number is negatively defined as an integer that is not a strict multiple—in other words, an integer that is not produced by multiplication within this domain. The precedence of multiplication eliminates any definitional circularity and establishes a static, flat network. Dispensing with any operation of division or destructive elimination, the relational predicate $\text{StrictMultiples}$ allows for the definition of a genuine function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ that associates each given integer $N$ with a unique finite set $\text{Roots}(N) = \{d_1, \dots, d_n\}$: this set is empty ($\emptyset$) if and only if $N$ is prime, and directly constitutes for every composite integer its flat, single-level canonical root decomposition, without exponents or repetition of multiplicity. By descent on the quantitative surplus down to a non-composite residue ($s = 1$ or $s$ prime), this decomposition extends to the **Multiplicative Stratification Theorem**, establishing that every integer $N \ge 2$ admits a unique representation as nested strata $N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s$ with strictly nested square-free references. Positioned at the interface between purely multiplicative arithmetic and declarative computer science, this formalism provides a grammar of invariants directly applicable to static typing, symbolic computation, and the cognitive apprehension of integers. As a software application and validation, these principles are translated into a Java/Clprolf reference engine (`SmuEngine`) implementing exact morphological rational arithmetic through nested strata, without Euclidean division or intermediate overflow.
+
 
 ---
 
@@ -349,54 +350,64 @@ By replacing that geometric image with an internal reading of a number's archite
 
 ### Generalization by Descent on the Surplus: The Multiplicative Stratification Theorem
 
-In the decomposition $n = s \cdot R^k$ established above, the primitive reference $R$ captures in a single block the totality of the active roots of $n$, while the surplus $s$ gathers the quantitative excess remaining beyond the uniform tier $k$. Whenever $s > 1$, the roots composing $s$ necessarily belong to $\text{Roots}(n)$: because multiplication introduces no extraneous roots and the maximality of $k$ ensures that $R$ does not divide $s$, the surplus $s$ is strictly smaller than $n$ ($1 \le s < n$) and draws solely upon a strict subset of the roots of $R$.
+In the decomposition $n = s \cdot R^k$ established above for any composite integer $n$, the primitive reference $R = \prod_{p \in \text{Roots}(n)} p$ captures in a single block the totality of the active roots of $n$, while the surplus $s$ gathers the quantitative excess remaining beyond the uniform tier $k$. Whenever $s > 1$, the roots composing $s$ necessarily belong to $\text{Roots}(n)$: because multiplication introduces no extraneous roots and the maximality of $k$ ensures that $R$ does not divide $s$, the surplus $s$ is strictly smaller than $n$ ($1 \le s < n$) and draws solely upon a strict subset of the roots of $R$.
 
-A classical representation that isolates each prime power $p_i^{a_i}$ splits an integer into independent columns ordered by prime magnitude: the exponents $a_i$ remain decoupled, so that the horizontal levels of an integer can only be reconstructed *a posteriori* by externally sorting exponents and computing successive differences. Conversely, in $\mathcal{S}_\mu$, taking the **complete reference** of an integer's roots as the primary object immediately couples all of its generators: repeatedly extracting the maximal reference from each successive surplus until terminating at $1$ naturally gives rise to a canonical hierarchy of nested strata.
-
-To unify this notation across the entire domain $\mathbb{N}_{\ge 2}$ while preserving intact the defining property $\text{Roots}(p) = \emptyset$ of irreducible sources, we simply adopt the convention that a prime number $p$ is written as an elementary single-root stratum of exponent $1$, namely $p = p^1$ ($m = 1$, $R_1 = p$, $k_1 = 1$).
+A classical representation that isolates each prime power $p_i^{a_i}$ splits an integer into independent columns ordered by prime magnitude: the exponents $a_i$ remain decoupled, so that the horizontal levels of an integer can only be reconstructed *a posteriori* by externally sorting exponents and computing successive differences. Conversely, in $\mathcal{S}_\mu$, taking the **complete reference** of the roots of a composite integer as the primary object immediately couples all of its generators: one simply repeats the extraction of the maximal reference from each successive surplus **as long as that surplus remains composite**, and naturally stops the descent as soon as the surplus reaches $1$ or a prime number $p$ (which has no reference since $\text{Roots}(p) = \emptyset$).
 
 #### Multiplicative Stratification Theorem
 
-Every integer $N \in \mathbb{N}_{\ge 2}$ admits a **unique** representation as a product of nested strata:
+Every integer $N \in \mathbb{N}_{\ge 2}$ admits a **unique** representation of the form:
 
-$$
-N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}
-$$
+$$N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s$$
 
-where $m \ge 1$, $k_1, \dots, k_m \in \mathbb{N}_{\ge 1}$, and each base (or reference) $R_i > 1$ is a square-free product of one or more distinct roots such that each subsequent base $R_{i+1}$ is a strict divisor of $R_i$ ($1 < R_{i+1} < R_i$ and $R_{i+1} \mid R_i$).
+where:
+
+* $m \ge 0$ (with $m = 0$ and the empty product equal to $1$ if and only if $N$ is prime);
+* for each $i \in \{1, \dots, m\}$, $k_i \ge 1$ and $R_i > 1$ is a square-free product of one or more distinct roots forming a composite stratum ($R_i^{k_i} \ge 4$), such that whenever $m \ge 2$, each subsequent reference $R_{i+1}$ is a strict divisor of $R_i$ ($1 < R_{i+1} < R_i$ and $R_{i+1} \mid R_i$);
+* the **final surplus** $s$ is not composite—that is, either $s = 1$ or $s = p$ is a prime number ($\text{Roots}(p) = \emptyset$)—and whenever $m \ge 1$ and $s = p$ is prime, $p$ is a strict divisor of the last reference $R_m$ ($p \mid R_m$ and $p < R_m$).
 
 *Proof:*
 
-**1. Existence and termination at $s = 1$:**
+**1. Existence and termination at a non-composite surplus ($s = 1$ or $s$ prime):**
 
-* *Case where $N = p$ is prime:* We have $\text{Roots}(p) = \emptyset$; by the representational convention for irreducible sources, $p$ is written directly as $p = p^1$ ($m = 1$, $R_1 = p$, $k_1 = 1$).
-* *Case where $N$ is composite:* The set $\text{Roots}(N)$ is finite and non-empty. Setting $R_1 = \prod_{r \in \text{Roots}(N)} r$ and extracting the maximal tier $k_1 \ge 1$ such that $R_1^{k_1}$ divides $N$ yields $N = R_1^{k_1} \cdot s_1$ with $1 \le s_1 < N$ (since $R_1^{k_1} \ge 2$). Because every divisor of $s_1$ divides $N$, $s_1$ cannot introduce any root outside $\text{Roots}(N)$; moreover, by the maximality of $k_1$, $R_1$ does not divide $s_1$, ensuring that at least one root of $R_1$ is absent from $s_1$.
+* *Case where $N = p$ is prime:* We have $\text{Roots}(p) = \emptyset$: the integer $p$ possesses no reference and is not decomposed. The representation is written directly with $m = 0$ composite strata and final surplus $s = p$, namely $N = p$.
+* *Case where $N$ is composite:* The set $\text{Roots}(N)$ is finite and non-empty. Setting the leading reference $R_1 = \prod_{p \in \text{Roots}(N)} p$ and extracting the maximal tier $k_1 \ge 1$ such that $R_1^{k_1}$ divides $N$ gives $N = R_1^{k_1} \cdot s_1$ with $1 \le s_1 < N$ (since $R_1^{k_1} \ge 4$, $N$ being composite). Because every prime divisor of $s_1$ divides $N$, $s_1$ involves no root outside $\text{Roots}(N)$; moreover, by the maximality of $k_1$, $R_1$ does not divide $s_1$, ensuring that at least one root of $R_1$ is absent from $s_1$.
 
-As long as the current surplus $s_i$ satisfies $s_i > 1$, we apply the same principle: if $s_i$ is composite ($\text{Roots}(s_i) \neq \emptyset$), we form its complete reference $R_{i+1} = \prod_{r \in \text{Roots}(s_i)} r$ and extract $s_i = R_{i+1}^{k_{i+1}} \cdot s_{i+1}$; if $s_i = p$ is prime ($\text{Roots}(p) = \emptyset$), this lone surviving root forms the final stratum $p^1$ ($R_m = p$, $k_m = 1$), leaving $s_m = 1$.
+As long as the current surplus $s_i$ is **composite** ($\text{Roots}(s_i) \neq \emptyset$), we apply the exact same principle: we form its complete reference $R_{i+1} = \prod_{p \in \text{Roots}(s_i)} p$ and extract the maximal tier $k_{i+1} \ge 1$ such that $s_i = R_{i+1}^{k_{i+1}} \cdot s_{i+1}$. At each step:
 
-At each level, the number of distinct roots strictly decreases, the residual exponents of the surviving roots strictly decrease, and the numerical value of the surplus strictly decreases in $\mathbb{N}_{\ge 1}$ ($N > s_1 > s_2 > \dots \ge 1$). Because the initial set $\text{Roots}(N)$ is finite, this descent necessarily reaches either a composite surplus whose remaining roots all share the exact same residual exponent $k_m$ (absorbed in a single block by $R_m^{k_m}$) or a prime surplus $p$ (absorbed by $p^1$), terminating at $s_m = 1$ in at most $m \le |\text{Roots}(N)|$ steps:
+* the number of distinct roots in the surplus strictly decreases ($\vert{}\text{Roots}(s_{i+1})\vert{} < \vert{}\text{Roots}(s_i)\vert{}$);
+* the numerical value of the surplus strictly decreases in $\mathbb{N}_{\ge 1}$ ($N > s_1 > s_2 > \dots \ge 1$).
 
-$$
-N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}
-$$
+Because the initial set $\text{Roots}(N)$ is finite, this descent necessarily stops in a finite number $m \ge 1$ of steps as soon as the surplus $s = s_m$ ceases to be composite, that is, either when $s = 1$ or when $s = p$ is a prime number ($\text{Roots}(p) = \emptyset$). In the latter case, $p$ divides $s_{m-1} = R_m^{k_m} \cdot p$, so $p \in \text{Roots}(s_{m-1})$ and $p \mid R_m$; furthermore, $p < R_m$ strictly, otherwise $s_{m-1} = R_m^{k_m + 1}$ would contradict the maximality of $k_m$. We thus obtain:
+
+$$N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s$$
 
 **2. Uniqueness:**
 
-If $N = p$ is prime, any representation $p = Q_1^{l_1} \cdots Q_r^{l_r}$ with $Q_i > 1$ and $l_i \ge 1$ forces $r = 1$, $l_1 = 1$, and $Q_1 = p$ by the irreducibility of $p$.
+* *Case where $N = p$ is prime:* Since every stratum $R_i^{k_i}$ in a valid representation satisfies $R_i^{k_i} \ge 4$ (composite), no stratum can divide the prime $p$. Hence $m = 0$ and $s = p$ necessarily.
+* *Case where $N$ is composite:* Suppose $N$ admits two valid stratified representations:
 
-Suppose now that $N$ is composite and admits two valid stratified representations:
+$$N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s = Q_1^{l_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r} \cdot s'$$
 
-$$
-N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} = Q_1^{l_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r}
-$$
+Since $N$ is composite whereas $s$ and $s'$ are non-composite ($1$ or prime), we necessarily have $m \ge 1$ and $r \ge 1$.
 
-* *Uniqueness of the leading base ($R_1 = Q_1$):* By strict nested divisibility ($R_{i+1} \mid R_i$), no subsequent stratum introduces any new root: the distinct prime factors of $N$ are precisely those composing $R_1$, and likewise those composing $Q_1$. Since both bases are square-free products of the exact same distinct roots in $\text{Roots}(N)$, we obtain $R_1 = Q_1$.
+* *Uniqueness of the leading reference ($R_1 = Q_1$):* By strict nested divisibility ($R_{i+1} \mid R_i$) and the condition $s \mid R_m$ when $s$ is prime, neither subsequent strata nor the final surplus $s$ introduce any new root: the distinct prime factors of $N$ are precisely those composing $R_1$, and likewise those composing $Q_1$. Since both references are square-free products of the exact same distinct roots in $\text{Roots}(N)$, we get $R_1 = Q_1 = \prod_{p \in \text{Roots}(N)} p$.
 * *Uniqueness of the leading height ($k_1 = l_1$):* If $k_1 < l_1$, canceling $R_1^{k_1} = Q_1^{k_1}$ leaves:
-  $$
-  R_2^{k_2} \cdots R_m^{k_m} = R_1^{l_1 - k_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r}
-  $$
-  Since $l_1 - k_1 \ge 1$, $R_1$ would divide the left surplus $s_1 = R_2^{k_2} \cdots R_m^{k_m}$. Yet if $m = 1$ ($s_1 = 1$), $R_1 > 1$ cannot divide $1$; and if $m \ge 2$, every prime factor of $s_1$ divides $R_2$, which is a strict divisor of $R_1$, so $R_1$ cannot divide $s_1$. By symmetry, $k_1 > l_1$ is excluded; hence $k_1 = l_1$.
-* *Uniqueness of subsequent strata:* Canceling $R_1^{k_1} = Q_1^{l_1}$ leaves the equality of the two surpluses $s_1 = s'_1$. Repeating the exact same argument step by step until reaching the neutral surplus $1$ yields $m = r$, together with $R_i = Q_i$ and $k_i = l_i$ for every $i \in \{1, \dots, m\}$. $\blacksquare$
+
+$$R_2^{k_2} \cdots R_m^{k_m} \cdot s = R_1^{l_1 - k_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r} \cdot s'$$
+
+
+
+Since $l_1 - k_1 \ge 1$, $R_1$ would divide the left-hand surplus $s_1 = R_2^{k_2} \cdots R_m^{k_m} \cdot s$. Yet:
+* if $m = 1$, then $s_1 = s$ is either $1$ (not divisible by $R_1 > 1$) or a prime $p < R_1$ (which $R_1$ cannot divide either);
+* if $m \ge 2$, every prime factor of $s_1$ divides $R_2$, and since $R_1$ is square-free and $R_2$ is a strict divisor of $R_1$, at least one root of $R_1$ does not divide $R_2$ and hence does not divide $s_1$.
+In either case, $R_1$ cannot divide $s_1$. By symmetry, $k_1 > l_1$ is excluded; hence $k_1 = l_1$.
+
+
+* *Uniqueness of subsequent strata and of the final surplus ($s = s'$):* Canceling $R_1^{k_1} = Q_1^{l_1}$ leaves the equality of the two surpluses $s_1 = s'_1$. If $s_1$ is non-composite ($s_1 = 1$ or $s_1$ prime), then $m = 1$ and $r = 1$ (since $m \ge 2$ would make $s_1$ a multiple of the composite stratum $R_2^{k_2} \ge 4$), yielding $s = s_1 = s'_1 = s'$. If $s_1$ is composite, iterating the exact same reasoning step by step until terminating at the non-composite surplus yields $m = r$, $R_i = Q_i$ and $k_i = l_i$ for all $i \in \{1, \dots, m\}$, together with $s = s'$. $\blacksquare$
+
+> **Remark — From pure theory to software implementation:**
+> On a purely theoretical level, the descent thus stops as soon as the surplus $s$ is prime (or equal to $1$), strictly honoring the fact that a prime number possesses neither roots ($\text{Roots}(p) = \emptyset$) nor a reference. By contrast, to handle all integers under a uniform data structure in the software implementation (`SmuEngine`, Section 6), one simply adopts a representation convention writing an eventual prime final surplus $s = p$ as a unit-exponent stratum $p^1$ ($R_{m+1} = p$, $k_{m+1} = 1$), uniformly reducing the terminal residue to $1$.
 
 ---
 
@@ -454,12 +465,12 @@ Within the storage component (`SmuNetworkStore`), this theorem yields a dual mem
 
 #### 2. Nested Canonical Strata as an In-Memory Representation
 
-$\mathcal{S}_\mu$ theory characterizes every integer by a unique sequence of square-free bases $R_1, R_2, \dots, R_m$ strictly nested ($R_{i+1} \subset R_i$), each paired with an exponent level $k_i$.
+$\mathcal{S}_\mu$ theory characterizes every integer by a unique sequence of square-free references $R_1, R_2, \dots, R_m$ strictly nested ($R_{i+1} \subset R_i$), each paired with an exponent level $k_i$, followed by a non-composite final surplus $s$ ($1$ or prime). To handle all integers (including prime numbers and the multiplicative identity $1$) under a uniform data structure, the implementation adopts the representation convention noted in Section 4: an eventual prime final surplus $s = p$ is encoded as a unit-exponent stratum $p^1$ ($R_{m+1} = p$, $k_{m+1} = 1$), while the identity $1$ corresponds to an empty list of strata.
+
 
 Unlike classical prime factorization, which atomizes an integer into independent `(prime, exponent)` pairs, the `SmuNumber` entity models each stratum as a **two-dimensional geometric block** (width: the root set $R_i$; height: the exponent $k_i$):
-
-- **Compression by structural richness:** The memory footprint of an integer depends solely on the number of *distinct exponents* rather than the total count of prime factors. A product such as $(2 \cdot 3 \cdot 5)^{10}$ occupies a single stratum ($30^{10}$).
-- **Canonical invariant enforced by construction:** Strict nesting is maintained internally upon every assembly (`canonicalize`), preventing degenerate or fragmented representations from ever entering the engine.
+* **Compression by structural richness:** The memory footprint of an integer depends solely on the number of *distinct exponents* rather than the total count of prime factors. A product such as $(2 \cdot 3 \cdot 5)^{10}$ occupies a single stratum ($30^{10}$).
+* **Canonical invariant enforced by construction:** Strict nesting is maintained internally upon every assembly (`canonicalize`), preventing degenerate or fragmented representations from ever entering the engine.
 
 #### 3. Multiplication by Juxtaposition and Simplification by Orthogonal Splitting
 
@@ -694,7 +705,8 @@ Conversely, $\mathcal{S}_{\mu}$ views the multiplicative network in its complete
 
 In $\mathcal{S}_{\mu}$, the multiplicative network is strictly flat: each root $x$ directly projects the infinite set of its multiples $x \cdot y$ (via its co-factors $y \in \mathbb{N}_{\ge 2}$) onto the additive fabric, while the dual function $\text{Roots}$ associates in return each given integer $N$ with a unique finite set of roots. What makes the distribution of prime numbers appear irregular is not a stacking of layers, but simply the superposition of these regular multiplicative markings onto the additive progression ($+1$).
 
-By detaching multiplication from its purely computational scope to bring out its relational architecture over $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ directly formalizes the grammar of the multiplicative network. The function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ associates every integer with a finite and exact object: the empty set when $N$ is prime (being produced by no multiplication in $\mathbb{N}_{\ge 2}$), and the complete set of its distinct roots when $N$ is composite. Repeatedly extracting the complete reference of these roots across successive surpluses leads to the **Multiplicative Stratification Theorem**, endowing every integer with a unique canonical representation in nested strata $N = R_1^{k_1} \cdots R_m^{k_m}$ and directly grounding an exact, division-free rational arithmetic.
+By detaching multiplication from its purely computational scope to bring out its relational architecture over $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ directly formalizes the grammar of the multiplicative network. The function $\text{Roots} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{finite}}(\mathbb{N}_{\ge 2})$ associates every integer with a finite and exact object: the empty set when $N$ is prime (being produced by no multiplication in $\mathbb{N}_{\ge 2}$), and the complete set of its distinct roots when $N$ is composite. Repeatedly extracting the complete reference of these roots across successive composite surpluses leads to the **Multiplicative Stratification Theorem**, endowing every integer with a unique canonical representation in nested strata $N = R_1^{k_1} \cdots R_m^{k_m} \cdot s$ (naturally terminating at a surplus $s$ equal to $1$ or prime) and directly grounding an exact, division-free rational arithmetic.
+
 
 ---
 

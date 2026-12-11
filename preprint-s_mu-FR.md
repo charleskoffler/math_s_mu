@@ -2,7 +2,7 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.6
+**Version du document :** v2.7
 
 * **Discipline principale:** Metamathematics
 
@@ -13,7 +13,7 @@
 
 ## Résumé (Abstract)
 
-Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. Plutôt que d'envisager la multiplication dans sa seule dimension calculatoire et fonctionnelle, le système la considère comme une relation primitive déjà donnée sur le domaine $\mathbb{N}_{\ge 2}$. Sur ce socle relationnel, un multiple strict est défini comme un entier produit par la multiplication ($N = x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, où $x$ est la racine et $y$ son co-facteur), et un nombre premier est défini négativement comme un entier qui n'est pas un multiple strict — autrement dit, un entier qui n'est pas produit par la multiplication dans ce domaine. L'antériorité de la multiplication lève toute circularité définitionnelle et fonde un réseau statique et plat. S'affranchissant de toute opération de division ou d'élimination destructrice, le prédicat relationnel $\text{MultiplesStricts}$ permet de définir une véritable fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ qui associe à chaque entier donné $N$ un ensemble fini unique $\text{Racines}(N) = \{d_1, \dots, d_n\}$ : cet ensemble est vide ($\emptyset$) si et seulement si $N$ est premier, et constitue directement pour tout entier composé sa décomposition canonique racinaire plate en un seul niveau, sans exposant ni répétition de multiplicité. Par descente sur le surplus quantitatif, cette décomposition s'étend au **Théorème de Stratification Multiplicative**, établissant que tout entier $N \ge 2$ s'écrit de manière unique sous forme de strates emboîtées $N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}$ à socles sans facteur carré strictement décroissants. Situé à l'interface entre l'arithmétique purement multiplicative et l'informatique déclarative, ce formalisme fournit une grammaire d'invariants directement exploitable pour le typage statique, le calcul symbolique et l'appréhension cognitive des entiers. À titre d'application et de validation logicielle, ces principes sont traduits dans un moteur de référence en Java/Clprolf (`SmuEngine`) mettant en œuvre une arithmétique rationnelle exacte et morphologique par strates emboîtées, sans division euclidienne ni débordement intermédiaire.
+Cet article propose une formalisation déclarative et intemporelle de la qualification des nombres premiers au sein du système formel $\mathcal{S}_{\mu}$. Plutôt que d'envisager la multiplication dans sa seule dimension calculatoire et fonctionnelle, le système la considère comme une relation primitive déjà donnée sur le domaine $\mathbb{N}_{\ge 2}$. Sur ce socle relationnel, un multiple strict est défini comme un entier produit par la multiplication ($N = x \cdot y$ avec $x, y \in \mathbb{N}_{\ge 2}$, où $x$ est la racine et $y$ son co-facteur), et un nombre premier est défini négativement comme un entier qui n'est pas un multiple strict — autrement dit, un entier qui n'est pas produit par la multiplication dans ce domaine. L'antériorité de la multiplication lève toute circularité définitionnelle et fonde un réseau statique et plat. S'affranchissant de toute opération de division ou d'élimination destructrice, le prédicat relationnel $\text{MultiplesStricts}$ permet de définir une véritable fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ qui associe à chaque entier donné $N$ un ensemble fini unique $\text{Racines}(N) = \{d_1, \dots, d_n\}$ : cet ensemble est vide ($\emptyset$) si et seulement si $N$ est premier, et constitue directement pour tout entier composé sa décomposition canonique racinaire plate en un seul niveau, sans exposant ni répétition de multiplicité. Par descente sur le surplus quantitatif jusqu'à un résidu non composé ($s = 1$ ou $s$ premier), cette décomposition s'étend au **Théorème de Stratification Multiplicative**, établissant que tout entier $N \ge 2$ s'écrit de manière unique sous forme de strates emboîtées $N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s$ à repères sans facteur carré strictement décroissants. Situé à l'interface entre l'arithmétique purement multiplicative et l'informatique déclarative, ce formalisme fournit une grammaire d'invariants directement exploitable pour le typage statique, le calcul symbolique et l'appréhension cognitive des entiers. À titre d'application et de validation logicielle, ces principes sont traduits dans un moteur de référence en Java/Clprolf (`SmuEngine`) mettant en œuvre une arithmétique rationnelle exacte et morphologique par strates emboîtées, sans division euclidienne ni débordement intermédiaire.
 
 ---
 
@@ -352,54 +352,67 @@ En substituant à cette image géométrique une lecture interne de l'architectur
 
 ### Généralisation par descente sur le surplus : le Théorème de Stratification Multiplicative
 
-Dans la décomposition $n = s \cdot R^k$ établie ci-dessus, le repère primitif $R$ capture en un seul bloc la totalité des racines actives de $n$, tandis que le surplus $s$ rassemble l'excédent quantitatif qui subsiste au-delà du palier uniforme $k$. Lorsque $s > 1$, les racines qui composent $s$ appartiennent nécessairement à $\text{Racines}(n)$ : la multiplication ne créant aucune racine étrangère et la maximalité de $k$ imposant que $R$ ne divise pas $s$, le surplus $s$ est strictement plus petit que $n$ ($1 \le s < n$) et ne mobilise qu'un sous-ensemble strict des racines de $R$.
+Dans la décomposition $n = s \cdot R^k$ établie ci-dessus pour tout entier composé $n$, le repère primitif $R = \prod_{p \in \text{Racines}(n)} p$ capture en un seul bloc la totalité des racines actives de $n$, tandis que le surplus $s$ rassemble l'excédent quantitatif qui subsiste au-delà du palier uniforme $k$. Lorsque $s > 1$, les racines qui composent $s$ appartiennent nécessairement à $\text{Racines}(n)$ : la multiplication ne créant aucune racine étrangère et la maximalité de $k$ imposant que $R$ ne divise pas $s$, le surplus $s$ est strictement plus petit que $n$ ($1 \le s < n$) et ne mobilise qu'un sous-ensemble strict des racines de $R$.
 
-Une écriture classique qui sépare chaque puissance première $p_i^{a_i}$ découpe un entier en colonnes indépendantes ordonnées par la grandeur des nombres premiers : les exposants $a_i$ y demeurent découplés, de sorte que les niveaux horizontaux d'un entier ne peuvent y être reconstitués qu'a posteriori, par un tri externe des exposants et un calcul de différences. À l'inverse, dans $\mathcal{S}_\mu$, le fait de prendre pour objet premier le **repère complet** des racines d'un entier couple immédiatement l'ensemble de ses générateurs : répéter l'extraction du repère maximal sur chaque surplus successif jusqu'à épuisement sur $1$ fait émerger sans artifice une hiérarchie canonique de strates emboîtées.
-
-Pour unifier cette écriture sur l'ensemble du domaine $\mathbb{N}_{\ge 2}$ tout en conservant intacte la définition $\text{Racines}(p) = \emptyset$ propre aux sources irréductibles, on convient simplement qu'un nombre premier $p$ s'écrit comme une strate élémentaire à une seule racine d'exposant $1$, soit $p = p^1$ ($m = 1$, $R_1 = p$, $k_1 = 1$).
+Une écriture classique qui sépare chaque puissance première $p_i^{a_i}$ découpe un entier en colonnes indépendantes ordonnées par la grandeur des nombres premiers : les exposants $a_i$ y demeurent découplés, de sorte que les niveaux horizontaux d'un entier ne peuvent y être reconstitués qu'*a posteriori*, par un tri externe des exposants et un calcul de différences. À l'inverse, dans $\mathcal{S}_\mu$, le fait de prendre pour objet premier le **repère complet** des racines d'un entier composé couple immédiatement l'ensemble de ses générateurs : il suffit de répéter l'extraction du repère maximal sur chaque surplus successif **tant que celui-ci demeure composé**, et d'arrêter naturellement la descente dès que le surplus atteint $1$ ou un nombre premier $p$ (qui n'a pas de repère puisque $\text{Racines}(p) = \emptyset$).
 
 #### Théorème de stratification multiplicative
 
-Tout entier $N \in \mathbb{N}_{\ge 2}$ admet une **unique** représentation sous la forme d'un produit de strates emboîtées :
+Tout entier $N \in \mathbb{N}_{\ge 2}$ admet une **unique** représentation sous la forme :
 
-$$
-N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}
-$$
+$$N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s$$
 
-où $m \ge 1$, $k_1, \dots, k_m \in \mathbb{N}_{\ge 1}$, et où chaque socle (ou repère) $R_i > 1$ est un produit sans facteur carré d'une ou plusieurs racines distinctes tel que chaque socle suivant $R_{i+1}$ est un diviseur strict de $R_i$ ($1 < R_{i+1} < R_i$ et $R_{i+1} \mid R_i$).
+où :
+
+* $m \ge 0$ (avec $m = 0$ et le produit vide égal à $1$ si et seulement si $N$ est premier) ;
+* pour chaque $i \in \{1, \dots, m\}$, $k_i \ge 1$ et $R_i > 1$ est un produit sans facteur carré d'une ou plusieurs racines distinctes formant une strate composée ($R_i^{k_i} \ge 4$), tel que, lorsque $m \ge 2$, chaque repère suivant $R_{i+1}$ est un diviseur strict de $R_i$ ($1 < R_{i+1} < R_i$ et $R_{i+1} \mid R_i$) ;
+* le **surplus final** $s$ n'est pas composé — c'est-à-dire que $s = 1$ ou que $s = p$ est un nombre premier ($\text{Racines}(p) = \emptyset$) —, et lorsque $m \ge 1$ et $s = p$ est premier, $p$ est un diviseur strict du dernier repère $R_m$ ($p \mid R_m$ et $p < R_m$).
 
 *Démonstration :*
 
-**1. Existence et terminaison sur $s = 1$ :**
+**1. Existence et arrêt sur un surplus non composé ($s = 1$ ou $s$ premier) :**
 
-* *Cas où $N = p$ est premier :* On a $\text{Racines}(p) = \emptyset$ ; par la convention d'écriture des sources irréductibles, $p$ s'écrit directement sous la forme $p = p^1$ ($m = 1$, $R_1 = p$, $k_1 = 1$).
-* *Cas où $N$ est composé :* L'ensemble $\text{Racines}(N)$ est fini et non vide. En posant $R_1 = \prod_{r \in \text{Racines}(N)} r$ et en extrayant le palier maximal $k_1 \ge 1$ tel que $R_1^{k_1}$ divise $N$, on écrit $N = R_1^{k_1} \cdot s_1$ avec $1 \le s_1 < N$ (puisque $R_1^{k_1} \ge 2$). Comme tout diviseur de $s_1$ divise $N$, $s_1$ ne peut faire apparaître aucune racine extérieure à $\text{Racines}(N)$ ; de plus, par maximalité de $k_1$, $R_1$ ne divise pas $s_1$, ce qui garantit qu'au moins une racine de $R_1$ est absente de $s_1$.
+* *Cas où $N = p$ est premier :* On a $\text{Racines}(p) = \emptyset$ : l'entier $p$ ne possède aucun repère et n'est pas décomposé. La représentation s'écrit directement avec $m = 0$ strate composée et un surplus final $s = p$, soit $N = p$.
+* *Cas où $N$ est composé :* L'ensemble $\text{Racines}(N)$ est fini et non vide. En posant le premier repère $R_1 = \prod_{p \in \text{Racines}(N)} p$ et en extrayant le palier maximal $k_1 \ge 1$ tel que $R_1^{k_1}$ divise $N$, on écrit $N = R_1^{k_1} \cdot s_1$ avec $1 \le s_1 < N$ (puisque $R_1^{k_1} \ge 4$, $N$ étant composé). Comme tout diviseur premier de $s_1$ divise $N$, $s_1$ ne fait intervenir aucune racine extérieure à $\text{Racines}(N)$ ; de plus, par maximalité de $k_1$, $R_1$ ne divise pas $s_1$, ce qui garantit qu'au moins une racine de $R_1$ est absente de $s_1$.
 
-Tant que le surplus courant $s_i$ vérifie $s_i > 1$, on lui applique le même principe : si $s_i$ est composé ($\text{Racines}(s_i) \neq \emptyset$), on forme son repère complet $R_{i+1} = \prod_{r \in \text{Racines}(s_i)} r$ et l'on extrait $s_i = R_{i+1}^{k_{i+1}} \cdot s_{i+1}$ ; si $s_i = p$ est premier ($\text{Racines}(p) = \emptyset$), cette dernière racine survivante forme l'ultime strate $p^1$ ($R_m = p$, $k_m = 1$), laissant $s_m = 1$.
+Tant que le surplus courant $s_i$ est **composé** ($\text{Racines}(s_i) \neq \emptyset$), on lui applique exactement le même principe : on forme son repère complet $R_{i+1} = \prod_{p \in \text{Racines}(s_i)} p$ et l'on extrait le palier maximal $k_{i+1} \ge 1$ tel que $s_i = R_{i+1}^{k_{i+1}} \cdot s_{i+1}$. À chaque étape :
 
-À chaque palier, le nombre de racines distinctes diminue strictement, les exposants résiduels des racines survivantes diminuent strictement, et la valeur du surplus décroît strictement dans $\mathbb{N}_{\ge 1}$ ($N > s_1 > s_2 > \dots \ge 1$). L'ensemble initial $\text{Racines}(N)$ étant fini, cette descente atteint nécessairement soit un surplus composé dont toutes les racines restantes portent désormais le même exposant résiduel $k_m$ (absorbé en un seul bloc par $R_m^{k_m}$), soit un surplus premier $p$ (absorbé par $p^1$), terminant ainsi sur $s_m = 1$ en au plus $m \le |\text{Racines}(N)|$ étapes :
+* le nombre de racines distinctes du surplus diminue strictement ($\vert{}\text{Racines}(s_{i+1})\vert{} < \vert{}\text{Racines}(s_i)\vert{}$) ;
+* la valeur du surplus décroît strictement dans $\mathbb{N}_{\ge 1}$ ($N > s_1 > s_2 > \dots \ge 1$).
 
-$$
-N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m}
-$$
+L'ensemble initial $\text{Racines}(N)$ étant fini, cette descente s'arrête nécessairement en un nombre fini $m \ge 1$ d'étapes dès que le surplus $s = s_m$ cesse d'être composé, c'est-à-dire soit lorsque $s = 1$, soit lorsque $s = p$ est un nombre premier ($\text{Racines}(p) = \emptyset$). Dans ce second cas, $p$ divise $s_{m-1} = R_m^{k_m} \cdot p$, donc $p \in \text{Racines}(s_{m-1})$ et $p \mid R_m$ ; de plus, $p < R_m$ strictement, sans quoi $s_{m-1} = R_m^{k_m + 1}$ contredirait la maximalité de $k_m$. On obtient ainsi :
+
+$$N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s$$
 
 **2. Unicité :**
 
-Si $N = p$ est premier, toute écriture $p = Q_1^{l_1} \cdots Q_r^{l_r}$ avec $Q_i > 1$ et $l_i \ge 1$ impose par irréductibilité de $p$ que $r = 1$, $l_1 = 1$ et $Q_1 = p$.
+* *Cas où $N = p$ est premier :* Comme chaque strate $R_i^{k_i}$ d'une représentation valide vérifie $R_i^{k_i} \ge 4$ (composée), aucune strate ne peut diviser le nombre premier $p$. On a nécessairement $m = 0$ et $s = p$.
+* *Cas où $N$ est composé :* Supposons que $N$ admette deux représentations stratifiées valides :
 
-Supposons désormais $N$ composé et doté de deux représentations stratifiées valides :
+$$N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} \cdot s = Q_1^{l_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r} \cdot s'$$
 
-$$
-N = R_1^{k_1} \cdot R_2^{k_2} \cdots R_m^{k_m} = Q_1^{l_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r}
-$$
+Puisque $N$ est composé alors que $s$ et $s'$ ne sont pas composés ($1$ ou premiers), on a nécessairement $m \ge 1$ et $r \ge 1$.
 
-* *Unicité du premier socle ($R_1 = Q_1$) :* Par divisibilité stricte emboîtée ($R_{i+1} \mid R_i$), aucune strate ultérieure n'introduit de nouvelle racine : les facteurs premiers distincts de $N$ sont exactement ceux qui composent $R_1$, et de même ceux qui composent $Q_1$. Les deux socles étant des produits sans facteur carré des mêmes racines distinctes de $\text{Racines}(N)$, on a $R_1 = Q_1$.
+* *Unicité du premier repère ($R_1 = Q_1$) :* Par divisibilité stricte emboîtée ($R_{i+1} \mid R_i$) et par la condition $s \mid R_m$ lorsque $s$ est premier, aucune strate ultérieure ni le surplus final $s$ n'introduit de nouvelle racine : les facteurs premiers distincts de $N$ sont exactement ceux qui composent $R_1$, et de même ceux qui composent $Q_1$. Les deux repères étant des produits sans facteur carré des mêmes racines distinctes de $\text{Racines}(N)$, il vient $R_1 = Q_1 = \prod_{p \in \text{Racines}(N)} p$.
 * *Unicité de la première hauteur ($k_1 = l_1$) :* Si l'on avait $k_1 < l_1$, la simplification par $R_1^{k_1} = Q_1^{k_1}$ laisserait :
-  $$
-  R_2^{k_2} \cdots R_m^{k_m} = R_1^{l_1 - k_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r}
-  $$
-  Comme $l_1 - k_1 \ge 1$, $R_1$ diviserait le surplus gauche $s_1 = R_2^{k_2} \cdots R_m^{k_m}$. Or, si $m = 1$ ($s_1 = 1$), $R_1 > 1$ ne peut diviser $1$ ; et si $m \ge 2$, tout facteur premier de $s_1$ divise $R_2$, qui est un diviseur strict de $R_1$, de sorte que $R_1$ ne peut diviser $s_1$. Par symétrie, $k_1 > l_1$ est exclu ; d'où $k_1 = l_1$.
-* *Unicité des strates suivantes :* En simplifiant par $R_1^{k_1} = Q_1^{l_1}$, il subsiste l'égalité des deux surplus $s_1 = s'_1$. En réitérant le même raisonnement de proche en proche jusqu'au surplus neutre $1$, on obtient $m = r$, ainsi que $R_i = Q_i$ et $k_i = l_i$ pour tout $i \in \{1, \dots, m\}$. $\blacksquare$
+
+$$R_2^{k_2} \cdots R_m^{k_m} \cdot s = R_1^{l_1 - k_1} \cdot Q_2^{l_2} \cdots Q_r^{l_r} \cdot s'$$
+
+
+
+Comme $l_1 - k_1 \ge 1$, $R_1$ diviserait le surplus gauche $s_1 = R_2^{k_2} \cdots R_m^{k_m} \cdot s$. Or :
+* si $m = 1$, alors $s_1 = s$ vaut soit $1$ (non divisible par $R_1 > 1$), soit un nombre premier $p < R_1$ (que $R_1$ ne peut pas davantage diviser) ;
+* si $m \ge 2$, tout facteur premier de $s_1$ divise $R_2$, et comme $R_1$ est sans facteur carré et $R_2$ en est un diviseur strict, au moins une racine de $R_1$ ne divise pas $R_2$ et donc ne divise pas $s_1$.
+Dans les deux cas, $R_1$ ne peut diviser $s_1$. Par symétrie, $k_1 > l_1$ est exclu ; d'où $k_1 = l_1$.
+
+
+* *Unicité des strates suivantes et du surplus final ($s = s'$) :* En simplifiant par $R_1^{k_1} = Q_1^{l_1}$, il subsiste l'égalité des deux surplus $s_1 = s'_1$. Si $s_1$ n'est pas composé ($s_1 = 1$ ou $s_1$ premier), alors $m = 1$ et $r = 1$ (car $m \ge 2$ rendrait $s_1$ multiple de la strate composée $R_2^{k_2} \ge 4$), d'où $s = s_1 = s'_1 = s'$. Si $s_1$ est composé, en réitérant le même raisonnement de proche en proche jusqu'à l'arrêt sur le surplus non composé, on obtient $m = r$, $R_i = Q_i$ et $k_i = l_i$ pour tout $i \in \{1, \dots, m\}$, ainsi que $s = s'$. $\blacksquare$
+
+> **Remarque — Du théorème pur à l'implémentation logicielle :**
+> Sur le plan purement théorique, la descente s'arrête ainsi dès que le surplus $s$ est premier (ou égal à $1$), respectant strictement le fait qu'un nombre premier ne possède ni racines ($\text{Racines}(p) = \emptyset$) ni repère. En revanche, pour manipuler tous les entiers sous une structure de données homogène dans l'implémentation logicielle (`SmuEngine`, Section 6), il suffit d'adopter une simple convention de représentation consistant à noter un éventuel surplus final premier $s = p$ sous la forme d'une strate unitaire $p^1$ ($R_{m+1} = p$, $k_{m+1} = 1$), ramenant uniformément le résidu terminal à $1$.
+
+---
+
 
 ## 5. Applications : Calcul Mental et Informatique Déclarative
 
@@ -458,12 +471,13 @@ Dans le composant de mémorisation (`SmuNetworkStore`), ce théorème se traduit
 
 #### 2. Strates canoniques emboîtées comme représentation mémoire
 
-La théorie $\mathcal{S}_\mu$ caractérise tout entier par une suite unique de bases sans facteur carré $R_1, R_2, \dots, R_m$ strictement emboîtées ($R_{i+1} \subset R_i$), chacune associée à un niveau d'exposant $k_i$.
+ La théorie $\mathcal{S}_\mu$ caractérise tout entier par une suite unique de repères sans facteur carré $R_1, R_2, \dots, R_m$ strictement emboîtés ($R_{i+1} \subset R_i$), chacun associé à un niveau d'exposant $k_i$, suivie d'un surplus final non composé $s$ ($1$ ou premier). Afin de manipuler tous les entiers (y compris les nombres premiers et l'élément neutre $1$) sous une structure de données homogène, l'implémentation adopte la convention de représentation évoquée en Section 4 : un éventuel surplus final premier $s = p$ est encodé comme une strate unitaire $p^1$ ($R_{m+1} = p$, $k_{m+1} = 1$), tandis que l'élément neutre $1$ correspond à une liste vide de strates.
+
 
 Contrairement à une décomposition classique en facteurs premiers qui atomise l'entier en couples indépendants `(premier, exposant)`, l'entité `SmuNumber` modélise chaque strate comme un **bloc bidimensionnel** (largeur : l'ensemble des racines $R_i$ ; hauteur : l'exposant $k_i$) :
+ * **Compression selon la richesse structurelle :** La taille mémoire d'un entier dépend uniquement du nombre d'*exposants distincts* et non du nombre total de facteurs premiers. Un produit tel que $(2 \cdot 3 \cdot 5)^{10}$ occupe une unique strate ($30^{10}$).
+ * **Invariant canonique garanti par construction :** L'emboîtement strict est maintenu en interne lors de chaque assemblage (`canonicalize`), interdisant toute représentation dégénérée ou redondante dans le moteur.
 
-* **Compression selon la richesse structurelle :** La taille mémoire d'un entier dépend uniquement du nombre d'*exposants distincts* et non du nombre total de facteurs premiers. Un produit tel que $(2 \cdot 3 \cdot 5)^{10}$ occupe une unique strate ($30^{10}$).
-* **Invariant canonique garanti par construction :** L'emboîtement strict est maintenu en interne lors de chaque assemblage (`canonicalize`), interdisant toute représentation dégénérée ou redondante dans le moteur.
 
 #### 3. Multiplication par juxtaposition et simplification par scission orthogonale
 
@@ -710,7 +724,7 @@ L'arithmétique de Peano repose sur une approche purement **fonctionnelle** et g
 
 Dans $\mathcal{S}_{\mu}$, le réseau multiplicatif est strictement plat : chaque racine $x$ projette directement l'ensemble infini de ses multiples $x \cdot y$ (via ses co-facteurs $y \in \mathbb{N}_{\ge 2}$) sur la trame additive, tandis que la fonction duale $\text{Racines}$ associe en retour à chaque entier donné $N$ un ensemble fini unique de racines. Ce qui rend la distribution des nombres premiers irrégulière en apparence n'est pas un empilement de couches, mais la simple superposition de ces marquages multiplicatifs réguliers sur la progression additive ($+1$).
 
-En détachant la multiplication de sa seule portée calculatoire pour en dégager l'architecture relationnelle sur $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ formalise directement la grammaire du réseau multiplicatif. La fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ y associe à tout entier un objet fini et exact : l'ensemble vide lorsque $N$ est premier (n'étant produit par aucune multiplication dans $\mathbb{N}_{\ge 2}$), et l'ensemble complet de ses racines distinctes lorsque $N$ est composé. L'extraction répétée du repère complet de ces racines sur les surplus successifs aboutit au **Théorème de Stratification Multiplicative**, qui dote chaque entier d'une écriture canonique unique en strates emboîtées $N = R_1^{k_1} \cdots R_m^{k_m}$ et fonde directement une arithmétique rationnelle exacte et sans division.
+En détachant la multiplication de sa seule portée calculatoire pour en dégager l'architecture relationnelle sur $\mathbb{N}_{\ge 2}$, $\mathcal{S}_{\mu}$ formalise directement la grammaire du réseau multiplicatif. La fonction $\text{Racines} : \mathbb{N}_{\ge 2} \to \mathcal{P}_{\text{fini}}(\mathbb{N}_{\ge 2})$ y associe à tout entier un objet fini et exact : l'ensemble vide lorsque $N$ est premier (n'étant produit par aucune multiplication dans $\mathbb{N}_{\ge 2}$), et l'ensemble complet de ses racines distinctes lorsque $N$ est composé. L'extraction répétée du repère complet de ces racines sur les surplus composés successifs aboutit au **Théorème de Stratification Multiplicative**, qui dote chaque entier d'une écriture canonique unique en strates emboîtées $N = R_1^{k_1} \cdots R_m^{k_m} \cdot s$ (arrêtée naturellement sur un surplus $s$ égal à $1$ ou premier) et fonde directement une arithmétique rationnelle exacte et sans division.
 
 ---
 
