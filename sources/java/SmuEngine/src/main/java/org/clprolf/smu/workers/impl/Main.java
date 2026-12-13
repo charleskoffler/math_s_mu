@@ -55,5 +55,6 @@ public class Main {
         worker.displayFractionAsValue(f4);
         worker.displayParenthesizedFraction(f4Simplified);
         worker.displayFractionAsValue(f4Simplified);
+
     }
 }

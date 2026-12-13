@@ -180,7 +180,7 @@ public class SmuEngineImpl implements SmuEngine {
     }
 
     @Override
-    public SmuNumber euclidWithSmuTrace(int a, int b, SmuNetworkStore store) {
+    public SmuNumber euclidWithSmuTrace(int a, int b) {
         if (a <= 0 || b <= 0) {
             throw new IllegalArgumentException("Inputs must be strictly positive");
         }
@@ -279,46 +279,61 @@ public class SmuEngineImpl implements SmuEngine {
 
         List<Stratum> strataA = a.strata();
         List<Stratum> strataB = b.strata();
-        List<Stratum> common = new ArrayList<>(Math.min(strataA.size(), strataB.size()));
 
+        // Stratum 0 holds all roots of each number: this first comparison captures
+        // the complete set of candidate common roots (no new root can ever appear later)
+        Set<Long> commonRoots = intersectRoots(
+                strataA.getFirst().roots(),
+                strataB.getFirst().roots()
+        );
+        if (commonRoots.isEmpty()) {
+            return SmuNumber.ONE;
+        }
+
+        List<Stratum> common = new ArrayList<>(Math.min(strataA.size(), strataB.size()));
         int i = 0;
         int j = 0;
-        int remA = strataA.getFirst().exponent();
-        int remB = strataB.getFirst().exponent();
+        int updatedExponentA = strataA.getFirst().exponent();
+        int updatedExponentB = strataB.getFirst().exponent();
 
-        // Level-by-level set intersection across overlapping stratum heights
         while (i < strataA.size() && j < strataB.size()) {
-            int slice = Math.min(remA, remB);
-            Set<Long> sharedRoots = intersectRoots(
-                    strataA.get(i).roots(),
-                    strataB.get(j).roots()
-            );
+            int commonExponent = Math.min(updatedExponentA, updatedExponentB);
+            appendOrMergeStratum(common, commonRoots, commonExponent);
 
-            // Nested strata guarantee that an empty intersection implies all deeper slices are empty
-            if (sharedRoots.isEmpty()) {
-                break;
-            }
+            // Consume the shared height. Any positive remainder still potentially carries copies
+            // of common roots for upcoming strata; we keep the original stratum unpruned in memory
+            // rather than crossing out eliminated roots (lazy filtering happens on the next intersection)
+            updatedExponentA -= commonExponent;
+            updatedExponentB -= commonExponent;
 
-            appendOrMergeStratum(common, sharedRoots, slice);
-
-            remA -= slice;
-            remB -= slice;
-
-            if (remA == 0) {
+            if (updatedExponentA == 0) {
                 i++;
                 if (i < strataA.size()) {
-                    remA = strataA.get(i).exponent();
+                    updatedExponentA = strataA.get(i).exponent();
                 }
             }
-            if (remB == 0) {
+            if (updatedExponentB == 0) {
                 j++;
                 if (j < strataB.size()) {
-                    remB = strataB.get(j).exponent();
+                    updatedExponentB = strataB.get(j).exponent();
+                }
+            }
+
+            // Re-intersecting the raw strata lazily drops both newly missing roots and any
+            // already-eliminated roots still sitting in the unpruned remainder stratum
+            if (i < strataA.size() && j < strataB.size()) {
+                commonRoots = intersectRoots(
+                        strataA.get(i).roots(),
+                        strataB.get(j).roots()
+                );
+                // Monotonicity invariant: once empty, no deeper slice can share any root
+                if (commonRoots.isEmpty()) {
+                    break;
                 }
             }
         }
 
-        return common.isEmpty() ? SmuNumber.ONE : new SmuNumber(List.copyOf(common));
+        return new SmuNumber(List.copyOf(common));
     }
 
     private void appendOrMergeStratum(

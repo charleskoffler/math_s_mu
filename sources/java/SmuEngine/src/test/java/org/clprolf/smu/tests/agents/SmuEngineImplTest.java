@@ -326,7 +326,7 @@ public class SmuEngineImplTest {
         SmuNumber expected21 = store.get(21);
 
         assertEquals(expected21, engine.gcd(a, b));
-        assertEquals(expected21, engine.euclidWithSmuTrace(1071, 462, store));
+        assertEquals(expected21, engine.euclidWithSmuTrace(1071, 462));
 
         // 2. Multi-stratum overlap: gcd(360, 2268) = 36 -> (6^2)
         // 360 = 2^3 * 3^2 * 5^1 | 2268 = 2^2 * 3^4 * 7^1
@@ -339,6 +339,15 @@ public class SmuEngineImplTest {
         SmuNumber giantA = engine.pow(store.get(30), 1_000_000_000);
         SmuNumber giantB = engine.pow(store.get(6), 1_000_000_000);
         assertEquals(giantB, engine.gcd(giantA, giantB));
+    }
+
+    @Test
+    @DisplayName("GCD Test")
+    void testGcd(){
+        SmuNumber n972000 = store.get(972000);
+        SmuNumber n54432 = store.get(54432);
+        SmuNumber result = engine.gcd(n972000, n54432);
+        assertEquals("6^5", result.toString());
     }
 
     @Test

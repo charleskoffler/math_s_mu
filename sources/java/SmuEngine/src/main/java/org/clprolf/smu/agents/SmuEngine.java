@@ -25,7 +25,7 @@ public interface SmuEngine {
 
     SmuNumber gcd(SmuNumber a, SmuNumber b);
 
-    SmuNumber euclidWithSmuTrace(int a, int b, SmuNetworkStore store);
+    SmuNumber euclidWithSmuTrace(int a, int b);
 
     SmuNumber lcm(SmuNumber a, SmuNumber b);
 
