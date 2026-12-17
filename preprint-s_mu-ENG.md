@@ -2,13 +2,13 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.8
+**Document Version:** v2.9
 
-* **Primary Discipline:** Logic in Computer Science
+* **Primary Discipline:** Metamathematics
 
 * **Secondary Discipline:** Theoretical Computer Science
 
-**Keywords:** Logic in computer science, Relational formal system, Stratified number representation, Exact division-free arithmetic, Declarative logic, Static typing, Abstract interpretation, Structural invariants, Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Root decomposition, First-order logic, Skolem arithmetic
+**Keywords:** Logic in computer science, Relational formal system, Stratified arithmetic, Exact division-free arithmetic, Declarative logic, Static typing, Abstract interpretation, Structural invariants, Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Root decomposition, First-order logic, Skolem arithmetic
 
 ## Abstract
 
