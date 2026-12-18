@@ -1,3 +1,5 @@
+
+<!-- Math S_mu README v1.1 20261210 -->
 # SmuEngine
 
 **Exact, division-free rational arithmetic in Java powered by nested prime-root strata.**
@@ -109,5 +111,5 @@ Enabling `traceMode` prints each orthogonal split performed during fraction redu
 
 `SmuEngine` is the reference software implementation of the formal system $\mathcal{S}_\mu$, which defines prime numbers negatively through multiplicative irreducibility over $\mathbb{N}_{\ge 2}$ and models integers via canonical root strata:
 
-* **Formal System Paper:** Sabri Koffler, *The Formal System $\mathcal{S}_\mu$ of the Multiplicative Network: Defining Prime Numbers through Multiplicative Irreducibility* (2026), Zenodo Preprint, [https://doi.org/10.5281/zenodo.24102730](https://doi.org/10.5281/zenodo.24102730).
+* **Formal System Paper:** Sabri Koffler, *The Formal System $\mathcal{S}_\mu$ of the Multiplicative Network: Defining Prime Numbers through Multiplicative Irreducibility* (2026), Zenodo Preprint, [https://zenodo.org/records/25341172](https://zenodo.org/records/25341172).
 * **Clprolf Architecture:** Sabri Koffler, *Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model*, Zenodo Preprint, [https://doi.org/10.5281/zenodo.24652696](https://doi.org/10.5281/zenodo.24652696).
