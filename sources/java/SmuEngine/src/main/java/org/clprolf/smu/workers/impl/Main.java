@@ -9,7 +9,7 @@ import org.clprolf.smu.workers.SmuEngineWorker;
 import org.clprolf.smu.workers.SmuNetworkStore;
 
 /**
- * SmuEngine v1.6 20261210 - Author Sabri Koffler MIT license
+ * SmuEngine v1.7 20261219 - Author Sabri Koffler MIT license
  */
 @ClWorker
 public class Main {

@@ -69,8 +69,12 @@ public class SmuNetworkStoreImpl implements SmuNetworkStore {
 
     @Override
     public SmuNumber get(long n) {
-        if (n <= 0) throw new IllegalArgumentException("Strictly positive integer required");
-        if (n <= max) return this.smuNumberTable[(int) n];
+        if (n < 1L) {
+            throw new IllegalArgumentException("Value must be >= 1, got: " + n);
+        }
+        if (n <= max) {
+            return this.smuNumberTable[(int) n];
+        }
         return decomposeOutOfNetwork(n);
     }
 
@@ -84,7 +88,7 @@ public class SmuNetworkStoreImpl implements SmuNetworkStore {
     private SmuNumber decomposeOutOfNetwork(long n) {
         Map<Long, Integer> exponents = new TreeMap<>();
         long remainder = n;
-        for (long d = 2; d * d <= remainder; d++) {
+        for (long d = 2; d <= remainder / d; d++) {
             while (remainder % d == 0) {
                 exponents.merge(d, 1, Integer::sum);
                 remainder /= d;

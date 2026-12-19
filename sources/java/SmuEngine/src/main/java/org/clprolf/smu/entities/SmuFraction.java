@@ -7,6 +7,9 @@ import java.util.Objects;
  */
 public record SmuFraction(SmuNumber numerator, SmuNumber denominator) {
 
+    public static final SmuFraction ONE =
+            new SmuFraction(SmuNumber.ONE, SmuNumber.ONE);
+
     public SmuFraction {
         Objects.requireNonNull(numerator, "The numerator cannot be null");
         Objects.requireNonNull(denominator, "The denominator cannot be null");

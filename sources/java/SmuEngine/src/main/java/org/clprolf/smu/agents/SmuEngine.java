@@ -4,7 +4,6 @@ import org.clprolf.framework.ClAgent;
 import org.clprolf.framework.ClFamily;
 import org.clprolf.smu.entities.SmuFraction;
 import org.clprolf.smu.entities.SmuNumber;
-import org.clprolf.smu.workers.SmuNetworkStore;
 
 @ClAgent
 @ClFamily

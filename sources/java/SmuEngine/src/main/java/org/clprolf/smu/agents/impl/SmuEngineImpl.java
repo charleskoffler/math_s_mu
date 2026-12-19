@@ -407,13 +407,8 @@ public class SmuEngineImpl implements SmuEngine {
 
         // 4. Re-ingest the scalar sum into the S_mu network store
         SmuNumber sumStrata;
-        try {
-            sumStrata = store.get(residueSum);
-        } catch (RuntimeException e) {
-            throw new ArithmeticException(
-                    "Irreducible coprime residue (" + residueSum + ") exceeds SmuNetworkStore boundary."
-            );
-        }
+
+        sumStrata = store.get(residueSum);
 
         smuWorker.logHybridAddition(a, b, common, u, v, sumStrata);
 
@@ -475,13 +470,8 @@ public class SmuEngineImpl implements SmuEngine {
 
         // 5. Re-ingest the scalar difference into the S_mu network store
         SmuNumber diffStrata;
-        try {
-            diffStrata = store.get(residueDiff);
-        } catch (RuntimeException e) {
-            throw new ArithmeticException(
-                    "Irreducible coprime residue (" + residueDiff + ") exceeds SmuNetworkStore boundary."
-            );
-        }
+
+        diffStrata = store.get(residueDiff);
 
         smuWorker.logHybridSubtraction(a, b, common, u, v, diffStrata);
 

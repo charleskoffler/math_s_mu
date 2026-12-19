@@ -2,13 +2,13 @@
 
 **Author:** Sabri KOFFLER / Independent Researcher
 
-**Document Version:** v2.9
+**Document Version:** v3.0
 
 * **Primary Discipline:** Metamathematics
 
-* **Secondary Discipline:** Theoretical Computer Science
+* **Secondary Discipline:** Logic in Computer Science
 
-**Keywords:** Logic in computer science, Relational formal system, Stratified arithmetic, Exact division-free arithmetic, Declarative logic, Static typing, Abstract interpretation, Structural invariants, Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Root decomposition, First-order logic, Skolem arithmetic
+**Keywords:** Relational formal system, Stratified arithmetic, Exact division-free arithmetic, Declarative logic, Static typing, Abstract interpretation, Structural invariants, Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Root decomposition, First-order logic, Skolem arithmetic
 
 ## Abstract
 
@@ -662,7 +662,7 @@ In $\mathcal{S}_\mu$, every positive integer is represented as a nested sequence
 
 Algorithmically, both operations run in a single synchronized two-pointer pass over the stratum lists in $O(m_A + m_B)$ time, completely independent of the operands' numerical magnitude (e.g., $\operatorname{lcm}(30^{10^9}, 6^{10^9}) = 30^{10^9}$ in $O(1)$ stratum steps).
 
-## 11. Hybrid Addition and Subtraction via Network Re-Ingestion
+### 11. Hybrid Addition and Subtraction via Network Re-Ingestion
 
 A purely multiplicative representation cannot directly evaluate an irreducible sum of two large coprime integers (such as $2^{10^9} + 3^{10^9}$), because addition breaks factor structure and introduces new prime factors absent from both operands and their product. In practical rational arithmetic, however, terms almost always share substantial multiplicative cores.
 
@@ -670,19 +670,55 @@ Rather than abandoning stratified representation whenever addition or subtractio
 
 1. **Structural Alignment and Factor Extraction in $\mathcal{S}_\mu$:** To compute $\frac{A}{B} \pm \frac{C}{D}$, the engine finds the common denominator $L = \operatorname{lcm}(B, D)$ via stratum union, aligns the numerators without expanding exponents, and factors out their shared core $G = \gcd(\text{num}_1, \text{num}_2)$ in $O(m)$ time.
 2. **Scalar Bridge on Coprime Residues:** Only the reduced, coprime quotients $u = \text{num}_1 / G$ and $v = \text{num}_2 / G$ cross into standard 64-bit scalar arithmetic to compute $u + v$ (or $u - v$, enforcing $u > v$ to stay within $\mathbb{Q}_{>0}$).
-3. **Network Re-Ingestion via `SmuNetworkStore`:** As long as the scalar residue $u \pm v$ lies within the precomputed graph boundary (e.g., $\le 1\,500\,000$), `store.get(u ± v)` maps it back into canonical strata in $O(1)$ lookup time. The engine then re-multiplies this stratum block by $G$ and reduces the resulting fraction against $L$.
+3. **Network Re-Ingestion via `SmuNetworkStore`:** As long as the scalar residue $u \pm v$ lies within the precomputed graph boundary (e.g., $\le 1\,500\,000$), `store.get(u ± v)` maps it back into canonical strata in $O(1)$ lookup time; beyond `max` yet still within signed 64-bit range (`long`), it falls back to `decomposeOutOfNetwork`, which factors that residue alone via trial division and rebuilds its canonical form (`SmuNumber.fromPrimeFactorization`). The engine then re-multiplies this stratum block by $G$ and reduces the resulting fraction against $L$.
 
 **Astronomical-Scale Example:**
 $$\frac{5 \cdot 35^{10^9}}{12} + \frac{7 \cdot 35^{10^9}}{18} = 35^{10^9} \cdot \left(\frac{3 \cdot 5 + 2 \cdot 7}{6^2}\right) = \frac{35^{10^9} \cdot 29^1}{6^2}$$
 The astronomical core $35^{10^9}$ (over one billion decimal digits) is never expanded; scalar addition operates solely on $15 + 14 = 29$, which is immediately re-ingested from the network store.
 
-**Graceful Boundary Degradation:** Whenever the irreducible residue $u \pm v$ exceeds the `SmuNetworkStore` capacity (as in $2^{10^9} + 3^{10^9}$, where $G = 1$ leaves both powers unreduced), the engine detects the boundary condition immediately and delegates cleanly to classical positional or symbolic fallbacks.
+**Graceful Boundary Degradation:** In the reference implementation, crossing the precomputed table bound `max` is first absorbed by `decomposeOutOfNetwork` for any residue fitting within 64 bits (though trial division becomes expensive for very large primes near `Long.MAX_VALUE`). However, as soon as the reduced residues $u$, $v$, or their sum/difference exceed signed 64-bit capacity (`Long.MAX_VALUE`, as in $2^{10^9} + 3^{10^9}$, where $G = 1$ leaves both powers unreduced), the scalar bridge fails cleanly with an `ArithmeticException` before any massive computation occurs, marking the boundary where execution can hand off to classical positional or symbolic representations.
 
-### 12. Theoretical Positioning: Between Positional Numeration and Computer Algebra Systems
+### 12. Mixed Numbers and Distributive Multiplication (`SmuMixedEngine`)
+
+Outside the division-free core, the reference software provides an optional convenience layer (`SmuMixedNumber` / `SmuMixedEngine`) that separates a strictly positive rational number into an integer part (`SmuNumber`) and a reduced proper fractional part (`SmuFraction` $< 1$), either of which may be absent (`null`), though never both, preserving the exclusion of $0$ from `SmuNumber`. While *converting* an arbitrary improper fraction reintroduces Euclidean division within the 64-bit scalar bridge (and therefore shares the boundary of the previous section's additive bridge), keeping both parts distinct **delays residue inflation** during multiplication via distributivity:
+
+$$(I_1 + F_1)(I_2 + F_2) = \underbrace{I_1 \cdot I_2}_{\text{100\% }\mathcal{S}_\mu} + \underbrace{(I_1 \cdot F_2 + I_2 \cdot F_1)}_{\text{cross terms}} + \underbrace{F_1 \cdot F_2}_{\text{100\% }\mathcal{S}_\mu,\; <\,1}$$
+
+The blocks $I_1 \cdot I_2$ and $F_1 \cdot F_2$ remain purely multiplicative (with $F_1 \cdot F_2 < 1$ guaranteed proper), the cross terms are summed via `SmuEngine.add` *before* splitting so their shared GCD is preserved, and the final carry into the integer part is strictly bounded to $0$ or $1$.
+
+#### Unit Test Demonstration (`SmuMixedEngineTest`)
+
+On $(1\,000\,000 + \frac{1}{3})(1\,000\,000 + \frac{2}{3})$ with a precomputed table bounded at `1_500_000`, converting back to improper fractions via `toFraction` triggers two additions whose irreducible residues—`3_000_001` (from $3\,000\,000 + 1$) and `1_500_001` (after factoring out $2$ from $3\,000\,000 + 2$)—exceed the table boundary. Distributivity stays entirely within the precomputed network, querying only residues `3` (the cross-term sum, which cancels cleanly to $10^6$) and `1_000_001` (the final recomposition $10^6 \cdot (10^6 + 1)$):
+
+```java
+@Test
+@DisplayName("Distributive multiplication keeps residues inside the precomputed network")
+void shouldMultiplyLargeMixedNumbersViaDistributivity() {
+    SmuNetworkStore store = new SmuNetworkStoreImpl(1_500_000);
+    SmuEngine engine = new SmuEngineImpl(new SmuEngineWorkerImpl(store), false);
+    SmuMixedEngine mixedEngine = new SmuMixedEngineImpl(engine, store);
+
+    // (1_000_000 + 1/3) * (1_000_000 + 2/3) = 1_000_001_000_000 + 2/9
+    // Improper fractions yield residues 3_000_001 and 1_500_001 (> 1_500_000).
+    // Distributivity only queries residues 3 and 1_000_001 inside the precomputed table.
+    SmuMixedNumber x = new SmuMixedNumber(store.get(1_000_000), store.fraction(1, 3));
+    SmuMixedNumber y = new SmuMixedNumber(store.get(1_000_000), store.fraction(2, 3));
+
+    SmuMixedNumber result = mixedEngine.multiply(x, y);
+
+    assertAll(
+            () -> assertEquals(1_000_001_000_000L, result.integerPart().toExactLong()),
+            () -> assertEquals(2L, result.fractionalPart().numerator().toExactLong()),
+            () -> assertEquals(9L, result.fractionalPart().denominator().toExactLong())
+    );
+}
+```
+
+### 13. Theoretical Positioning: Between Positional Numeration and Computer Algebra Systems
 
 Theoretically, the $\mathcal{S}_\mu$ model occupies a distinct position at the intersection of two traditionally separate paradigms: positional numeral systems and Computer Algebra Systems (CAS). On the one hand, classical positional notations guarantee **canonical uniqueness** for every integer, yet rely on *additive* generation from an external radix that obscures multiplicative structure and requires explicit digit materialization. On the other hand, computer algebra systems preserve **multiplicative legibility** by manipulating unevaluated symbolic expressions, but sacrifice canonicity: a single integer admits infinitely many distinct syntax trees (such as $18$, $2 \cdot 9$, or $2 \cdot 3^2$), whose equivalence depends on heuristic rewriting rules operating atop an underlying binary storage. The $\mathcal{S}_\mu$ framework bridges both paradigms by establishing a **canonical numeral representation system with multiplicative generation**: every integer $N \ge 2$ possesses a unique stratified representation $\prod_{i=1}^{m} R_i^{k_i}$ ($R_{i+1} \subset R_i$), enabling deterministic, exact multiplicative arithmetic directly on the number's intrinsic anatomy without symbolic heuristics or memory blowup.
 
-### 13. Synthesis of the Software Contribution
+### 14. Synthesis of the Software Contribution
 
 By replacing reflexive divisibility with a relational grammar grounded in strict root extraction, the $\mathcal{S}_\mu$ model shifts the perspective on natural numbers: prime factorization no longer serves as the ultimate canonical form, but rather as a transient state toward a stratified anatomy ($n = s \cdot R^k$) organized into strictly nested square-free bases ($R_{i+1} \subset R_i$).
 
@@ -722,4 +758,4 @@ The complete Java source code and JUnit 5 test suite of **SmuEngine** are public
 * **Hardy, G. H., & Wright, E. M. (2008).** *An Introduction to the Theory of Numbers* (6th ed.). Oxford University Press.
 * **Skolem, T. (1930).** Über einige Satzfunktionen in der Arithmetik. *Skrifter utgitt av Det Norske Videnskaps-Akademi i Oslo, I. Matematisk-Naturvidenskapelig Klasse*, 7, 1–28.
 * **Koffler, S.** *Axiomatic Formalization of an Object-Oriented Software Topology and Static Domain Verification: The Clprolf Model*. Zenodo Preprint, [https://doi.org/10.5281/zenodo.24652696](https://doi.org/10.5281/zenodo.24652696).
-*  **Koffler, S. (2026).** *SmuEngine: Java Reference Implementation of the $S_\mu$ Stratified Arithmetic Model* [Computer software]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>
+* **Koffler, S. (2026).** *SmuEngine: Java Reference Implementation of the $S_\mu$ Stratified Arithmetic Model* [Computer software]. GitHub. <https://github.com/charleskoffler/math_s_mu/tree/main/sources/java/SmuEngine>

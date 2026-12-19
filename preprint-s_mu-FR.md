@@ -2,13 +2,13 @@
 
 **Auteur :** Sabri KOFFLER / Chercheur Indépendant
 
-**Version du document :** v2.9
+**Version du document :** v3.0
 
 * **Discipline principale :** Metamathematics
 
 * **Discipline secondaire :** Logic in Computer Science
 
-**Mots-clés :** Logic in computer science, Relational formal system, Stratified arithmetic, Exact division-free arithmetic, Declarative logic, Static typing, Abstract interpretation, Structural invariants, Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Root decomposition, First-order logic, Skolem arithmetic
+**Mots-clés :** Relational formal system, Stratified arithmetic, Exact division-free arithmetic, Declarative logic, Static typing, Abstract interpretation, Structural invariants, Morphological arithmetic, $\mathcal{S}_\mu$, Multiplicative irreducibility, Root decomposition, First-order logic, Skolem arithmetic
 
 ## Résumé (Abstract)
 
@@ -684,24 +684,61 @@ Plutôt que d'abandonner la forme stratifiée dès qu'une addition ou une soustr
 
 1. **Alignement et extraction structurelle dans $\mathcal{S}_\mu$ :** Pour calculer $\frac{A}{B} \pm \frac{C}{D}$, le moteur détermine le dénominateur commun $L = \text{PPCM}(B, D)$ par union des strates, ajuste les numérateurs sans développer leurs exposants, puis factorise leur noyau commun $G = \text{PGCD}(\text{num}_1, \text{num}_2)$ en $O(m)$.
 2. **Pont scalaire sur les résidus premiers entre eux :** Seuls les quotients réduits $u = \text{num}_1 / G$ et $v = \text{num}_2 / G$ (désormais premiers entre eux) basculent en arithmétique scalaire 64 bits pour évaluer $u + v$ (ou $u - v$, en vérifiant $u > v$ afin de rester dans $\mathbb{Q}_{>0}$).
-3. **Réingestion via le `SmuNetworkStore` :** Tant que le résidu $u \pm v$ reste dans la borne du graphe précalculé (par exemple $\le 1\,500\,000$), l'appel `store.get(u ± v)` lui restitue immédiatement sa décomposition en strates. Le moteur remultiplie ensuite ce résidu au facteur massif $G$ et simplifie la fraction obtenue face à $L$.
+3. **Réingestion via le `SmuNetworkStore` :** Tant que le résidu $u \pm v$ reste dans la borne du graphe précalculé (par exemple $\le 1\,500\,000$), l'appel `store.get(u ± v)` lui restitue immédiatement sa décomposition en strates en $\mathcal{O}(1)$ ; au-delà de `max` mais tant qu'il tient dans un entier signé 64 bits (`long`), il bascule vers un repli arithmétique (`decomposeOutOfNetwork`) qui factorise ce seul résidu par divisions d'essai et reconstruit sa forme canonique (`SmuNumber.fromPrimeFactorization`). Le moteur remultiplie ensuite ce bloc au facteur massif $G$ et simplifie la fraction obtenue face à $L$.
 
 **Exemple à l'échelle astronomique :**
 $$\frac{5 \cdot 35^{10^9}}{12} + \frac{7 \cdot 35^{10^9}}{18} = 35^{10^9} \cdot \left(\frac{3 \cdot 5 + 2 \cdot 7}{6^2}\right) = \frac{35^{10^9} \cdot 29^1}{6^2}$$
 Le facteur $35^{10^9}$ (plus d'un milliard de chiffres en écriture décimale) n'est jamais matérialisé : l'addition scalaire ne porte que sur $15 + 14 = 29$, immédiatement réinjecté dans le réseau.
 
-**Dégradation gracieuse à la frontière :** Si le résidu premier entre eux $u \pm v$ dépasse la capacité du `SmuNetworkStore` (comme dans $2^{10^9} + 3^{10^9}$, où $G = 1$ laisse les deux puissances intactes), le moteur détecte le franchissement de seuil avant tout calcul coûteux et passe proprement le relais à une représentation classique (positionnelle ou symbolique).
+**Dégradation gracieuse à la frontière :** Dans l'implémentation de référence, le franchissement de la table précalculée `max` est d'abord absorbé à moindre coût par `decomposeOutOfNetwork` sur tout résidu tenant sur 64 bits (bien que la factorisation d'essai devienne coûteuse pour un très grand nombre premier proche de `Long.MAX_VALUE`). En revanche, dès que les résidus réduits $u$, $v$ ou leur somme/différence dépassent la capacité 64 bits signée (`Long.MAX_VALUE`, comme dans $2^{10^9} + 3^{10^9}$, où $G = 1$ laisse les deux puissances intactes), le pont scalaire échoue proprement par `ArithmeticException` avant tout calcul massif, signalant le seuil où passer le relais à une représentation classique (positionnelle ou symbolique).
 
 ---
 
-### 12. Positionnement théorique : entre numération positionnelle et calcul formel
+### 12. Nombres mixtes et multiplication distributive (`SmuMixedEngine`)
+
+En marge du cœur sans division euclidienne, l'implémentation logicielle propose une couche de confort optionnelle (`SmuMixedNumber` / `SmuMixedEngine`) qui sépare un rationnel strictement positif en une partie entière `SmuNumber` et une partie fractionnaire propre réduite `SmuFraction` ($< 1$), chacune pouvant être absente (`null`) mais jamais les deux afin de préserver l'exclusion de $0$ hors de `SmuNumber`. Si la *conversion* d'une fraction impropre arbitraire réintroduit une division euclidienne dans le pont scalaire 64 bits (et reste donc bornée comme le pont additif de la section précédente), conserver cette séparation entier/fraction permet en revanche de **retarder l'élargissement des résidus** lors d'une multiplication par distributivité :
+
+
+$$(I_1 + F_1)(I_2 + F_2) = \underbrace{I_1 \cdot I_2}_{\text{100\,\% }\mathcal{S}_\mu} + \underbrace{(I_1 \cdot F_2 + I_2 \cdot F_1)}_{\text{termes croisés}} + \underbrace{F_1 \cdot F_2}_{\text{100\,\% }\mathcal{S}_\mu,\; <\,1}$$
+
+Les blocs $I_1 \cdot I_2$ et $F_1 \cdot F_2$ demeurent purement multiplicatifs (avec $F_1 \cdot F_2 < 1$ automatiquement propre), les termes croisés sont sommés via `SmuEngine.add` *avant* découpage afin de préserver leur PGCD commun, et la retenue finale vers la partie entière est strictement bornée à $0$ ou $1$.
+
+#### Démonstration en test unitaire (`SmuMixedEngineTest`)
+
+Sur $(1\,000\,000 + \frac{1}{3})(1\,000\,000 + \frac{2}{3})$ avec une table précalculée à `1_500_000`, repasser en fractions impropres via `toFraction` déclenche deux additions dont les résidus irréductibles — `3_000_001` (pour $3\,000\,000 + 1$) et `1_500_001` (après factorisation de $2$ dans $3\,000\,000 + 2$) — dépassent la borne de la table. La distributivité reste intégralement dans le réseau précalculé en n'interrogeant que les résidus `3` (somme des termes croisés, qui se simplifie exactement en $10^6$) et `1_000_001` (recomposition $10^6 \cdot (10^6 + 1)$) :
+
+```java
+@Test
+@DisplayName("Distributive multiplication keeps residues inside the precomputed network")
+void shouldMultiplyLargeMixedNumbersViaDistributivity() {
+    SmuNetworkStore store = new SmuNetworkStoreImpl(1_500_000);
+    SmuEngine engine = new SmuEngineImpl(new SmuEngineWorkerImpl(store), false);
+    SmuMixedEngine mixedEngine = new SmuMixedEngineImpl(engine, store);
+
+    // (1_000_000 + 1/3) * (1_000_000 + 2/3) = 1_000_001_000_000 + 2/9
+    // Improper fractions yield residues 3_000_001 and 1_500_001 (> 1_500_000).
+    // Distributivity only queries residues 3 and 1_000_001 inside the precomputed table.
+    SmuMixedNumber x = new SmuMixedNumber(store.get(1_000_000), store.fraction(1, 3));
+    SmuMixedNumber y = new SmuMixedNumber(store.get(1_000_000), store.fraction(2, 3));
+
+    SmuMixedNumber result = mixedEngine.multiply(x, y);
+
+    assertAll(
+            () -> assertEquals(1_000_001_000_000L, result.integerPart().toExactLong()),
+            () -> assertEquals(2L, result.fractionalPart().numerator().toExactLong()),
+            () -> assertEquals(9L, result.fractionalPart().denominator().toExactLong())
+    );
+}
+```
+
+### 13. Positionnement théorique : entre numération positionnelle et calcul formel
 
 Sur le plan théorique, le modèle $\mathcal{S}_\mu$ occupe une position singulière à l'intersection de deux paradigmes habituellement disjoints : les systèmes de numération positionnels et les moteurs de calcul formel (CAS). D'une part, les écritures positionnelles classiques garantissent l'**unicité canonique** de la représentation de chaque entier, mais reposent sur une génération *additive* à partir d'une base externe qui rend la structure multiplicative opaque et impose la matérialisation explicite des chiffres. D'autre part, les moteurs de calcul formel préservent la **lisibilité multiplicative** en manipulant des expressions symboliques non évaluées, mais au prix d'une perte de canonicité : un même entier y admet une infinité d'arbres syntaxiques distincts (tels que $18$, $2 \cdot 9$ ou $2 \cdot 3^2$), dont l'équivalence dépend de règles heuristiques de réécriture et d'une représentation interne qui demeure binaire. Le cadre $\mathcal{S}_\mu$ réunit les propriétés structurelles de ces deux approches en instituant un véritable **système de représentation numérique canonique à génération multiplicative** : chaque entier $N \ge 2$ possède une écriture stratifiée unique $\prod_{i=1}^{m} R_i^{k_i}$ ($R_{i+1} \subset R_i$), permettant une arithmétique multiplicative déterministe et exacte directement sur l'anatomie intrinsèque du nombre, sans heuristique symbolique ni explosion mémoire.
 
 ---
 
 
-### 13. Synthèse de l'apport logiciel
+### 14. Synthèse de l'apport logiciel
 
 En substituant à la divisibilité réflexive une grammaire relationnelle fondée sur l'extraction des racines strictes, le modèle $\mathcal{S}_\mu$ déplace le regard porté sur les entiers naturels : la décomposition en facteurs premiers n'y joue plus le rôle de forme canonique ultime, mais celui d'un simple état de transit au profit d'une anatomie stratifiée ($n = s \cdot R^k$) organisée en socles sans facteur carré strictement emboîtés ($R_{i+1} \subset R_i$).
 
