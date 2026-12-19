@@ -1,8 +1,12 @@
 package org.clprolf.smu.agents;
 
+import org.clprolf.framework.ClAgent;
+import org.clprolf.framework.ClFamily;
 import org.clprolf.smu.entities.SmuFraction;
 import org.clprolf.smu.entities.SmuMixedNumber;
 
+@ClAgent
+@ClFamily
 public interface SmuMixedEngine {
     SmuMixedNumber toMixedNumber(SmuFraction fraction);
 
